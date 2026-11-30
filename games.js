@@ -23,7 +23,7 @@ window.LEARNING_GAMES = [
     tagline: 'A zombie-lab escape room for reviewing the term.',
     image: 'outbreak/assets/MYP5/room-01-biomechanics.jpg',
     subject: 'Science',
-    grades: 'MYP 2–5 (Grades 7–10)',
+    grades: 'MYP 1–5 (Grades 6–10)',
     players: 'Teams of 3–6, one laptop per team',
     time: 'About 40 minutes, plus an 8-minute term review',
     description: 'The lab is sealed and the infection is spreading. Teams search six rooms, answer four questions in each from their own Lesson 1–16 worksheets, and earn the four letters that open each door. Every question is built from what the class actually did this term, so the game is a review that students run themselves, under pressure, as a team.',
@@ -40,7 +40,8 @@ window.LEARNING_GAMES = [
       { label: 'Grade 10 · MYP 5', note: 'Circuits, Forces and the Human Machine', play: 'outbreak/play.html?grade=MYP5', extra: [{ label: 'Term review', url: 'outbreak/recap.html?grade=MYP5' }] },
       { label: 'Grade 9 · MYP 4', note: 'How Do We Know?', play: 'outbreak/play.html?grade=MYP4', extra: [{ label: 'Term review', url: 'outbreak/recap.html?grade=MYP4' }] },
       { label: 'Grade 8 · MYP 3', note: 'Powering the Planet', play: 'outbreak/play.html?grade=MYP3', extra: [{ label: 'Term review', url: 'outbreak/recap.html?grade=MYP3' }] },
-      { label: 'Grade 7 · MYP 2', note: 'Mapping Motion and Matter', play: 'outbreak/play.html?grade=MYP2', extra: [{ label: 'Term review', url: 'outbreak/recap.html?grade=MYP2' }] }
+      { label: 'Grade 7 · MYP 2', note: 'Mapping Motion and Matter', play: 'outbreak/play.html?grade=MYP2', extra: [{ label: 'Term review', url: 'outbreak/recap.html?grade=MYP2' }] },
+      { label: 'Grade 6 · MYP 1', note: 'Purifying Water in Myanmar', play: 'outbreak/play.html?grade=MYP1', extra: [{ label: 'Term review', url: 'outbreak/recap.html?grade=MYP1' }] }
     ]
   }
 ];

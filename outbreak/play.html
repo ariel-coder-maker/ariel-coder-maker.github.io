@@ -91,7 +91,7 @@
 <script src="engine.js"></script>
 <script>
   (function () {
-    var allowed = { MYP5: 1, MYP4: 1, MYP3: 1, MYP2: 1 };
+    var allowed = { MYP5: 1, MYP4: 1, MYP3: 1, MYP2: 1, MYP1: 1 };
     var g = (new URLSearchParams(location.search).get('grade') || '').toUpperCase();
     if (!allowed[g]) { location.href = 'index.html'; return; }
     var s = document.createElement('script');

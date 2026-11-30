@@ -203,7 +203,7 @@
     var q0 = D.rooms[S.room].qs[i], q = S.cur[i] ? Object.assign({}, q0, S.cur[i], { t: S.cur[i].t }) : q0, ans = answerIndex(q), need = D.rooms[S.room].qs.length;
     var left = Math.ceil(S.lockAt[i] + LOCK - elapsed());
     if (!S.solved[i] && left > 0) {
-      openPanel('<h3>' + esc(q.card || q.obj) + '</h3><div class="q">&#128274; Locked for <b id="lockN">' + left + '</b> more seconds after a wrong answer.</div><p>Use the time: check the lesson it names in your worksheets.</p><div class="fb bad">' + esc(q.hint) + '</div>');
+      openPanel('<h3>' + esc(q.card || q.obj) + '</h3><div class="q">&#128274; Locked for <b id="lockN">' + left + '</b> more seconds after a wrong answer.</div><p>' + esc(D.lookTip || 'Use the time: check the lesson it names in your worksheets.') + '</p><div class="fb bad">' + esc(q.hint) + '</div>');
       var iv = setInterval(function () { var el = $('lockN'); if (!el) { clearInterval(iv); return; } var l = Math.ceil(S.lockAt[i] + LOCK - elapsed()); if (l <= 0) { clearInterval(iv); openQ(i); } else el.textContent = l; }, 500);
       return;
     }

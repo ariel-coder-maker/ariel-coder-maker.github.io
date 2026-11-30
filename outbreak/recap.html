@@ -33,7 +33,7 @@
 <div class="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">◀</button><button id="next" aria-label="Next slide">▶</button></div>
 <script>
 (function () {
-  var allowed = { MYP5: 1, MYP4: 1, MYP3: 1, MYP2: 1 };
+  var allowed = { MYP5: 1, MYP4: 1, MYP3: 1, MYP2: 1, MYP1: 1 };
   var g = (new URLSearchParams(location.search).get('grade') || '').toUpperCase();
   if (!allowed[g]) { location.href = 'index.html'; return; }
   var s = document.createElement('script'); s.src = 'data/' + g + '.js'; s.onload = build; document.body.appendChild(s);
@@ -45,12 +45,12 @@
     R.stops.forEach(function (st, i) {
       html += '<section class="slide" style="background-image:url(' + D.rooms[i % D.rooms.length].image + ')"><div class="inner"><div class="kicker">Stop ' + (i + 1) + ' of ' + R.stops.length + '</div>' +
         '<h1>' + esc(st.title) + '</h1><div class="lessons">' + esc(st.lessons) + '</div><div class="cols">' +
-        '<div class="col"><h2>What we did</h2><ul>' + st.did.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-        '<div class="col learn"><h2>What we learned</h2><ul>' + st.learned.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div>' +
+        '<div class="col"><h2>' + esc(R.didLabel || 'What we did') + '</h2><ul>' + st.did.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="col learn"><h2>' + esc(R.learnedLabel || 'What we learned') + '</h2><ul>' + st.learned.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div>' +
         (st.ask ? '<p class="ask">' + esc(st.ask) + '</p>' : '') + '</div></section>';
     });
     html += '<section class="slide" style="background-image:url(' + D.rooms[D.rooms.length - 1].image + ')"><div class="inner"><div class="kicker">Your mission</div>' +
-      '<h1>Escape the <span>Outbreak Lab</span></h1><p class="soi">Six locked rooms. Every question comes from the term you just reviewed. Keep your Lesson 1–16 worksheets open: they are your only weapon.</p>' +
+      '<h1>Escape the <span>Outbreak Lab</span></h1><p class="soi">' + esc(R.mission || 'Six locked rooms. Every question comes from the term you just reviewed. Keep your Lesson 1–16 worksheets open: they are your only weapon.') + '</p>' +
       '<div><a class="big go" href="play.html?grade=' + g + '">Open the game</a></div></div></section>';
     deck.innerHTML = html; show(0);
   }
