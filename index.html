@@ -1,289 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ariel Dahan</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Montserrat,Arial,Helvetica,sans-serif;color:#13303a;background:#ffffff;line-height:1.55;padding:16px}
-.wrap{max-width:900px;margin:0 auto}
-.hero{background:#003C4B;color:#fff;border-radius:14px;padding:30px 26px;margin-bottom:22px}
-.hero .kicker{color:#FFCF01}
-.hero h1{color:#fff}
-.hero p{color:#dbe8ec}
-h1{font-size:34px;line-height:1.15;margin-bottom:10px;letter-spacing:-.01em}
-h2{font-size:21px;margin:26px 0 10px;color:#003C4B}
-h3{font-size:16px;margin-bottom:4px;color:#003C4B}
-p{margin-bottom:10px;font-size:16px}
-.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4E6E78;margin-bottom:8px}
-.lead{font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 8px}
-.stat{border-left:4px solid #FFCF01;background:#f3f7f8;padding:10px 12px;border-radius:0 8px 8px 0}
-.stat b{display:block;font-size:22px;color:#003C4B;line-height:1.2}
-.stat span{font-size:13px;color:#4E6E78}
-.card{border:1px solid #d6e2e6;border-radius:10px;padding:16px;background:#f7fafb}
-.card.hi{background:#fff8d6;border-color:#f0dc85}
-.clip{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.clip video{width:100%;max-width:300px;aspect-ratio:9/16;border-radius:12px;background:#003C4B;display:block}
-.clip p{flex:1;min-width:200px;margin:0}
-.card p{font-size:15px;margin-bottom:6px}
-.tl{border-left:2px solid #d6e2e6;margin-left:6px;padding-left:18px}
-.tl .item{position:relative;margin-bottom:16px}
-.tl .item:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:#FFCF01;border:2px solid #003C4B}
-.when{font-size:13px;font-weight:700;color:#4E6E78}
-.tl p{font-size:15px;margin:2px 0 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.chip{background:#e6eff2;color:#003C4B;font-size:13px;padding:4px 10px;border-radius:999px}
-.btn{display:inline-block;background:#FFCF01;color:#003C4B;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:8px;margin:6px 8px 0 0;font-size:15px}
-.btn.dark{background:#003C4B;color:#fff}
-.btn.ghost{background:transparent;color:#fff;border:2px solid #FFCF01}
-.small{font-size:13px;color:#4E6E78}
-ul,ol{margin:0 0 10px 22px}li{margin-bottom:5px;font-size:15px}
-a{color:#00677f}
-.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#FFCF01;color:#003C4B;font-size:12px;font-weight:700;margin-right:6px}
-@media(max-width:520px){h1{font-size:27px}.hero{padding:22px 18px}}
-
-nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #d6e2e6;margin:-16px -16px 18px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-nav .brand{font-weight:700;color:#003C4B;margin-right:auto;font-size:16px}
-nav a{color:#003C4B;text-decoration:none;font-weight:700;font-size:14px;padding:7px 12px;border-radius:999px}
-nav a.on{background:#003C4B;color:#fff}
-nav a.cta{background:#FFCF01;color:#003C4B}
-.page{display:none}.page.on{display:block}
-.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff8d6;border:1px solid #f0dc85;border-radius:10px;padding:12px 16px;margin-bottom:16px}
-.banner b{color:#003C4B}
-footer{margin-top:30px;padding-top:12px;border-top:1px solid #d6e2e6;font-size:13px;color:#4E6E78}
-
-form.fb{border:1px solid #d6e2e6;border-radius:12px;padding:18px;background:#f7fafb;margin-top:8px}
-form.fb label{display:block;font-weight:700;font-size:15px;color:#003C4B;margin:14px 0 6px}
-form.fb .hint{font-weight:400;font-size:13px;color:#4E6E78}
-form.fb input[type=text],form.fb input[type=email],form.fb select,form.fb textarea{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid #b9cbd1;border-radius:8px;background:#fff;color:#13303a}
-form.fb textarea{min-height:70px}
-form.fb .opts label{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0;font-size:15px;color:#13303a}
-form.fb .scale{display:flex;gap:8px;flex-wrap:wrap}
-form.fb .scale label{display:flex;align-items:center;gap:4px;font-weight:400;margin:0;border:1px solid #b9cbd1;border-radius:8px;padding:6px 12px;background:#fff}
-form.fb fieldset{border:none;border-top:2px solid #FFCF01;margin-top:20px;padding-top:4px}
-form.fb legend{font-weight:700;color:#003C4B;font-size:17px;padding-right:8px}
-form.fb button{font:inherit;font-weight:700;font-size:16px;background:#003C4B;color:#fff;border:0;border-radius:8px;padding:12px 22px;margin-top:18px;cursor:pointer}
-#fbdone{display:none;background:#e7f6ec;border:1px solid #9fd6b1;border-radius:12px;padding:18px;margin-top:8px}
-#fberr{display:none;color:#a33;margin-top:10px;font-size:14px}
-.game{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:18px;border:1px solid #d6e2e6;border-radius:12px;padding:18px;background:#f7fafb;margin:18px 0}.game img{width:100%;border-radius:8px;display:block}.game h2{margin:0 0 4px}.game .facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.game .facts span{background:#e3edf0;color:#003C4B;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600}.game ol{margin:6px 0 10px 20px;padding:0}.game ol li{margin:2px 0}.game .ver{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid #d6e2e6;padding:8px 0}.game .ver b{flex:1 1 220px}.game .ver .btn{margin:0}@media(max-width:700px){.game{grid-template-columns:1fr}}
-</style></head>
-<body>
-<nav><span class="brand">Ariel Dahan</span>
-<a href="#" data-p="home" class="on" onclick="return go('home')">Home</a>
-<a href="#" data-p="about" onclick="return go('about')">About</a>
-<a href="#" data-p="aife" class="cta" onclick="return go('aife')">AIFE 2026</a>
-<a href="#" data-p="games" onclick="return go('games')">Learning Games</a>
-<a href="#" data-p="contact" onclick="return go('contact')">Contact</a></nav>
-<section class="page on" id="p-home"><div class="wrap">
-  <div class="banner"><span><b>At AIFE Bangkok?</b> Slides, the template and the feedback form are here.</span><a class="btn dark" style="margin:0" href="#" onclick="return go('aife')">Workshop materials</a></div>
-  <div class="hero">
-    <div class="kicker">MYP Sciences teacher · AI curriculum systems</div>
-    <h1>Ariel Dahan</h1>
-    <p class="lead">I'm a founding MYP Sciences and Biology teacher at Yangon American International School in Myanmar. I also build AI systems that let a school set up its curriculum once, so teachers get their planning time back.</p>
-    <a class="btn" href="mailto:ariel.dahan2332@gmail.com" target="_blank">Email me</a>
-    <a class="btn ghost" href="https://www.linkedin.com/in/ariel-dillon-dahan" target="_blank" rel="noopener">LinkedIn</a>
-  </div>
-
-  <div class="stats">
-    <div class="stat"><b>8+ years</b><span>teaching in China, Thailand, Vietnam and Myanmar</span></div>
-    <div class="stat"><b>MYP 1–5</b><span>Sciences curriculum mapped in one system</span></div>
-    <div class="stat"><b>M.Ed.</b><span>Educational Technology, plus two US Biology licences</span></div>
-    <div class="stat"><b>$20 a month</b><span>what the whole system runs on</span></div>
-  </div>
-
-  <h2>What I'm building</h2>
-  <p>My first MYP year came with no materials and four classes to plan. So I stopped prompting a chatbot lesson by lesson and built a system instead. The school goes in once: its structure, calendar, criteria, standards and lab stock. After that, a short request gets a unit, a lesson package or a lab order that already fits the school.</p>
-  <div class="grid">
-    <div class="card"><h3>Curriculum generator</h3><p>Units planned against IB criteria and AERO standards, checked against what's actually in the lab, with every version kept.</p></div>
-    <div class="card"><h3>Lesson packages</h3><p>Slides, worksheets, a teacher manual and lab setup guide, shaped to each teacher's preferences.</p></div>
-    <div class="card"><h3>Lab order list</h3><p>Every practical across five grades cross-checked with stock, so the order form writes itself.</p></div>
-    <div class="card"><h3>Student feedback</h3><p>Anonymised submissions in, grading sheets and personalised feedback worksheets out.</p></div>
-  </div>
-
-  <h2>Speaking</h2>
-  <div class="card hi">
-    <div class="kicker" style="margin-bottom:4px">AIFE Bangkok 2026 · AI Academy</div>
-    <h3>Beyond the AI Lesson Plan: Building an AI-Assisted Curriculum System for Real Classrooms</h3>
-    <p>A one-hour hands-on workshop at NIST International School, Sunday 1 November 2026. Slides, the planning template and the feedback form are on the <a href="#" onclick="return go('aife')">AIFE 2026 page</a>.</p>
-  </div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ariel Dahan · AI curriculum systems for international schools</title>
+<meta name="description" content="AI curriculum systems and EdTech coaching for international schools, from an MYP Sciences teacher who built one.">
+<meta property="og:title" content="Ariel Dahan · AI curriculum systems for international schools"><meta property="og:description" content="AI curriculum systems and EdTech coaching for international schools, from an MYP Sciences teacher who built one.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head><body>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Ariel Dahan<span>AI curriculum systems · EdTech coaching</span></a><nav aria-label="Main"><a href="index.html" aria-current="page" class="on">Home</a><a href="about.html">About</a><a href="consulting.html">AI consulting</a><a href="coaching.html">Coaching</a><a href="speaking.html">Speaking</a><a href="licensure.html">Teacher licensure</a><a href="games.html">Games</a><a class="cta" href="contact.html">Contact</a></nav></div></header>
+<main>
+<section class="band hero"><div class="wrap">
+<div class="kicker">AI curriculum systems · EdTech coaching · International schools</div>
+<h1>Set your school up once. Give your teachers their planning time back.</h1>
+<p class="lead">I'm Ariel Dahan, a founding MYP Sciences teacher in Yangon. I built my school's AI curriculum system, and now I help other international schools get one: I build it with you, or I teach your leaders and specialists to build their own.</p>
+<div class="btns"><a class="btn" href="consulting.html">See how I can help</a><a class="btn ghost" href="contact.html">Book a call</a></div>
+</div></section><section class="band tight"><div class="wrap">
+<div class="stats">
+  <div class="stat"><b>7 years</b><span>teaching in China, Thailand, Vietnam and Myanmar</span></div>
+  <div class="stat"><b>MYP 1–5</b><span>Sciences curriculum mapped in one system</span></div>
+  <div class="stat"><b>M.Ed.</b><span>Educational Technology, plus two US Biology licences</span></div>
+  <div class="stat"><b>$20 a month</b><span>what the whole system runs on</span></div>
+</div>
+</div></section><section class="band "><div class="wrap">
+<h2>Ways I can help</h2>
+<div class="svc">
+  <a class="tile" href="consulting.html"><span class="tag">For schools</span><h3>AI consulting</h3><p>A curriculum system built around your school's calendar, criteria, standards and lab stock. I set it up, or I train your people to build it.</p><span class="go">AI consulting →</span></a>
+  <a class="tile" href="coaching.html"><span class="tag">For staff</span><h3>EdTech coaching</h3><p>Practical AI PD for teachers, coordinators and tech coaches. Real planning, with your own classes, from the first session.</p><span class="go">Coaching →</span></a>
+  <a class="tile" href="speaking.html"><span class="tag">For events</span><h3>Speaking and workshops</h3><p>Hands-on sessions for conferences and staff days. Spoke at AIFE Bangkok 2026.</p><span class="go">Speaking →</span></a>
+  <a class="tile soon" href="licensure.html"><span class="tag">Coming soon</span><h3>Teacher licensure</h3><p>How I went from biomedical science to a licensed teacher while working abroad, and how you can.</p><span class="go">Teacher licensure →</span></a>
+</div>
+</div></section><section class="band alt"><div class="wrap">
+<h2>What I built at my own school</h2>
+<p class="prose">My first MYP year came with no materials and four classes to plan. So I stopped prompting a chatbot lesson by lesson and built a system instead. The school goes in once: its structure, calendar, criteria, standards and lab stock. After that, a short request gets a unit, a lesson package or a lab order that already fits the school.</p>
+<div class="grid">
+  <div class="card"><h3>Curriculum generator</h3><p>Units planned against IB criteria and AERO standards, checked against what's actually in the lab, with every version kept.</p></div>
+  <div class="card"><h3>Lesson packages</h3><p>Slides, worksheets, a teacher manual and lab setup guide, shaped to each teacher's preferences.</p></div>
+  <div class="card"><h3>Lab order list</h3><p>Every practical across five grades cross-checked with stock, so the order form writes itself.</p></div>
+  <div class="card"><h3>Student feedback</h3><p>Anonymised submissions in, grading sheets and personalised feedback worksheets out.</p></div>
+</div>
+</div></section><section class="band "><div class="wrap">
+<div class="callout"><div><div class="kicker">AIFE Bangkok 2026</div><p><b>Were you at the workshop?</b> Slides, the planning template, the starter repo and the feedback form are all on one page.</p></div><a class="btn dark" href="speaking.html#aife">Workshop materials</a></div>
 </div></section>
-<section class="page" id="p-about"><div class="wrap">
-  <div class="kicker">About</div>
-  <h1>Science teacher, curriculum builder</h1>
-  <p class="lead">I'm a licensed Biology and Science teacher with 8+ years in international classrooms across Asia, and an M.Ed. in Educational Technology. At Yangon American International School I'm a founding MYP teacher, and I built the school's AI curriculum system.</p>
-  <p>I trained in biomedical science in New York and was headed for medicine, then started teaching in Asia and stayed. That lab background still shapes how I teach: inquiry first, real data, real apparatus. It's also why I treat AI output like a lab result. Check it before anyone relies on it.</p>
-
-  <h2>Experience</h2>
-  <div class="tl">
-    <div class="item"><div class="when">Aug 2025 – present</div><h3>MYP Sciences (MYP 1–3) and Biology (MYP 4–5), Yangon American International School</h3><p>Myanmar · IB World School · Grades 6–10</p>
-      <ul>
-        <li>Built a school-specific AI curriculum and resource system (Claude and DeepSeek via n8n): lab materials lists, lesson planning, and horizontal and vertical MYP alignment.</li>
-        <li>Faculty AI lead: design and run internal PD on practical classroom AI. Invited speaker at AIFE 2026, NIST International School, Bangkok.</li>
-        <li>Reusable, versionable MYP units and lesson packages across five grade levels, with Toddle planners and GRASPS tasks.</li>
-        <li>Founding MYP teacher through the school's IB authorization year: programme paperwork, candidate interviews, standards development.</li>
-        <li>Advisory homeroom teacher.</li>
-      </ul></div>
-    <div class="item"><div class="when">Feb – Jun 2025</div><h3>Integrated Sciences Teacher, Shenzhen International Foundation College</h3><p>China · Grades 7–8. Scaffolded lessons for ELL students; a semester STEAM project on Newtonian mechanics; a cross-disciplinary catapult build with Design, Art and History.</p></div>
-    <div class="item"><div class="when">Mar – Jun 2024</div><h3>Biology Teacher, True North International School</h3><p>Vietnam · WASC accredited · Grades 8 and 10. Cross-grade science fair with secondary students mentoring primary; average assessment scores up 15% in three months.</p></div>
-    <div class="item"><div class="when">2022 – 2023</div><h3>Integrated Science and Math Teacher, Alaska Academy</h3><p>Vietnam · Grades 1–5. A hands-on science project every week for the full year, with game-based systems built for mixed-level ELL classes.</p></div>
-    <div class="item"><div class="when">2020 – 2022</div><h3>Integrated Science and Math Teacher, Patanadek School</h3><p>Thailand · Grade 2. Wrote, choreographed and produced a full student play; built an Excel grading system to track student data.</p></div>
-    <div class="item"><div class="when">2019 – 2020</div><h3>English and Subject Teacher, i2 International Institute of Education</h3><p>China. Phonics-based literacy for young learners.</p></div>
-  </div>
-
-  <h2>Education</h2>
-  <div class="grid">
-    <div class="card hi"><h3>M.Ed., Educational Technology</h3><p>Moreland University · 2023–2025 · GPA 3.95</p></div>
-    <div class="card"><h3>Teacher Preparation Certificate</h3><p>Moreland University · 2023–2024 · 24 graduate credits</p></div>
-    <div class="card"><h3>Post-baccalaureate Premedical Certificate</h3><p>Keck Graduate Institute · 2015–2016 · co-authored a master's thesis project with Hologic Diagnostics</p></div>
-    <div class="card"><h3>BS Biomedical Sciences</h3><p>University at Buffalo, State University of New York · 2012–2014</p></div>
-  </div>
-
-  <h2>Certifications</h2>
-  <ul>
-    <li>IB MYP Sciences (English), Category 1</li>
-    <li>Arkansas Professional Educator License: Life Science / Biology, grades 7–12 (to 2029)</li>
-    <li>Idaho Standard Instructional Certificate: Biological Science, grades 6–12 (to 2027)</li>
-    <li>Praxis Biology content knowledge: 180 / 200</li>
-    <li>AI in the Classroom, Canva Design School</li>
-    <li>Safeguarding PD: child maltreatment, bullying and suicide prevention, dyslexia and mental health awareness</li>
-  </ul>
-
-  <h2>Also</h2>
-  <p>Lab research at Keck Graduate Institute, plus work across medical devices and bioengineering. I also script, shoot and edit bilingual cultural documentary videos for 30,000+ followers on TikTok, Instagram and YouTube.</p>
-
-  <h2>Skills</h2>
-  <div class="chips"><span class="chip">MYP 1–5 Sciences and Biology</span><span class="chip">GRASPS task design</span><span class="chip">Criterion-aligned assessment</span><span class="chip">Inquiry and project-based learning</span><span class="chip">ESL/ELL differentiation</span><span class="chip">STEAM and robotics</span><span class="chip">AI pipelines: n8n, Claude, DeepSeek</span><span class="chip">Toddle</span><span class="chip">Google Workspace</span><span class="chip">Workshops and conference talks</span></div>
-</div></section>
-<section class="page" id="p-aife"><div class="wrap">
-  <div class="hero">
-    <div class="kicker">AIFE Bangkok 2026 · AI Academy workshop</div>
-    <h1>Beyond the AI Lesson Plan</h1>
-    <p class="lead">Building an AI-assisted curriculum system for real classrooms. Set it up once. Get your time back.</p>
-    <p class="small" style="color:#a9c3cb">Sunday 1 November 2026 · NIST International School, Bangkok</p>
-    <a class="btn" href="#" onclick="return go('aife','fb')">Feedback + get the starter repo</a>
-  </div>
-
-  <h2>The 30-second version</h2>
-  <div class="clip">
-    <video controls playsinline preload="none" poster="AIFE_2026_short_poster.jpg" src="AIFE_2026_short.mp4"></video>
-    <p>What a school-specific AI program costs to run. A clip from the workshop, captions on.</p>
-  </div>
-
-  <h2>Materials</h2>
-  <div class="grid">
-    <div class="card hi"><h3>Planning template</h3><p>The two-page sheet from the session. A blank copy to print, or fill it in online and save it as a PDF.</p><a class="btn dark" href="AIFE_2026_planning_template.pdf" target="_blank" rel="noopener">Template (PDF)</a>
-<a class="btn dark" href="template.html" target="_blank" rel="noopener">Fill it in online</a></div>
-    <div class="card"><h3>Slides</h3><p>All 30 slides from the workshop.</p><a class="btn dark" href="AIFE_2026_workshop_slides.pdf" target="_blank" rel="noopener">Slides (PDF)</a></div>
-    <div class="card hi"><h3>Starter repo</h3><p>A bare-bones kit you load into Claude, ChatGPT, Codex or similar. It interviews you about your school and sets the folders up. Free on GitHub.</p><a class="btn dark" href="https://github.com/ariel-coder-maker/school-ai-starter" target="_blank" rel="noopener">Get the starter repo</a></div>
-  </div>
-
-  <h2>The seven parts</h2>
-  <p><span class="num">1</span>School UI &nbsp; <span class="num">2</span>Class library &nbsp; <span class="num">3</span>Curriculum generator &nbsp; <span class="num">4</span>Lesson package generator &nbsp; <span class="num">5</span>Teacher preferences &nbsp; <span class="num">6</span>Lab order list &nbsp; <span class="num">7</span>Student feedback generator</p>
-
-  <h2>What to do on Monday</h2>
-  <ol>
-    <li>Photograph your filled-in template and upload it to your AI tool.</li>
-    <li>Ask it to turn box A into a folder structure for your school.</li>
-    <li>Add one thing at a time: calendar, then criteria, then standards.</li>
-    <li>Ask for one lesson for one class you teach this week. When it misses, fix the stored school info, not the prompt.</li>
-  </ol>
-
-  <h2 id="fb">Feedback and mailing list</h2>
-  <p>Two minutes. Tell me what worked and what to cut. Leave your email only if you want the starter repo or updates.</p>
-  <form class="fb" id="fbform" onsubmit="return sendFb(event)">
-    <fieldset><legend>Feedback</legend>
-    <label>Your role</label>
-    <select name="Role"><option value="">Choose one</option><option>Teacher</option><option>Curriculum coordinator</option><option>School leader</option><option>Tech coach</option><option>Lab or resource manager</option><option>Other</option></select>
-    <label>Which part would you use first?</label>
-    <select name="Part to use first"><option value="">Choose one</option><option>1 School UI</option><option>2 Class library</option><option>3 Curriculum generator</option><option>4 Lesson package generator</option><option>5 Teacher preferences</option><option>6 Lab order list</option><option>7 Student feedback generator</option></select>
-    <label>How useful was the session for your work? <span class="hint">1 = not useful, 5 = very useful</span></label>
-    <div class="scale"><label><input type="radio" name="Usefulness (1-5)" value="1">1</label><label><input type="radio" name="Usefulness (1-5)" value="2">2</label><label><input type="radio" name="Usefulness (1-5)" value="3">3</label><label><input type="radio" name="Usefulness (1-5)" value="4">4</label><label><input type="radio" name="Usefulness (1-5)" value="5">5</label></div>
-    <label>What was most useful?</label><textarea name="Most useful"></textarea>
-    <label>What should I cut or change next time?</label><textarea name="Cut or change"></textarea>
-    <label>What's your biggest hurdle to starting?</label><textarea name="Biggest hurdle"></textarea>
-    </fieldset>
-    <fieldset><legend>Stay in touch <span class="hint">(optional)</span></legend>
-    <div class="opts">
-      <label><input type="checkbox" name="Wants" value="Starter repo when ready"> Send me the starter repo when it's ready</label>
-      <label><input type="checkbox" name="Wants" value="Occasional updates"> Occasional updates on the system</label>
-      <label><input type="checkbox" name="Wants" value="Help setting up at my school"> I'd like help setting this up at my school</label>
-    </div>
-    <label>Name</label><input type="text" name="Name">
-    <label>Email</label><input type="email" name="email">
-    <label>School</label><input type="text" name="School">
-    </fieldset>
-    <button type="submit" id="fbbtn">Send</button>
-    <div id="fberr">That didn't send. Please email your feedback to <a href="mailto:ariel.dahan2332@gmail.com" target="_blank">ariel.dahan2332@gmail.com</a>.</div>
-  </form>
-  <div id="fbdone"><h3>Thank you</h3><p style="margin:0">Got it. If you asked for the starter repo, you'll hear from me when it's on GitHub.</p></div>
-</div></section>
-<section class="page" id="p-games"><div class="wrap">
-  <div class="kicker">For my students</div>
-  <h1>Learning Games</h1>
-  <p class="lead">Games I build for my classes. Each one is made from what the class actually learned, so playing it is review. Pick a game, read how it works, then choose your class.</p>
-  <div id="gamelist"></div>
-</div></section>
-<section class="page" id="p-contact"><div class="wrap">
-  <div class="kicker">Contact</div>
-  <h1>Get in touch</h1>
-  <p class="lead">Questions about the system, the starter repo, or setting something like this up at your school? Email is quickest.</p>
-  <div class="grid">
-    <div class="card hi"><h3>Email</h3><p><a href="mailto:ariel.dahan2332@gmail.com" target="_blank">ariel.dahan2332@gmail.com</a></p><a class="btn dark" href="mailto:ariel.dahan2332@gmail.com?subject=Hello%20from%20your%20site" target="_blank">Write to me</a></div>
-    <div class="card"><h3>LinkedIn</h3><p>Ariel Dahan</p><a class="btn dark" href="https://www.linkedin.com/in/ariel-dillon-dahan" target="_blank" rel="noopener">Connect</a></div>
-  </div>
-  <h2>Good reasons to write</h2>
-  <ul>
-    <li>You want the starter repo, or my full version for your school</li>
-    <li>You're stuck setting yours up</li>
-    <li>You'd like a workshop like this at your school or conference</li>
-  </ul>
-  <p class="small">Based in Yangon, Myanmar (UTC+6:30). I usually reply within a couple of days.</p>
-</div></section>
-<div class="wrap"><footer>Ariel Dahan · MYP Sciences · Yangon American International School · <a href="mailto:ariel.dahan2332@gmail.com" target="_blank">ariel.dahan2332@gmail.com</a></footer></div>
+</main>
+<footer class="foot"><div class="wrap"><div class="fcols"><div><b>Ariel Dahan</b><p>MYP Sciences teacher and AI curriculum builder. Based in Yangon, Myanmar (UTC+6:30), working with schools across Asia, remote or on site.</p></div><div><b>Work with me</b><a href="consulting.html">AI consulting</a><a href="coaching.html">EdTech coaching</a><a href="speaking.html">Speaking</a></div><div><b>Resources</b><a href="speaking.html#aife">AIFE 2026 materials</a><a href="https://github.com/ariel-coder-maker/school-ai-starter" target="_blank" rel="noopener">Starter repo</a><a href="games.html">Learning games</a></div><div><b>Contact</b><a href="mailto:ariel.dahan2332@gmail.com">ariel.dahan2332@gmail.com</a><a href="https://www.linkedin.com/in/ariel-dillon-dahan" target="_blank" rel="noopener">LinkedIn</a></div></div><p class="small">© 2026 Ariel Dahan</p></div></footer>
 <script>
-function go(p,anchor){
-  document.querySelectorAll('.page').forEach(function(s){s.classList.toggle('on',s.id==='p-'+p)});
-  document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.p===p && p!=='aife');});
-  try{ if(location.hash!=='#'+p) history.replaceState(null,'','#'+p); }catch(e){}
-  var t=anchor?document.getElementById(anchor):null;
-  if(t){t.scrollIntoView({behavior:'smooth'})}else{window.scrollTo(0,0)}
-  return false;
-}
-
-function sendFb(e){
-  e.preventDefault();
-  var f=document.getElementById('fbform'),b=document.getElementById('fbbtn'),d={};
-  new FormData(f).forEach(function(v,k){ if(!v) return; d[k]=d[k]?d[k]+', '+v:v; });
-  if(d.Wants && !d.email){ alert('Add your email so I can send you the starter repo.'); return false; }
-  d._subject='AIFE 2026 feedback'+(d.email?' + sign-up':''); d._template='table';
-  b.disabled=true; b.textContent='Sending...';
-  fetch('https://formsubmit.co/ajax/ariel.dahan2332@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
-   .then(function(r){ return r.json(); }).then(function(j){ if(!j || String(j.success)!=='true') throw 0; f.style.display='none'; document.getElementById('fbdone').style.display='block'; })
-   .catch(function(){ b.disabled=false; b.textContent='Send'; document.getElementById('fberr').style.display='block'; });
-  return false;
-}
-
-function fromHash(){ var h=(location.hash||'').slice(1); if(h==='escape'||h.indexOf('games/')===0){go('games',h.indexOf('games/')===0?'game-'+h.slice(6):null);return;} if(['home','about','aife','games','contact'].indexOf(h)>=0) go(h); }
-window.addEventListener('hashchange',fromHash); fromHash();
-</script>
-<script src="games.js"></script>
-<script>
-(function(){
-  function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var box=document.getElementById('gamelist'); if(!box||!window.LEARNING_GAMES) return;
-  box.innerHTML=window.LEARNING_GAMES.map(function(g){
-    return '<article class="game" id="game-'+e(g.id)+'">'
-      +(g.image?'<div><img src="'+e(g.image)+'" alt="'+e(g.title)+'" loading="lazy"></div>':'<div></div>')
-      +'<div><h2>'+e(g.title)+'</h2><p><b>'+e(g.tagline)+'</b></p>'
-      +'<div class="facts">'+[g.subject,g.grades,g.players,g.time].filter(Boolean).map(function(f){return '<span>'+e(f)+'</span>'}).join('')+'</div>'
-      +'<p>'+e(g.description)+'</p>'
-      +(g.howToPlay&&g.howToPlay.length?'<h3>How to play</h3><ol>'+g.howToPlay.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ol>':'')
-      +(g.goodFor?'<p class="small"><b>Good for:</b> '+e(g.goodFor)+'</p>':'')
-      +(g.versions||[]).map(function(v){return '<div class="ver"><b>'+e(v.label)+(v.note?' <span class="small">· '+e(v.note)+'</span>':'')+'</b><a class="btn dark" href="'+e(v.play)+'">Start game</a>'
-        +(v.extra||[]).map(function(x){return '<a class="btn" href="'+e(x.url)+'">'+e(x.label)+'</a>'}).join('')+'</div>'}).join('')
-      +'</div></article>';
-  }).join('');
-})();
+// Old single-page links (QR codes, slides) used #aife, #games/... etc. Send them to the new pages.
+(function(){var h=(location.hash||'').slice(1);if(!h)return;
+var m={about:'about.html',aife:'speaking.html#aife',fb:'speaking.html#fb',contact:'contact.html',games:'games.html',escape:'games.html'};
+if(h.indexOf('games/')===0){location.replace('games.html#game-'+h.slice(6));return;}
+if(m[h])location.replace(m[h]);})();
 </script>
 </body></html>
