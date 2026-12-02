@@ -316,7 +316,7 @@
     }
     else if (id === 'pal') befriend();
     else if (id === 'boss') battle('boss', island.boss, true);
-    else if (id.indexOf('fog') === 0) { if (!needsReading()) battle(id, area.fog[+id.slice(3)], false); }
+    else if (id.indexOf('fog') === 0) { if (!needsReading(area.fog[+id.slice(3)])) battle(id, area.fog[+id.slice(3)], false); }
     else if (id[0] === 'm') mission(+id.slice(1));
     else if (id[0] === 's') logStop(+id.slice(1));
     else if (id[0] === 'd') door(+id.slice(1));
@@ -771,17 +771,18 @@
 
   /* ---------- logbook stops: the game pauses for a real-world task (reading, process journal, a link) ---------- */
   // nothing with questions opens until the island's reading is done (the briefing crewmate hands it to you)
-  function needsReading() {
+  function needsReading(foe) {
     if (!island.reading || st.read) return false;
     var b = island.people.filter(function (p) { return p.briefing; })[0], who = b ? crewName(b.crew) : 'the crew';
-    talk('pip', ['I can’t read this yet. None of it makes sense without the reading.', 'Talk to ' + who + ' first. ' + (b ? 'Look for the gold ! over their head.' : '')], null);
+    if (foe) talk('pip', ['Whoa, easy! Why would you want to hurt ' + (foe.kind && foe.kind !== 'fog' ? 'this poor defenceless ' + ({ mite: 'rust mite', crab: 'crab', bat: 'bat' }[foe.kind] || 'monster') : 'this poor defenceless fog') + '?', 'We don’t even know what we’re here for yet. Talk to ' + who + ' first' + (b ? ' (the gold ! over their head).' : '.')], null);
+    else talk('pip', ['I can’t read this yet. None of it makes sense without the reading.', 'Talk to ' + who + ' first. ' + (b ? 'Look for the gold ! over their head.' : '')], null);
     return true;
   }
   function logStop(n) {
     if (needsReading()) return;
     var s = here().stops[n], done = st.done['s:' + s.id];
-    // a question stays open for at least a minute (V.stopSeconds) the first time: no Later button until then
-    var left = done ? 0 : (quick ? 3 : Math.max(s.minSeconds || 0, s.ask ? (V.stopSeconds || 60) : 0));
+    // a question stays open for at least 30 seconds (V.stopSeconds) the first time: no Later button until then
+    var left = done ? 0 : (quick ? 3 : Math.max(s.minSeconds || 0, s.ask ? (V.stopSeconds || 30) : 0));
     open('<span class="tag">Logbook stop' + (done ? ' · done' : '') + '</span><h2>' + esc(s.title) + '</h2>' +
       '<div class="task"><p>' + esc(s.task) + '</p></div>' + (s.tables || []).map(tableHtml).join('') +
       (s.link ? '<p><a class="btn ghost" href="' + esc(s.link) + '" target="_blank" rel="noopener">' + esc(s.linkLabel || 'Open the worksheet') + ' ↗</a></p>' : '') +

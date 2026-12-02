@@ -12,7 +12,7 @@
               ask = a typed answer that travels in the result code; minChars = how long it must be; tables = data to show
      reading  the island's reading. The briefing crewmate opens it; it can't be closed for minSeconds the first time.
               Stones, stations and monsters wait until it's read. Reopen it any time with R
-              Logbook stops with a question stay open at least 60 seconds (VOYAGE.stopSeconds)
+              Logbook stops with a question stay open at least 30 seconds (VOYAGE.stopSeconds)
      doors    enter: the way into the dungeon. code: a teacher-code gate (the hash of the code; make one on teacher.html)
               item: a lock door that opens with something in the backpack. exit: the ladder back out
      inside   the dungeon: its own map, start, glass, pieces, missions, stops, doors and fog. boss.inside puts the boss there
@@ -34,6 +34,7 @@ window.VOYAGE = {
   world: 'The Deep · Bonds, Structures and Systems',
   hearts: 3,
   playtest: true,          // shows the "Tell us" feedback button and the feedback form at the end
+  stopSeconds: 30,         // a logbook question can't be closed for this long the first time
 
   feedback: [
     { id: 'fun', q: 'How fun was this, from 1 (boring) to 5 (loved it)?', scale: 5 },
@@ -89,7 +90,7 @@ window.VOYAGE = {
       brief: 'Across a period the shells stay the same and the shielding hardly changes, but every step adds a proton. The nucleus pulls harder, so a metal further right has to pull off more electrons against a stronger pull: sodium is more reactive than magnesium, and magnesium more than aluminum. The reactivity series ranks metals from data. Corrosion is a metal slowly reacting with oxygen and water. Some oxide layers flake off (rust); some stick and seal the metal (aluminum oxide). Galvanizing coats iron with zinc so the zinc corrodes first.',
       words: ['period', 'nuclear charge', 'shielding effect', 'valence electrons', 'reactivity series', 'corrosion', 'oxide layer', 'galvanizing'],
       pages: 'Sciences MYP 4 and 5 textbook, chapter 3, figure 3.18 (pages 52–64)',
-      reading: { title: 'Across a period, and why roofs rust', minSeconds: 120, paras: [
+      reading: { title: 'Across a period, and why roofs rust', minSeconds: 60, paras: [
         'A period is a row of the periodic table. Every atom in period 3, from sodium to argon, has three shells, so the shielding effect stays about the same all the way across.',
         'What changes is the nuclear charge. Each step to the right adds one proton, so the nucleus pulls harder on the outer electrons. Metals react by losing their valence electrons. Sodium (2,8,1) loses one, magnesium (2,8,2) must lose two and aluminum (2,8,3) three, each against a stronger pull. So metal reactivity falls across a period: sodium, then magnesium, then aluminum.',
         'Down a group the story is different. Each element down group 1 has one more shell, so the outer electron sits further from the nucleus and more inner electrons shield it. It is lost more easily, so reactivity increases down the group. Keep the two trends apart: across a period, same shells and more protons; down a group, more shells.',
@@ -129,7 +130,7 @@ window.VOYAGE = {
           makes: 'Reactivity chart' }
       ],
       stops: [
-        { id: 'q6', at: [11, 10], title: 'Logbook stop: potassium or calcium?', minSeconds: 60, minChars: 40,
+        { id: 'q6', at: [11, 10], title: 'Logbook stop: potassium or calcium?', minSeconds: 30, minChars: 40,
           task: 'Worksheet question 6. Use the period 4 table. Think first, then write your answer in the box (and in your process journal if your teacher asks).',
           tables: [{ caption: 'Period 4', head: ['Metal', 'Protons', 'Electron arrangement'], rows: [['Potassium (K)', '19', '2,8,8,1'], ['Calcium (Ca)', '20', '2,8,8,2']] }],
           ask: 'Which is more reactive, potassium or calcium? Explain using nuclear charge, shells and valence electrons.',
@@ -157,7 +158,7 @@ window.VOYAGE = {
           ],
           glass: [[2, 8], [11, 7]],
           stops: [
-            { id: 'q7', at: [10, 6], title: 'Logbook stop: two trends at once', minSeconds: 60, minChars: 40,
+            { id: 'q7', at: [10, 6], title: 'Logbook stop: two trends at once', minSeconds: 30, minChars: 40,
               task: 'Worksheet question 7. Sodium is 2,8,1. One comparison below is a group trend and one is a period trend.',
               ask: 'Is potassium more or less reactive than sodium, AND than calcium? Explain each comparison and say which is the group trend and which is the period trend.',
               frame: 'Compared with sodium, potassium is ___ because ___. Compared with calcium, ___' }
@@ -248,7 +249,7 @@ window.VOYAGE = {
         { id: 'C', label: 'C', name: 'carbon', at: [6, 13], metal: false, charge: 0, info: 'group 14: shares electrons' }
       ],
       stops: [
-        { id: 'journal-ionic', at: [12, 6], title: 'Logbook stop: dot and cross', minSeconds: 60, minChars: 20,
+        { id: 'journal-ionic', at: [12, 6], title: 'Logbook stop: dot and cross', minSeconds: 30, minChars: 20,
           task: 'In your process journal, draw a dot-and-cross diagram for sodium chloride: show sodium’s outer electron moving to chlorine, and the charges on the two ions. Then answer below.',
           ask: 'In one sentence: what happens to sodium’s outer electron, and what charges do the two ions end up with?', link: '', linkLabel: 'Open the worksheet' }
       ],
@@ -333,7 +334,7 @@ window.VOYAGE = {
       stops: [
         { id: 'journal-hooke', at: [24, 12], title: 'Logbook stop: Hooke’s law',
           task: 'Read pages 96–103. In your process journal, sketch a force–extension graph for a spring and label the limit of proportionality and the elastic limit.',
-          minSeconds: 60, ask: 'In one sentence: what happens to a spring stretched past its elastic limit?', link: '', linkLabel: 'Open the worksheet' }
+          minSeconds: 30, ask: 'In one sentence: what happens to a spring stretched past its elastic limit?', link: '', linkLabel: 'Open the worksheet' }
       ],
       fog: [
         { name: 'Still Specter', at: [4, 9], crew: 'kenji', q: 'A bridge is in equilibrium. What is the resultant force on it?', c: ['Zero', 'Its weight', 'The tension in its cables', 'The load it carries'], a: 0, hint: 'If it isn’t speeding up or slowing down, what must the forces do?' },
