@@ -190,7 +190,7 @@
       this.scale.on('resize', fitZoom);
       if (!calm) cam.fadeIn(350);
 
-      this.keys = this.input.keyboard.addKeys({ up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D' });
+      this.keys = this.input.keyboard.addKeys({ up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D' }, false);   // false = don't swallow these keys, so students can type W A S D and arrows in answer boxes
       this.input.keyboard.on('keydown', function (e) {
         if (st.modal) return;
         if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { e.preventDefault && e.preventDefault(); interact(); }
