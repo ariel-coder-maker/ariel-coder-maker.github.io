@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tides of Inquiry · Voyage</title>
+<link rel="stylesheet" href="../../art/tokens.css">
+<link rel="stylesheet" href="style.css">
+<!-- Everything is local: the game works offline, from a USB stick, or on any web host. -->
+<script src="../../lib/phaser-4.0.0.min.js"></script>
+<script src="../../lib/grid-engine-2.55.1.min.js"></script>
+<script src="../../art/manifest.js"></script>
+<script src="../../art/crew.js"></script>
+<script src="art.js"></script>
+<script src="maps/harbour.js"></script>
+<script src="maps/atoll.js"></script>
+<script src="maps/reef.js"></script>
+<script src="maps/mine.js"></script>
+<!-- the course: ?course=MYP4_T2 (the default) loads courses/MYP4_T2.js -->
+<script>
+  (function () {
+    var c = new URLSearchParams(location.search).get('course') || 'MYP4_T2';
+    if (!/^[A-Za-z0-9_-]+$/.test(c)) c = 'MYP4_T2';
+    document.write('<script src="courses/' + c + '.js"><\/script>');
+  })();
+</script>
+</head>
+<body>
+<header id="hud" class="hud">
+  <span id="isle" class="isle"></span>
+  <span id="hearts" aria-label="hearts"></span>
+  <span title="Renown">✦ <span id="xp" class="mono">0</span></span>
+  <span title="Sea glass">◆ <span id="glass" class="mono">0</span></span>
+  <span title="Quests done">📜 <span id="tasks" class="mono">0/0</span></span>
+  <span title="Fog creatures left">Fog <span id="fogLeft" class="mono">0</span></span>
+  <span class="hud-btns">
+    <button class="btn ghost small" id="logBtn" title="Quest log (Q)">📖 <span>Quests</span></button>
+    <button class="btn ghost small" id="bagBtn" title="Bag (B)">🎒 <span>Bag</span></button>
+    <button class="btn ghost small" id="chartBtn" title="Sea chart (M)">🗺 <span>Chart</span></button>
+    <button class="btn ghost small" id="tellBtn" title="Tell us what you think" hidden>💬 <span>Tell us</span></button>
+    <button class="btn ghost small" id="modeBtn" title="Projector mode (P)">◐ <span>Projector</span></button>
+  </span>
+</header>
+<div id="game" aria-label="Island map. Arrow keys or W A S D to walk, Space to talk or use. Q quest log, B bag, M sea chart. Or tap where you want to go."></div>
+
+<div id="pad" class="pad" aria-hidden="true">
+  <div class="dpad">
+    <button data-dir="up" class="d up">▲</button><button data-dir="left" class="d left">◀</button>
+    <button data-dir="right" class="d right">▶</button><button data-dir="down" class="d down">▼</button>
+  </div>
+  <button id="actBtn" class="act">Talk</button>
+</div>
+
+<div id="talk" class="talk" hidden role="dialog" aria-live="polite" tabindex="-1">
+  <div class="portrait" id="talkFace"></div>
+  <div class="talk-body"><b id="talkName"></b><p id="talkText"></p><button class="btn small" id="talkNext">Next ▸</button></div>
+</div>
+
+<div id="panel" class="overlay" hidden><div class="panel sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script src="world.js"></script>
+</body>
+</html>

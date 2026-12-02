@@ -18,6 +18,28 @@
 */
 window.LEARNING_GAMES = [
   {
+    id: 'tides',
+    title: 'Tides of Inquiry',
+    tagline: 'An island-hopping science adventure. Every island is one lesson.',
+    image: '',
+    subject: 'Science',
+    grades: 'MYP 4 (Grade 9) · play-test build',
+    players: 'One student per laptop or phone',
+    time: 'About 20–25 minutes per island',
+    description: 'Students sail between islands, each built from one lesson. They do a short reading they can’t skip, collect samples and elements, forge compounds, answer written questions at logbook stones, open a dungeon with a code from the teacher, and beat a boss made of misconceptions. Their typed answers and feedback travel in a result code they paste for the teacher. No login, and nothing leaves the browser.',
+    howToPlay: [
+      'Open the link for today’s island. Arrow keys or W A S D to walk, Space to talk; on a phone, use the pad or tap.',
+      'Talk to the crewmate who briefs you, then read the logbook page carefully: the fog creatures ask about it.',
+      'Collect the glowing orbs, do the missions and answer the questions at the stones.',
+      'When your teacher gives the code, open the dungeon and beat the boss.',
+      'Press Q, then “My result code”, and paste it where your teacher asks. Use “Tell us” to give feedback.'
+    ],
+    goodFor: 'Independent practice in a lesson, or homework (add &code=off to the link to skip the teacher code).',
+    versions: [
+      { label: 'Lesson 3 · Rust Harbour', note: 'Reactivity across a period, and corrosion', play: 'tides/rust-harbour/', extra: [{ label: 'All islands', url: 'tides/starters/voyage/index.html' }, { label: 'Teacher page', url: 'tides/starters/voyage/teacher.html' }] }
+    ]
+  },
+  {
     id: 'outbreak',
     title: 'Outbreak Lab Escape',
     tagline: 'A zombie-lab escape room for reviewing the term.',

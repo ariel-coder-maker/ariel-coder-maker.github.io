@@ -1,0 +1,15 @@
+.small { font-size: 15px; margin: 0 0 10px; }
+.slots { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.slot { display: flex; align-items: center; gap: 10px; }
+.slot .gear { font-size: 26px; color: #b98a2c; width: 30px; text-align: center; transition: transform .6s; }
+.slot button { flex: 1; text-align: left; font: 17px var(--font-body); color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 48px; cursor: pointer; }
+.slot.empty button { border-style: dashed; background: transparent; cursor: default; }
+.slot.locked button { background: var(--good-bg); border-color: var(--good); cursor: default; color: var(--text); opacity: 1; }
+.slot.locked .gear { color: var(--reward); }
+.slots.spin .gear { transform: rotate(180deg); }
+html.calm .slots.spin .gear { transform: none; }
+.pile { display: flex; flex-wrap: wrap; gap: 8px; }
+.step { font: 700 16px var(--font-body); background: var(--panel); color: var(--text); border: 2px solid var(--accent); border-radius: 999px; padding: 10px 16px; min-height: 46px; cursor: pointer; }
+.step:hover { background: var(--panel-2); }
+.fb { font-weight: 700; }
+html.projector .slot button, html.projector .step { font-size: 20px; }

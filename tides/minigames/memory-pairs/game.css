@@ -1,0 +1,23 @@
+.legend { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.key { display: inline-grid; place-items: center; width: 28px; height: 22px; border-radius: 6px; font: 700 12px var(--font-display); }
+.key.term { background: var(--sea); color: #062723; } .key.def { background: var(--fog); color: var(--ink); }
+.board { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .card { aspect-ratio: 1; } }
+.card { min-width: 0; position: relative; aspect-ratio: 4 / 3; min-height: 72px; border: 0; padding: 0; border-radius: 14px; cursor: pointer; perspective: 600px; background: none; color: inherit; font: inherit; }
+.card .back, .card .face { position: absolute; inset: 0; border-radius: 14px; display: grid; place-items: center; padding: 6px; backface-visibility: hidden; transition: transform .3s; text-align: center; }
+.card .back { border: 3px solid var(--ink); }
+.card.term .back { background: radial-gradient(circle at 30% 25%, #4fd6c9, var(--sea) 60%, #11786f); }
+.card.def .back  { background: radial-gradient(circle at 30% 25%, #d3d0ea, var(--fog) 60%, #7e78a8); }
+.card .icon { font: 800 clamp(16px, 3vw, 26px) var(--font-display); color: var(--ink); opacity: .8; }
+.card .face { transform: rotateY(180deg); background: var(--panel); border: 2px solid var(--line); font-size: clamp(12px, 1.9vw, 17px); line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+.card.term .face { font-family: var(--font-display); font-weight: 800; font-size: clamp(13px, 2.2vw, 20px); border-color: var(--sea); }
+.card.def .face { border-color: var(--fog); }
+.card.up .back { transform: rotateY(180deg); } .card.up .face { transform: rotateY(0); }
+.card.done .face { background: var(--good-bg); border-color: var(--good); }
+.card.done .face::after { content: '✓'; position: absolute; top: 4px; right: 8px; color: var(--good); font-weight: 700; }
+.card.miss .face { border-color: var(--bad); }
+.card.miss .face::after { content: '✕'; position: absolute; top: 4px; right: 8px; color: var(--bad); font-weight: 700; }
+html.calm .card .back, html.calm .card .face { transition: opacity .2s; transform: none; }
+html.calm .card .face { opacity: 0; } html.calm .card.up .face { opacity: 1; } html.calm .card.up .back { opacity: 0; transform: none; }
+.p0 { color: var(--sea); } .p1 { color: var(--reward); }
+html.projector .card .face { font-size: clamp(14px, 2.2vw, 22px); }

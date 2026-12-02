@@ -1,0 +1,5 @@
+.stage { width: 100%; height: min(68vh, 640px); min-height: 380px; border-radius: var(--r-panel); overflow: hidden; border: 2px solid var(--line); touch-action: none; }
+.stage canvas { display: block; }
+.controls { font-size: 14px; margin: 8px 0 0; text-align: center; }
+.combo { color: var(--reward); font-weight: 700; }
+.hud { font-size: 15px; }

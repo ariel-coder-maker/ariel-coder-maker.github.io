@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voyage results · Teacher</title>
+<link rel="stylesheet" href="../../art/tokens.css">
+<script>
+  (function () {
+    var c = new URLSearchParams(location.search).get('course') || 'MYP4_T2';
+    if (!/^[A-Za-z0-9_-]+$/.test(c)) c = 'MYP4_T2';
+    document.write('<script src="courses/' + c + '.js"><\/script>');
+  })();
+</script>
+<style>
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { font-size: clamp(26px, 5vw, 40px); color: var(--reward); }
+  textarea { width: 100%; box-sizing: border-box; min-height: 160px; font: 13px var(--font-mono); background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; align-items: center; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--panel-2); font-family: var(--font-display); white-space: nowrap; }
+  td.note { min-width: 220px; max-width: 360px; }
+  .stars { color: var(--lantern); letter-spacing: 1px; white-space: nowrap; }
+  .bad { color: var(--bad); } .muted { color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .big { font: 800 34px var(--font-display); color: var(--reward); }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Tides of Inquiry · teacher page</span>
+  <h1>Read the class’s result codes</h1>
+  <p>Paste everything students handed in: one code per line, or a whole copied comment thread. If a line starts with a name (like <code>Hnin: CQ1-…</code>), the name goes in the table. Nothing leaves this page.</p>
+  <textarea id="paste" placeholder="Hnin: CQ1-JTdCJTIy…-1a2b3c"></textarea>
+  <div class="row"><button class="btn" id="read">Read codes</button><button class="btn ghost" id="csv" disabled>Download CSV</button><span id="count" class="muted"></span></div>
+  <div id="out"></div>
+  <h2>Make a teacher code</h2>
+  <p>Type a new code for a gate. Paste the long version into the course file as the door’s <code>code</code>. Students never see the real code in the game files.</p>
+  <div class="row"><input id="newCode" maxlength="20" placeholder="e.g. COPPER" style="font:16px var(--font-mono);padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text)"><span id="madeCode" class="mono"></span></div>
+</main>
+<script>
+(function () {
+  var V = window.VOYAGE || { id: '?', islands: [], feedback: [] };
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  var stops = []; V.islands.forEach(function (i) { (i.stops || []).forEach(function (s) { stops.push(s); }); });
+  var fbq = V.feedback || [];
+  var rows = [];
+
+  function read() {
+    rows = [];
+    $('#paste').value.split(/\n/).forEach(function (line) {
+      var re = /CQ1-([A-Za-z0-9+/=]+)-([a-z0-9]+)/g, m;
+      while ((m = re.exec(line))) {
+        var name = line.slice(0, m.index).replace(/[:\-–\s]+$/, '').trim().slice(-40);
+        var r = { name: name, ok: hash('cq|' + m[1]) === m[2] };
+        try { r.d = JSON.parse(decodeURIComponent(atob(m[1]))); } catch (e) { r.d = null; r.ok = false; }
+        rows.push(r);
+      }
+    });
+    draw();
+  }
+
+  function stars(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '★' : '☆'; return s; }
+
+  function draw() {
+    $('#count').textContent = rows.length ? rows.length + ' code' + (rows.length > 1 ? 's' : '') + ' read, ' + rows.filter(function (r) { return !r.ok; }).length + ' failed the check' : 'No codes found.';
+    $('#csv').disabled = !rows.length;
+    if (!rows.length) { $('#out').innerHTML = ''; return; }
+    var head = '<tr><th>#</th><th>Name</th><th>Date</th>' + V.islands.map(function (i) { return '<th>' + esc(i.name) + '</th>'; }).join('') +
+      '<th>Renown</th><th>Glass</th><th>Made</th>' + stops.map(function (s) { return '<th>' + esc(s.title) + '</th>'; }).join('') +
+      fbq.map(function (f) { return '<th>' + esc(f.id === 'fun' ? 'Fun (1–5)' : f.id) + '</th>'; }).join('') + '</tr>';
+    var body = rows.map(function (r, n) {
+      var d = r.d || {};
+      var flag = !r.ok ? ' <span class="bad" title="This code was changed or copied wrong">⚠ check failed</span>' : (d.c !== V.id ? ' <span class="bad">other course: ' + esc(d.c) + '</span>' : '');
+      return '<tr><td>' + (n + 1) + '</td><td>' + esc(r.name || '—') + flag + '</td><td>' + esc(d.t || '') + '</td>' +
+        V.islands.map(function (i) { var s = (d.d || {})[i.id] || 0; return '<td class="stars">' + (s ? stars(s) : '<span class="muted">–</span>') + '</td>'; }).join('') +
+        '<td>' + (d.x || 0) + '</td><td>' + (d.g || 0) + '</td><td>' + esc((d.i || []).join(', ')) + '</td>' +
+        stops.map(function (s) { return '<td class="note">' + esc((d.n || {})[s.id] || '') + '</td>'; }).join('') +
+        fbq.map(function (f) { return '<td class="note">' + esc((d.f || {})[f.id] || '') + '</td>'; }).join('') + '</tr>';
+    }).join('');
+
+    // play-test summary
+    var good = rows.filter(function (r) { return r.ok && r.d; });
+    var funs = good.map(function (r) { return +((r.d.f || {}).fun) || 0; }).filter(Boolean);
+    var avg = funs.length ? (funs.reduce(function (a, b) { return a + b; }, 0) / funs.length).toFixed(1) : '–';
+    var cards = '<div class="card"><h3>How fun (average)</h3><div class="big">' + avg + '</div><p class="muted">' + funs.length + ' answer' + (funs.length === 1 ? '' : 's') + '</p></div>' +
+      fbq.filter(function (f) { return !f.scale; }).map(function (f) {
+        var a = good.map(function (r) { return (r.d.f || {})[f.id]; }).filter(Boolean);
+        return '<div class="card"><h3>' + esc(f.q) + '</h3>' + (a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="muted">No answers yet.</p>') + '</div>';
+      }).join('');
+    var cleared = V.islands.map(function (i) { return esc(i.name) + ': ' + good.filter(function (r) { return (r.d.d || {})[i.id]; }).length; }).join(' · ');
+    $('#out').innerHTML = '<p><b>Cleared</b> ' + cleared + '</p><div class="scroll"><table>' + head + body + '</table></div>' +
+      (fbq.length ? '<h2>Play-test feedback</h2><div class="cards">' + cards + '</div>' : '');
+  }
+
+  function csv() {
+    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [['name', 'check', 'date'].concat(V.islands.map(function (i) { return i.name; }), ['renown', 'glass', 'made'], stops.map(function (s) { return s.id; }), fbq.map(function (f) { return 'feedback_' + f.id; }))];
+    rows.forEach(function (r) {
+      var d = r.d || {};
+      lines.push([r.name, r.ok ? 'ok' : 'FAILED', d.t].concat(V.islands.map(function (i) { return (d.d || {})[i.id] || 0; }), [d.x || 0, d.g || 0, (d.i || []).join('; ')],
+        stops.map(function (s) { return (d.n || {})[s.id] || ''; }), fbq.map(function (f) { return (d.f || {})[f.id] || ''; })));
+    });
+    var blob = new Blob([lines.map(function (l) { return l.map(q).join(','); }).join('\n')], { type: 'text/csv' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'voyage-results-' + V.id + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  $('#read').onclick = read; $('#csv').onclick = csv;
+  $('#newCode').oninput = function () { var v = this.value.trim().toUpperCase(); $('#madeCode').textContent = v ? 'code: \'' + hash('gate|' + v) + '\'' : ''; };
+  window.__teacher = { rows: function () { return rows; } };
+})();
+</script>
+</body>
+</html>
