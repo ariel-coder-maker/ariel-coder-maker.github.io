@@ -22,8 +22,8 @@
   var root = document.documentElement;
   if (calm) root.classList.add('calm');
   var SAVE_KEY = 'tides-voyage:' + V.id;
-  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors'].forEach(function (k) { a[k] = a[k] || []; }); }
-  V.islands.forEach(function (i) { norm(i); if (i.inside) norm(i.inside); i.lessons = i.lessons || String(i.lesson || ''); });
+  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props'].forEach(function (k) { a[k] = a[k] || []; }); }
+  V.islands.forEach(function (i) { norm(i); if (i.inside) norm(i.inside); if (i.rooms) for (var r in i.rooms) norm(i.rooms[r]); i.lessons = i.lessons || String(i.lesson || ''); });
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
@@ -64,15 +64,17 @@
 
   /* ---------- run state ---------- */
   var island = null, idx = 0, game = null, scene = null, ge = null;
-  function areas() { return island.inside ? [['o', island], ['i', island.inside]] : [['o', island]]; }
-  function here() { return st.where === 'i' ? island.inside : island; }
+  // areas: 'o' = outdoors, 'i' = the dungeon, any other key = a room you walk into (island.rooms)
+  function areas() { var a = [['o', island]]; if (island.inside) a.push(['i', island.inside]); if (island.rooms) Object.keys(island.rooms).forEach(function (k) { a.push([k, island.rooms[k]]); }); return a; }
+  function areaOf(k) { return k === 'o' ? island : k === 'i' ? island.inside : island.rooms[k]; }
+  function here() { return areaOf(st.where); }
   function bossArea() { return island.boss.inside && island.inside ? 'i' : 'o'; }
   function allFog() { var n = 0; areas().forEach(function (a) { n += a[1].fog.length; }); return n; }
   // Progress on an island (elements, missions, stops, doors, glass, reading) survives running out of hearts; only the fog comes back.
   function fresh(keep) {
     return {
       hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
-      held: null, pendingTalk: null, cool: {}, warned: false, timer: null, where: 'o', spawn: null,
+      held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
       glass: keep ? keep.glass : 0, got: keep ? keep.got : {}, bag: keep ? keep.bag : [], done: keep ? keep.done : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
     };
   }
@@ -92,7 +94,7 @@
 
   function hud() {
     if (!island) return;
-    var nm = st.where === 'i' ? island.inside.name : island.name; $('#isle').textContent = nm.charAt(0).toUpperCase() + nm.slice(1) + ' · lesson' + (/[–,]/.test(island.lessons) ? 's ' : ' ') + island.lessons;
+    var nm = here().name; $('#isle').textContent = nm.charAt(0).toUpperCase() + nm.slice(1) + ' · lesson' + (/[–,]/.test(island.lessons) ? 's ' : ' ') + island.lessons;
     $('#hearts').textContent = '♥'.repeat(Math.max(0, st.hearts)) + '♡'.repeat(Math.max(0, (V.hearts || 3) - st.hearts));
     $('#hearts').setAttribute('aria-label', st.hearts + ' hearts');
     $('#xp').textContent = SAVE.x + st.xp;
@@ -110,12 +112,12 @@
       st.cool = {};   // character ids (fog0, d1…) are reused in each area, so cooldowns from the last area don't carry over
       var tex = this.textures;
       if (!tex.exists('tiles')) tex.addCanvas('tiles', ART.tileset());
-      ['hero', 'pip', 'oldsaw', 'mira', 'tavi', 'kenji', 'fog', 'boss'].forEach(function (k) {
+      ['hero', 'pip', 'oldsaw', 'mira', 'tavi', 'kenji', 'fog', 'boss'].concat(ART.CRITTERS).forEach(function (k) {
         if (tex.exists(k)) return;
         var t = tex.addCanvas(k, ART.sheet(k));
         for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T);
       });
-      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder'].forEach(function (k) {
+      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway'].forEach(function (k) {
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
@@ -132,6 +134,17 @@
       layer.forEachTile(function (t) { t.properties = { ge_collide: ART.BLOCK.indexOf(t.index) >= 0 }; });
       this.mapW = MAP.width * T; this.mapH = MAP.height * T;
 
+      // props: big scenery drawn over the tiles (mountain, huge tree, furniture). Their footprint can't be walked on.
+      (MAP.props || []).concat(area.props).forEach(function (pr) {
+        var P = ART.PROPS[pr.kind]; if (!P) return;
+        if (!tex.exists('prop-' + pr.kind)) tex.addCanvas('prop-' + pr.kind, ART.prop(pr.kind));
+        scene.add.image(pr.at[0] * T, pr.at[1] * T, 'prop-' + pr.kind).setOrigin(0).setDepth(0);
+        var cells = P.block === 'all' ? [] : P.block;
+        if (P.block === 'all') for (var dy = 0; dy < P.h; dy++) for (var dx = 0; dx < P.w; dx++) cells.push([dx, dy]);
+        cells.forEach(function (c) { var t = layer.getTileAt(pr.at[0] + c[0], pr.at[1] + c[1]); if (t) t.properties = { ge_collide: true }; });
+      });
+      var walkable = function (x, y) { var t = layer.getTileAt(x, y); return !!t && !t.properties.ge_collide; };
+
       // loot lies on the ground, under everyone's feet
       var loot = this.loot = {};
       function drop(key, at, frame, label) {
@@ -143,7 +156,7 @@
         loot[key] = { at: at, bits: bits };
       }
       area.glass.forEach(function (g, i) { drop(W + ':g' + i, g, 0); });
-      area.pieces.forEach(function (p, i) { drop(W + ':p' + i, p.at, 1, p.label); });
+      area.pieces.forEach(function (p, i) { if (p.at) drop(W + ':p' + i, p.at, 1, p.label); });   // pieces with no place are carried by a monster (fog drops)
 
       // characters: you, the crew, stations, stones, doors, fog
       var chars = [], sprites = {};
@@ -157,12 +170,23 @@
       }
       add('hero', 'hero', st.spawn || area.start, st.spawn ? 'down' : 'up', 4);
       area.people.forEach(function (p, i) { add('npc' + i, p.crew, p.at, p.facing, 2); });
+      // the friendly monster: waits at area.pal until you say hi, then follows you everywhere (SAVE.pal)
+      var palAt = null;
+      var taken = {}; [].concat(area.people, area.missions, area.stops, area.doors, area.fog).forEach(function (e) { taken[e.at] = 1; });
+      if (SAVE.pal) { var h0 = st.spawn || area.start; [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1]].some(function (d) { var q = [h0[0] + d[0], h0[1] + d[1]]; if (walkable(q[0], q[1]) && !taken[q]) { palAt = [h0[0] + d[0], h0[1] + d[1]]; return true; } return false; }); }
+      else if (area.pal) palAt = area.pal;
       area.missions.forEach(function (m, i) { add('m' + i, 'st-' + (m.station || 'forge'), m.at, 'down', 1, true); });
       area.stops.forEach(function (s, i) { add('s' + i, 'st-stone', s.at, 'down', 1, true); });
-      area.doors.forEach(function (d, i) { if (d.item && st.done['d:' + d.id]) return; add('d' + i, 'st-' + (d.exit ? 'ladder' : d.item ? 'lock' : 'mine'), d.at, 'down', 1, true); });
-      area.fog.forEach(function (f, i) { if (!st.beaten[W + i]) add('fog' + i, 'fog', f.at, 'down', 1.5); });
+      area.doors.forEach(function (d, i) { if (d.item && st.done['d:' + d.id]) return; add('d' + i, 'st-' + (d.look || (d.exit ? 'ladder' : d.item ? 'lock' : 'mine')), d.at, 'down', 1, true); });
+      area.fog.forEach(function (f, i) { if (!st.beaten[W + i]) add('fog' + i, f.kind || 'fog', f.at, 'down', 1.5); });
+      if (palAt) {   // the companion walks through you, so it never traps you in a corridor
+        var ps = scene.add.sprite(0, 0, 'fizz', 1); sprites.pal = ps;
+        chars.push({ id: 'pal', sprite: ps, startPosition: { x: palAt[0], y: palAt[1] }, facingDirection: 'down', speed: 4.5, walkingAnimationMapping: ART.mapping, collides: { collidesWithTiles: true, collisionGroups: ['pal'] } });
+      }
       ge.create(map, { characters: chars, numberOfDirections: 4, characterCollisionStrategy: 'BLOCK_ONE_TILE_AHEAD' });
       this.sprites = sprites;
+      if (palAt && SAVE.pal) ge.follow('pal', 'hero', 0, true);
+      else if (palAt && !calm) scene.tweens.add({ targets: sprites.pal, y: '-=3', duration: 400, yoyo: true, repeat: -1 });
       area.missions.forEach(function (m, i) { sprites['m' + i].setFrame(st.done['m:' + m.id] ? 1 : 0); });
       area.stops.forEach(function (s, i) { sprites['s' + i].setFrame(st.done['s:' + s.id] ? 1 : 0); });
       area.doors.forEach(function (d, i) { if (sprites['d' + i]) sprites['d' + i].setFrame(d.code && (st.done['d:' + d.id] || noCode) ? 1 : 0); });
@@ -170,6 +194,20 @@
       if (!calm) area.fog.forEach(function (f, i) { if (sprites['fog' + i]) scene.tweens.add({ targets: sprites['fog' + i], alpha: 0.75, duration: 900, yoyo: true, repeat: -1 }); });
       ge.positionChangeFinished().subscribe(function (e) { if (e.charId === 'hero') pickup(e.enterTile.x, e.enterTile.y); });
       if (st.boss && !st.finished && bossArea() === W) addBoss(false);
+
+      // quest markers: a gold ! over anyone or anything that still has something for you
+      this.marks = [];
+      var mark = function (id, sym, test) {
+        var t = scene.add.text(0, 0, sym, { fontFamily: 'Rounded', fontSize: '18px', fontStyle: '900', color: '#ffc845', stroke: '#1a1630', strokeThickness: 4 }).setOrigin(0.5, 1).setResolution(3).setDepth(1003);
+        scene.marks.push({ id: id, t: t, test: test });
+      };
+      area.people.forEach(function (p, i) {
+        if (p.briefing) mark('npc' + i, '!', function () { return !st.met; });
+        else mark('npc' + i, p.quest ? '!' : '?', function () { return !st.talked[W + i]; });
+      });
+      area.missions.forEach(function (m, i) { mark('m' + i, '!', function () { return !st.done['m:' + m.id]; }); });
+      area.stops.forEach(function (s, i) { mark('s' + i, '✎', function () { return !st.done['s:' + s.id]; }); });
+      if (palAt && !SAVE.pal) mark('pal', '♥', function () { return !SAVE.pal; });
 
       // day and night drift by on their own outdoors (looks only: nothing changes in the game)
       this.night = MAP.indoor ? null : this.add.rectangle(0, 0, this.mapW, this.mapH, 0x0b1a3a, 0).setOrigin(0).setDepth(999);
@@ -184,8 +222,7 @@
       }
 
       var cam = this.cameras.main;
-      cam.setBounds(0, 0, this.mapW, this.mapH);
-      cam.startFollow(sprites.hero, true, calm ? 1 : 0.15, calm ? 1 : 0.15);
+      if (MAP.indoor) cam.setBackgroundColor('#1a1630');
       fitZoom();
       this.scale.on('resize', fitZoom);
       if (!calm) cam.fadeIn(350);
@@ -218,11 +255,19 @@
 
       st.modal = false; st.spawn = null;
       hud();
-      if (W === 'i') { say('You climb down into ' + island.inside.name + '.'); if (island.inside.enterLine) talk(island.inside.enterCrew || 'pip', [island.inside.enterLine], null); }
+      if (W !== 'o') { say((W === 'i' ? 'You climb down into ' : 'You step into ') + area.name + '.'); if (area.enterLine && !st.talked['enter:' + W]) { st.talked['enter:' + W] = true; talk(area.enterCrew || 'pip', [area.enterLine], null); } }
       else { var b = island.people.filter(function (p) { return p.briefing; })[0]; say('You land at ' + island.name + '.' + (b && !st.met ? ' Talk to ' + crewName(b.crew) + ' first.' : '')); }
       checkBoss(true);
     },
     update: function () {
+      if (this.marks) {
+        var bobY = calm ? 0 : Math.sin(Date.now() / 260) * 2;
+        this.marks.forEach(function (m) {
+          var s = scene.sprites[m.id], on = !!s && s.active && m.test();
+          m.t.setVisible(on);
+          if (on) m.t.setPosition(s.x + 16, s.y - 1 + bobY);
+        });
+      }
       if (this.night && !calm) { var t = (Date.now() / 1000 % 300) / 300; this.night.fillAlpha = 0.34 * (1 - Math.cos(t * Math.PI * 2)) / 2; }
       if (!ge || st.modal || st.finished) return;
       var k = this.keys, dir = st.held ||
@@ -232,7 +277,7 @@
       var hp = ge.getPosition('hero'), area = here();
       for (var i = 0; i < area.fog.length; i++) {
         var id = 'fog' + i;
-        if (!ge.hasCharacter(id) || (st.cool[id] && st.cool[id] > Date.now())) continue;
+        if (!ge.hasCharacter(id) || (st.cool[id] && st.cool[id] > Date.now()) || (island.reading && !st.read)) continue;
         var p = ge.getPosition(id);
         if (Math.abs(p.x - hp.x) + Math.abs(p.y - hp.y) === 1 && !ge.isMoving('hero')) { battle(id, area.fog[i], false); return; }
       }
@@ -242,10 +287,14 @@
 
   function fitZoom() {
     var cam = scene.cameras.main, w = scene.scale.width, h = scene.scale.height;
-    cam.setZoom(Math.max(1, Math.min(3, Math.floor(Math.min(w / (13 * T), h / (9 * T))))));
+    var z = Math.max(1, Math.min(3, Math.floor(Math.min(w / (13 * T), h / (9 * T)))));
+    cam.setZoom(z);
+    // a small room fits on screen: hold it in the middle instead of pinning it to the top left
+    if (scene.mapW * z <= w && scene.mapH * z <= h) { cam.stopFollow(); cam.removeBounds(); cam.centerOn(scene.mapW / 2, scene.mapH / 2); }
+    else { cam.setBounds(0, 0, scene.mapW, scene.mapH); cam.startFollow(scene.sprites.hero, true, calm ? 1 : 0.15, calm ? 1 : 0.15); }
   }
   function whoAt(x, y) {
-    var ids = scene.ents.concat(['boss']);
+    var ids = scene.ents.concat(['boss', 'pal']);
     for (var i = 0; i < ids.length; i++) { if (ids[i] === 'hero' || !ge.hasCharacter(ids[i]) || st.cool[ids[i]] === Infinity) continue; var p = ge.getPosition(ids[i]); if (p.x === x && p.y === y) return ids[i]; }
     return null;
   }
@@ -262,13 +311,26 @@
     if (!id) return;
     if (id.indexOf('npc') === 0) {
       faceTo(id); var p = area.people[+id.slice(3)];
+      st.talked[st.where + id.slice(3)] = true;
       talk(p.crew, p.lines, p.briefing ? function () { st.met = true; hud(); if (island.reading && !st.read) reading(); else questLog(); } : null);
     }
+    else if (id === 'pal') befriend();
     else if (id === 'boss') battle('boss', island.boss, true);
-    else if (id.indexOf('fog') === 0) battle(id, area.fog[+id.slice(3)], false);
+    else if (id.indexOf('fog') === 0) { if (!needsReading()) battle(id, area.fog[+id.slice(3)], false); }
     else if (id[0] === 'm') mission(+id.slice(1));
     else if (id[0] === 's') logStop(+id.slice(1));
     else if (id[0] === 'd') door(+id.slice(1));
+  }
+
+  /* ---------- the friendly monster ---------- */
+  function befriend() {
+    if (SAVE.pal) return toast('Fizz bounces happily and sparks a little.');
+    talk('pip', ['It’s a fizz! A little spark creature. They’re drawn to reactive metals.', 'Looks like it wants to come with you. It’ll follow you from island to island.'], function () {
+      SAVE.pal = true; persist();
+      scene.tweens.killTweensOf(scene.sprites.pal);
+      ge.follow('pal', 'hero', 0, true);
+      toast('Fizz joined your crew!');
+    });
   }
 
   /* ---------- pickups ---------- */
@@ -340,25 +402,28 @@
   }
 
   /* ---------- the reading: can't be closed for the first 30 seconds; reopen it any time ---------- */
-  function reading() {
+  function reading(fromLog) {
     var R = island.reading; if (!R) return;
-    var left = st.read ? 0 : (quick ? 3 : (R.minSeconds || 30));
+    // the countdown carries on where it stopped if you close the page some other way and come back
+    if (st.readLeft == null) st.readLeft = quick ? 3 : (R.minSeconds || 30);
+    var left = st.read ? 0 : st.readLeft;
     open('<span class="tag">Reading · ' + esc(island.name) + '</span><h2>' + esc(R.title) + '</h2>' +
       '<div class="reading">' + R.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (R.tables || []).map(tableHtml).join('') + '</div>' +
       (R.source ? '<p class="muted small">' + esc(R.source) + '</p>' : '') +
       '<p id="timer" class="muted" aria-live="polite"></p>' +
-      '<div class="row"><button class="btn" id="readDone" disabled>I’ve read it</button></div>');
+      '<div class="row"><button class="btn" id="readDone" disabled>' + (st.read ? (fromLog ? 'Back to quest log' : 'Close') : 'I’ve read it') + '</button></div>');
     function tick() {
       $('#timer').textContent = left > 0 ? 'Read carefully. The fog creatures ask about this. You can close it in ' + mmss(left) + '.' : 'You can open this again any time from the quest log (Q).';
       $('#readDone').disabled = left > 0;
       if (left <= 0) $('#readDone').setAttribute('data-close', '');
     }
     tick();
-    if (left > 0) st.timer = setInterval(function () { left--; tick(); if (left <= 0) { clearInterval(st.timer); st.timer = null; } }, 1000);
+    if (left > 0) st.timer = setInterval(function () { left--; st.readLeft = left; tick(); if (left <= 0) { clearInterval(st.timer); st.timer = null; } }, 1000);
     $('#readDone').onclick = function () {
       var first = !st.read; st.read = true; close();
       if (first) { st.xp += 5; toast('Reading done. +5 renown. Check your quest log (Q).'); }
       hud(); checkBoss();
+      if (fromLog && !first) questLog();
     };
   }
 
@@ -366,9 +431,10 @@
   function quests() {
     var q = [], b = island.people.filter(function (p) { return p.briefing; })[0];
     if (b) q.push([st.met, 'Talk to ' + crewName(b.crew)]);
-    if (island.reading) q.push([st.read, 'Read: ' + island.reading.title]);
+    if (island.reading) q.push([st.read, 'Read: ' + island.reading.title + (st.read ? ' (press R to read it again)' : b ? ' (' + crewName(b.crew) + ' gives it to you)' : '')]);
     areas().forEach(function (a) {
-      var tag = a[0] === 'i' ? ' (in ' + island.inside.name + ')' : '';
+      var tag = a[0] !== 'o' ? ' (in ' + a[1].name + ')' : '';
+      a[1].fog.forEach(function (f, i) { if (f.drops) { var p = findPiece(f.drops); q.push([st.bag.indexOf(f.drops) >= 0, 'Defeat the ' + f.name + tag + ': it carries the ' + p.name]); } });
       a[1].missions.forEach(function (m) { q.push([st.done['m:' + m.id], 'Mission: ' + m.title + tag]); });
       a[1].stops.forEach(function (s) { q.push([st.done['s:' + s.id], s.title + tag]); });
       a[1].doors.forEach(function (d) { if (d.code) q.push([st.done['d:' + d.id] || noCode, 'Get the code from your teacher to open ' + d.name]); });
@@ -384,11 +450,11 @@
       '<h3>Logbook</h3><p>' + esc(island.brief) + '</p>' +
       '<div class="chips">' + island.words.map(function (w) { return '<span class="chip">' + esc(w) + '</span>'; }).join('') + '</div>' +
       '<p class="muted">Look in: ' + esc(island.pages) + '</p>' +
-      '<div class="row"><button class="btn" id="ok" data-close>Got it</button>' + (island.reading ? '<button class="btn ghost" id="toRead">📄 Reading</button>' : '') +
+      '<div class="row"><button class="btn" id="ok" data-close>Got it</button>' + (island.reading && st.read ? '<button class="btn ghost" id="toRead">📄 Reading</button>' : '') +
       '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button></div><div id="codeHere"></div>');
     $('#ok').onclick = close; $('#toBag').onclick = bag; $('#toChart').onclick = chart;
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = '<p class="muted small">This code holds your answers so far. Hand it in even if you haven’t finished.</p>' + codeBox(); wireCopy(); };
-    if ($('#toRead')) $('#toRead').onclick = reading;
+    if ($('#toRead')) $('#toRead').onclick = function () { reading(true); };
   }
 
   function bag() {
@@ -430,11 +496,11 @@
   function travel(to) {
     var from = st.where;
     st.where = to;
-    if (to === 'o') { var d = island.doors.filter(function (x) { return x.enter; })[0]; st.spawn = d ? (d.out || [d.at[0], d.at[1] + 1]) : null; }
+    if (to === 'o') { var d = island.doors.filter(function (x) { return x.enter === from || (x.enter === true && from === 'i'); })[0]; st.spawn = d ? (d.out || [d.at[0], d.at[1] + 1]) : null; }
     else st.spawn = null;
     st.modal = true; $('#panel').hidden = true;
     if (calm) scene.scene.restart(); else { scene.cameras.main.fadeOut(300); scene.time.delayedCall(320, function () { scene.scene.restart(); }); }
-    say(to === 'i' ? 'Going in.' : 'Back outside.');
+    say(to === 'o' ? 'Back outside.' : 'Going in.');
     return from;
   }
 
@@ -453,7 +519,7 @@
       st.xp += 5; hud();
       return toast(d.opened || ('You fit the ' + d.item + '. The door grinds open.'));
     }
-    if (d.enter) return travel('i');
+    if (d.enter) return travel(d.enter === true ? 'i' : d.enter);
   }
   function codeGate(n, d) {
     open('<span class="tag">Teacher code</span><h2>' + esc(d.name) + ' is locked</h2><p>' + esc(d.prompt || 'Your teacher will give you the code when the class is ready to go on.') + '</p>' +
@@ -476,13 +542,14 @@
   function battle(id, foe, isBoss) {
     if (st.modal) return;
     ge.stopMovement(id); ge.stopMovement('hero'); faceTo(id);
-    open('<div class="foe">' + ART.fogSvg(isBoss) + '<div><span class="tag">' + (isBoss ? 'Boss' : 'Fog creature') + '</span><h2>' + esc(foe.name) + '</h2></div></div>' +
+    var pic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img class="foe-pic" alt="" src="' + ART.portrait(foe.kind) + '">';
+    open('<div class="foe">' + pic + '<div><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + '</span><h2>' + esc(foe.name) + '</h2></div></div>' +
       '<p class="q-text">' + esc(foe.q) + '</p>' + choicesHtml(foe.c) + '<div id="nudge"></div>');
     say(foe.name + ' blocks your way. ' + foe.q);
     wireChoices(foe, 'pip', function () {
       var gain = isBoss ? 30 : 10; st.xp += gain;
-      say('Right. ' + foe.name + ' melts away. Plus ' + gain + ' renown.');
-      setTimeout(function () { close(); defeat(id, isBoss); }, calm ? 500 : 800);
+      say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' renown.');
+      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) loot(foe); }, calm ? 500 : 800);
     });
   }
 
@@ -497,6 +564,14 @@
     scene.tweens.add({ targets: scene.fog, alpha: 0.1 + 0.22 * (st.left / Math.max(1, allFog())), duration: 600 });
     hud();
     checkBoss();
+  }
+
+  // every monster drops sea glass; some carry an element you need (fog: drops: 'Fe')
+  function loot(foe) {
+    var g = foe.glass != null ? foe.glass : 1; st.glass += g;
+    var msg = foe.name + ' dropped ' + g + ' sea glass';
+    if (foe.drops) { var p = findPiece(foe.drops); if (st.bag.indexOf(p.id) < 0) st.bag.push(p.id); msg += ' and a ' + p.name + ' (' + (p.charge != null ? ion(p) : p.label) + ')'; }
+    toast(msg + '.'); hud();
   }
 
   function addBoss(fadeIn) {
@@ -525,6 +600,7 @@
   /* ---------- missions ---------- */
   function mission(n) {
     var m = here().missions[n];
+    if (needsReading()) return;
     if (st.done['m:' + m.id]) return missionDone(n, true);
     if (m.kind === 'spring') return springMission(n, m);
     if (m.kind === 'forge') return forgeMission(n, m);
@@ -611,7 +687,8 @@
       if (ids.length > 2) return fail('Keep it to two elements: one metal and one non-metal.', false);
       var metals = ps.filter(function (p) { return p.metal; });
       if (metals.length === 2) return fail('Two metals don’t make an ionic compound.', true, 'Metal with metal mixes into an alloy held by metallic bonding. An ionic bond needs one atom to give electrons and the other to take them.');
-      if (ps.some(function (p) { return !p.charge; })) var nc = ps.filter(function (p) { return !p.charge; })[0].name; return fail('It fizzles. ' + nc.charAt(0).toUpperCase() + nc.slice(1) + ' won’t form a simple ion here.', true, 'Carbon would have to gain or lose four electrons. It shares them instead, which is covalent bonding. Pick a non-metal that forms an ion.');
+      var nc = (ps.filter(function (p) { return !p.charge; })[0] || {}).name;
+      if (nc) return fail('It fizzles. ' + nc.charAt(0).toUpperCase() + nc.slice(1) + ' won’t form a simple ion here.', true, 'Carbon would have to gain or lose four electrons. It shares them instead, which is covalent bonding. Pick a non-metal that forms an ion.');
       if (metals.length === 0) return fail('Two non-metals: they’d share electrons, not swap them.', true, 'Sharing electrons is covalent bonding. The forge needs a metal to hand electrons over.');
       var q = 0; ids.forEach(function (id) { q += findPiece(id).charge * c[id]; });
       if (q !== 0) return fail('The charges don’t cancel: total ' + (q > 0 ? '+' : '') + q + '. The forge spits it out.', true, 'Add up the charges. Each positive ion needs enough negative ions to balance it, so the total is zero.');
@@ -693,28 +770,40 @@
   }
 
   /* ---------- logbook stops: the game pauses for a real-world task (reading, process journal, a link) ---------- */
+  // nothing with questions opens until the island's reading is done (the briefing crewmate hands it to you)
+  function needsReading() {
+    if (!island.reading || st.read) return false;
+    var b = island.people.filter(function (p) { return p.briefing; })[0], who = b ? crewName(b.crew) : 'the crew';
+    talk('pip', ['I can’t read this yet. None of it makes sense without the reading.', 'Talk to ' + who + ' first. ' + (b ? 'Look for the gold ! over their head.' : '')], null);
+    return true;
+  }
   function logStop(n) {
+    if (needsReading()) return;
     var s = here().stops[n], done = st.done['s:' + s.id];
-    var left = done ? 0 : (quick ? 3 : (s.minSeconds || 0));
+    // a question stays open for at least a minute (V.stopSeconds) the first time: no Later button until then
+    var left = done ? 0 : (quick ? 3 : Math.max(s.minSeconds || 0, s.ask ? (V.stopSeconds || 60) : 0));
     open('<span class="tag">Logbook stop' + (done ? ' · done' : '') + '</span><h2>' + esc(s.title) + '</h2>' +
       '<div class="task"><p>' + esc(s.task) + '</p></div>' + (s.tables || []).map(tableHtml).join('') +
       (s.link ? '<p><a class="btn ghost" href="' + esc(s.link) + '" target="_blank" rel="noopener">' + esc(s.linkLabel || 'Open the worksheet') + ' ↗</a></p>' : '') +
       (s.ask ? '<label for="ans"><b>' + esc(s.ask) + '</b></label>' + (s.frame ? '<p class="muted small">Start like this: ' + esc(s.frame) + '</p>' : '') + '<textarea id="ans" rows="4" maxlength="600">' + esc(SAVE.notes[s.id] || '') + '</textarea>' : '') +
-      '<p id="timer" class="muted" aria-live="polite"></p>' +
-      '<div class="row"><button class="btn" id="done" disabled>' + (done ? 'Save' : 'Done') + '</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
+      nameField() + '<p id="timer" class="muted" aria-live="polite"></p>' +
+      '<div class="row"><button class="btn" id="done" disabled>' + (done ? 'Save' : 'Done') + '</button><button class="btn ghost" id="ok"' + (left > 0 ? ' hidden' : ' data-close') + '>Later</button></div>');
     var ans = $('#ans');
     function ready() {
       var t = $('#timer'); if (!t) return;
-      var short = s.ask && (!ans || ans.value.trim().length < (s.minChars || 5));
-      t.textContent = left > 0 ? 'Take your time. Done unlocks in ' + mmss(left) + '.' : (short ? 'Type your answer to finish.' : 'Done when you’re ready.');
+      var short = (s.ask && (!ans || ans.value.trim().length < (s.minChars || 5))) || ($('#who') && $('#who').value.trim().length < 2);
+      t.textContent = left > 0 ? 'Take your time. You can finish or leave in ' + mmss(left) + '.' : (short ? 'Type your answer to finish.' : 'Done when you’re ready.');
       $('#done').disabled = left > 0 || short;
+      if (left <= 0 && $('#ok').hidden) { $('#ok').hidden = false; $('#ok').setAttribute('data-close', ''); }
     }
     ready();
     if (left > 0) st.timer = setInterval(function () { left--; ready(); if (left <= 0) { clearInterval(st.timer); st.timer = null; } }, 1000);
     if (ans) ans.oninput = ready;
+    if ($('#who')) $('#who').oninput = ready;
     $('#ok').onclick = close;
     $('#done').onclick = function () {
-      if (ans) SAVE.notes[s.id] = ans.value.trim().slice(0, 600);
+      if ($('#who')) SAVE.name = $('#who').value.trim().slice(0, 40);
+      if (ans) { SAVE.notes[s.id] = ans.value.trim().slice(0, 600); toForm(s.title + ': ' + s.ask, SAVE.notes[s.id]); }
       var first = !st.done['s:' + s.id];
       st.done['s:' + s.id] = true; persist();
       scene.sprites['s' + n].setFrame(1);
@@ -723,6 +812,17 @@
       hud(); checkBoss();
     };
   }
+
+  /* ---------- Google Form: each answer also goes to the teacher's form, when the course names one (VOYAGE.form) ----------
+     form: { action: 'https://docs.google.com/forms/d/e/…/formResponse', name: 'entry.1', island: 'entry.2', question: 'entry.3', answer: 'entry.4' }
+     Sent quietly in the background; if it fails (offline, school filter) the answer is still in the result code. */
+  function toForm(question, answer) {
+    var F = V.form; if (!F || !F.action || !window.fetch) return;
+    var body = new URLSearchParams();
+    body.append(F.name, SAVE.name || '?'); body.append(F.island, island ? island.name : ''); body.append(F.question, question); body.append(F.answer, answer);
+    try { fetch(F.action, { method: 'POST', mode: 'no-cors', body: body }).catch(function () {}); } catch (e) {}
+  }
+  function nameField() { return V.form && !SAVE.name ? '<label for="who"><b>Your name</b> (so your teacher knows whose answer this is)</label><input id="who" autocomplete="name" maxlength="40">' : ''; }
 
   /* ---------- play-test feedback ---------- */
   function feedback() {
@@ -743,6 +843,7 @@
         else { var t = $('#fb-' + f.id); if (t && t.value.trim()) SAVE.fb[f.id] = t.value.trim().slice(0, 280); }
       });
       persist();
+      (V.feedback || []).forEach(function (f) { if (SAVE.fb[f.id] != null) toForm('Feedback: ' + f.q, String(SAVE.fb[f.id])); });
       $('#send').textContent = 'Saved. Thank you!';
       $('#codeHere').innerHTML = '<p>Now copy your result code and hand it in:</p>' + codeBox(); wireCopy();
     };
@@ -813,7 +914,7 @@
       if (e.key === 'q' || e.key === 'Q' || e.key === 'l' || e.key === 'L') questLog();
       if (e.key === 'b' || e.key === 'B') bag();
       if (e.key === 'm' || e.key === 'M') chart();
-      if ((e.key === 'r' || e.key === 'R') && island.reading) reading();
+      if ((e.key === 'r' || e.key === 'R') && island.reading && st.read) reading();
     }
     if (e.key === 'Escape' && !$('#panel').hidden && $('#sheet [data-close]')) $('#sheet [data-close]').click();
     if ((e.key === ' ' || e.key === 'Enter') && !$('#talk').hidden && document.activeElement !== $('#talkNext')) { e.preventDefault(); $('#talkNext').click(); }

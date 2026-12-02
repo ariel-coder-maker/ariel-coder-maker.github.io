@@ -10,13 +10,23 @@
               spring:   hang the right mass on a spring to lift a platform to a ledge (Hooke's law)
      stops    logbook stops: the game pauses for a real-world task (reading, process journal, a link).
               ask = a typed answer that travels in the result code; minChars = how long it must be; tables = data to show
-     reading  the island's reading. It can't be closed for minSeconds (30) the first time; reopen it any time with R
+     reading  the island's reading. The briefing crewmate opens it; it can't be closed for minSeconds the first time.
+              Stones, stations and monsters wait until it's read. Reopen it any time with R
+              Logbook stops with a question stay open at least 60 seconds (VOYAGE.stopSeconds)
      doors    enter: the way into the dungeon. code: a teacher-code gate (the hash of the code; make one on teacher.html)
               item: a lock door that opens with something in the backpack. exit: the ladder back out
      inside   the dungeon: its own map, start, glass, pieces, missions, stops, doors and fog. boss.inside puts the boss there
      missions kind forge: build ionic compounds atom by atom from found elements (charge, metal, ide on each piece)
-     fog      fog creatures, one question each
+     fog      monsters, one question each. kind: fog (default), mite, crab or bat. drops: a piece id the monster carries
+              (leave that piece's at out, so it only comes from the monster). glass: sea glass it drops (default 1)
+     rooms    houses you can walk into: { key: { name, map: 'room', start, props, people, glass, missions, stops, doors } }.
+              The outside door has enter: 'key' and look: 'none' (put it on a D tile); the room's door has exit: true, look: 'doorway'
+     props    big scenery drawn over the map: mountain, bigtree, palm, boat, well, barrel, sign, furnace, anvil, table,
+              shelf, bed, rug, plant, chest, puddle, rustroof (sizes in art.js). Their tiles can't be walked on
+     pal      where the friendly fizz waits. Say hi and it follows you from island to island
+     people   quest: true puts a gold ! over someone (otherwise a ? until you've talked to them)
      boss     appears once the fog is gone and every mission, stop and the reading are done
+   Teacher-code gates: ask the teacher. Make a new one on teacher.html (it makes the hash).
    Textbook pages are scanned-PDF page numbers and may be a page or two off the printed book. */
 window.VOYAGE = {
   id: 'myp4-t2',
@@ -75,15 +85,18 @@ window.VOYAGE = {
     },
 
     {
-      id: 'L03', lessons: '3', name: 'Rust Harbour', map: 'harbour', start: [15, 17],
+      id: 'L03', lessons: '3', name: 'Rust Harbour', map: 'cove', start: [20, 24],
       brief: 'Across a period the shells stay the same and the shielding hardly changes, but every step adds a proton. The nucleus pulls harder, so a metal further right has to pull off more electrons against a stronger pull: sodium is more reactive than magnesium, and magnesium more than aluminum. The reactivity series ranks metals from data. Corrosion is a metal slowly reacting with oxygen and water. Some oxide layers flake off (rust); some stick and seal the metal (aluminum oxide). Galvanizing coats iron with zinc so the zinc corrodes first.',
       words: ['period', 'nuclear charge', 'shielding effect', 'valence electrons', 'reactivity series', 'corrosion', 'oxide layer', 'galvanizing'],
       pages: 'Sciences MYP 4 and 5 textbook, chapter 3, figure 3.18 (pages 52–64)',
-      reading: { title: 'Across a period, and why roofs rust', minSeconds: 30, paras: [
+      reading: { title: 'Across a period, and why roofs rust', minSeconds: 120, paras: [
         'A period is a row of the periodic table. Every atom in period 3, from sodium to argon, has three shells, so the shielding effect stays about the same all the way across.',
         'What changes is the nuclear charge. Each step to the right adds one proton, so the nucleus pulls harder on the outer electrons. Metals react by losing their valence electrons. Sodium (2,8,1) loses one, magnesium (2,8,2) must lose two and aluminum (2,8,3) three, each against a stronger pull. So metal reactivity falls across a period: sodium, then magnesium, then aluminum.',
-        'We can rank metals from data. The faster a metal makes hydrogen gas in dilute acid, the more reactive it is.',
-        'Corrosion is a metal slowly reacting with oxygen and water in the air, and Yangon’s monsoon brings plenty of both. What matters is the layer that forms on the surface: does it flake off, or does it stick and protect the metal underneath?'
+        'Down a group the story is different. Each element down group 1 has one more shell, so the outer electron sits further from the nucleus and more inner electrons shield it. It is lost more easily, so reactivity increases down the group. Keep the two trends apart: across a period, same shells and more protons; down a group, more shells.',
+        'We can rank metals from data. Put the same mass of each metal into the same dilute acid. The faster a metal makes hydrogen gas, the more reactive it is. A list of metals from most to least reactive is called a reactivity series.',
+        'Corrosion is a metal slowly reacting with substances around it, usually oxygen and water in the air. Yangon’s monsoon brings plenty of both. Iron needs both to rust: an iron nail kept in dry air, or in boiled water sealed under oil, stays shiny, while a nail in water open to the air rusts within days. Salt in the water makes rusting faster.',
+        'What matters most is the layer that forms on the surface. Rust is hydrated iron(III) oxide. It is crumbly and flakes away, so fresh iron underneath keeps meeting air and water, and the damage goes deeper every year. Aluminum is more reactive than iron, but its oxide layer is thin, hard and stuck to the metal, so it seals the surface and the reaction stops.',
+        'Galvanizing means coating iron or steel with zinc. Zinc is more reactive than iron, so where both are exposed the zinc corrodes first and the iron is protected, even at a scratch. This is called sacrificial protection. Painting or oiling iron also works, but only while the coat is unbroken.'
       ], tables: [
         { caption: 'Metals in dilute acid', head: ['Metal', 'What you see', 'Time for 20 mL of hydrogen (s)'],
           rows: [['Zinc', 'steady bubbles', '90'], ['Copper', 'nothing happens', 'no gas'], ['Magnesium', 'fast fizzing, gets warm', '15'], ['Iron', 'slow bubbles', '600']] },
@@ -94,20 +107,21 @@ window.VOYAGE = {
                  ['Copper', 'corrodes very slowly to a green layer', 'yes: the green layer is slow to form and stays on']] }
       ], source: 'Lesson 3 data tables · Sciences MYP 4 and 5, chapter 3' },
       people: [
-        { crew: 'mira', at: [9, 7], facing: 'down', briefing: true,
-          lines: ['Look at these roofs. Twenty monsoons, and some are rusted through while others still shine.', 'Before we pick a metal to fix the village roofs, read the logbook page. It has the data.', 'Then collect the four metal samples on the island and light the reactivity beacon by the path.'] },
-        { crew: 'oldsaw', at: [21, 9], facing: 'left',
-          lines: ['My roof’s plain steel. Rusty within a year, kid. Every monsoon I patch it.', 'The answers to my roof problem are down in the Old Copper Mine. The gate’s locked, though. Your teacher has the code.'] }
+        { crew: 'mira', at: [21, 20], facing: 'left', briefing: true,
+          lines: ['Welcome to Rust Harbour. Twenty monsoons, and some roofs here are rusted through while others still shine.', 'Read this page before anything else. It has the data you need, and the monsters on this island ask about it.', 'Then find the four metal samples and light the reactivity beacon in the square. Two of the samples are carried by monsters: a rust mite in the meadow and a crab on the east beach.'] },
+        { crew: 'pip', at: [31, 11], facing: 'left',
+          lines: ['This tree is older than the harbour. Old Saw says its roots grow right into the copper mine.', 'See that little blue spark creature by the path? It keeps following me. Go and say hi!', 'Old Saw’s workshop is the house with the rusty roof. Walk in through the door.'] }
       ],
-      glass: [[3, 6], [27, 9], [11, 13], [25, 5]],
+      pal: [28, 11],
+      glass: [[3, 11], [35, 8], [12, 9], [24, 19], [14, 4], [33, 18]],
       pieces: [
-        { id: 'Mg', label: 'Mg', name: 'magnesium sample', at: [4, 9] },
-        { id: 'Zn', label: 'Zn', name: 'zinc sample', at: [24, 11] },
-        { id: 'Fe', label: 'Fe', name: 'iron sample', at: [26, 8] },
-        { id: 'Cu', label: 'Cu', name: 'copper sample', at: [6, 13] }
+        { id: 'Mg', label: 'Mg', name: 'magnesium sample', at: [4, 17] },
+        { id: 'Zn', label: 'Zn', name: 'zinc sample' },
+        { id: 'Fe', label: 'Fe', name: 'iron sample' },
+        { id: 'Cu', label: 'Cu', name: 'copper sample', at: [34, 10] }
       ],
       missions: [
-        { id: 'series', kind: 'assemble', at: [15, 10], station: 'beacon', crew: 'mira',
+        { id: 'series', kind: 'assemble', at: [20, 13], station: 'beacon', crew: 'mira',
           title: 'Light the reactivity beacon', prompt: 'Use the acid data in the reading. Place the four metals from MOST reactive to LEAST reactive.',
           need: ['Mg', 'Zn', 'Fe', 'Cu'], ordered: true, orderHint: 'Most reactive on the left, least on the right.',
           hint: 'Which metal made 20 mL of hydrogen fastest? Which made none at all? Press R to reopen the reading.',
@@ -115,25 +129,52 @@ window.VOYAGE = {
           makes: 'Reactivity chart' }
       ],
       stops: [
-        { id: 'q6', at: [12, 6], title: 'Logbook stop: potassium or calcium?', minSeconds: 20, minChars: 40,
+        { id: 'q6', at: [11, 10], title: 'Logbook stop: potassium or calcium?', minSeconds: 60, minChars: 40,
           task: 'Worksheet question 6. Use the period 4 table. Think first, then write your answer in the box (and in your process journal if your teacher asks).',
           tables: [{ caption: 'Period 4', head: ['Metal', 'Protons', 'Electron arrangement'], rows: [['Potassium (K)', '19', '2,8,8,1'], ['Calcium (Ca)', '20', '2,8,8,2']] }],
           ask: 'Which is more reactive, potassium or calcium? Explain using nuclear charge, shells and valence electrons.',
-          frame: '___ is more reactive because both have ___ shells, but ___' },
-        { id: 'q7', at: [7, 11], title: 'Logbook stop: two trends at once', minSeconds: 20, minChars: 40,
-          task: 'Worksheet question 7. Sodium is 2,8,1. One comparison below is a group trend and one is a period trend.',
-          ask: 'Is potassium more or less reactive than sodium, AND than calcium? Explain each comparison and say which is the group trend and which is the period trend.',
-          frame: 'Compared with sodium, potassium is ___ because ___. Compared with calcium, ___' }
+          frame: '___ is more reactive because both have ___ shells, but ___' }
       ],
       doors: [
-        { id: 'mine-gate', at: [20, 6], out: [20, 7], enter: true, name: 'the Old Copper Mine', code: '3pel2w',
-          prompt: 'The gate is padlocked. Your teacher will give the class the code when it’s time to go down into the mine.' }
+        { id: 'mine-gate', at: [19, 5], out: [19, 6], enter: true, name: 'the Old Copper Mine', code: '3pel2w',
+          prompt: 'The gate across the cave mouth is padlocked. Your teacher will give the class the code when it’s time to go down into the mine.' },
+        { id: 'cottage-door', at: [7, 10], out: [7, 11], enter: 'cottage', look: 'none', name: 'Mira’s cottage' },
+        { id: 'saw-door', at: [8, 17], out: [8, 18], enter: 'saw', look: 'none', name: 'Old Saw’s workshop' }
       ],
       fog: [
-        { name: 'Shell Shifter', at: [6, 10], crew: 'mira', q: 'Going across period 3 from sodium to argon, the number of electron shells…', c: ['stays the same', 'goes up by one each step', 'goes down by one each step', 'doubles'], a: 0, hint: 'Every atom in a period sits in the same row. What does the row number tell you?' },
-        { name: 'Pull Phantom', at: [24, 6], crew: 'mira', q: 'Why does the nuclear charge increase across a period?', c: ['Each element has one more proton than the last', 'The atoms get more shells', 'The shielding gets stronger', 'The atoms lose electrons'], a: 0, hint: 'Nuclear charge is the pull of the protons. What goes up by one each step?' },
-        { name: 'Down-Group Ghoul', at: [18, 12], crew: 'pip', q: 'Lesson 2 check: going down group 1, reactivity…', c: ['increases', 'decreases', 'stays the same', 'goes up, then down'], a: 0, hint: 'Bigger atoms, more shielding. Is the outer electron easier or harder to lose?' }
+        { name: 'Rust Mite', kind: 'mite', drops: 'Fe', at: [27, 14], crew: 'mira', q: 'Going across period 3 from sodium to argon, the number of electron shells…', c: ['stays the same', 'goes up by one each step', 'goes down by one each step', 'doubles'], a: 0, hint: 'Every atom in a period sits in the same row. What does the row number tell you?' },
+        { name: 'Scale Crab', kind: 'crab', drops: 'Zn', at: [33, 19], crew: 'mira', q: 'Why does the nuclear charge increase across a period?', c: ['Each element has one more proton than the last', 'The atoms get more shells', 'The shielding gets stronger', 'The atoms lose electrons'], a: 0, hint: 'Nuclear charge is the pull of the protons. What goes up by one each step?' },
+        { name: 'Down-Group Ghoul', glass: 2, at: [12, 14], crew: 'pip', q: 'Going down group 1, reactivity…', c: ['increases', 'decreases', 'stays the same', 'goes up, then down'], a: 0, hint: 'Bigger atoms, more shielding. Is the outer electron easier or harder to lose?' }
       ],
+      rooms: {
+        saw: {
+          name: 'Old Saw’s workshop', map: 'room', start: [6, 8],
+          enterLine: 'Mind the bucket. The roof leaks right onto my workbench, and everything I own is going orange.', enterCrew: 'oldsaw',
+          props: [{ kind: 'shelf', at: [1, 1] }, { kind: 'table', at: [4, 1] }, { kind: 'barrel', at: [12, 1] }, { kind: 'anvil', at: [2, 5] }, { kind: 'chest', at: [12, 7] }, { kind: 'puddle', at: [8, 4] }, { kind: 'puddle', at: [9, 5] }],
+          people: [
+            { crew: 'oldsaw', at: [7, 3], facing: 'down', quest: true,
+              lines: ['My roof’s plain steel. Rusty within a year, kid. Every monsoon I patch it.', 'Answer the question on the stone by the window for me. It’s about sodium and its neighbours.', 'The answers to my roof problem are down in the Old Copper Mine, under the mountain. The gate’s locked, though. Your teacher has the code.'] }
+          ],
+          glass: [[2, 8], [11, 7]],
+          stops: [
+            { id: 'q7', at: [10, 6], title: 'Logbook stop: two trends at once', minSeconds: 60, minChars: 40,
+              task: 'Worksheet question 7. Sodium is 2,8,1. One comparison below is a group trend and one is a period trend.',
+              ask: 'Is potassium more or less reactive than sodium, AND than calcium? Explain each comparison and say which is the group trend and which is the period trend.',
+              frame: 'Compared with sodium, potassium is ___ because ___. Compared with calcium, ___' }
+          ],
+          doors: [{ id: 'saw-exit', at: [6, 9], exit: true, look: 'doorway' }]
+        },
+        cottage: {
+          name: 'Mira’s cottage', map: 'room', start: [6, 8],
+          props: [{ kind: 'bed', at: [1, 1] }, { kind: 'shelf', at: [4, 1] }, { kind: 'plant', at: [12, 1] }, { kind: 'rug', at: [5, 4] }, { kind: 'table', at: [9, 1] }, { kind: 'chest', at: [1, 7] }],
+          people: [
+            { crew: 'kenji', at: [10, 5], facing: 'left',
+              lines: ['I’m staying with Mira while I test nails for the harbour.', 'Last week I set up three tubes: an iron nail in dry air, one in boiled water sealed under oil, one in water open to the air.', 'Only the last one rusted. Iron needs oxygen AND water. Take one away and it stays shiny.'] }
+          ],
+          glass: [[12, 7], [3, 4]],
+          doors: [{ id: 'cottage-exit', at: [6, 9], exit: true, look: 'doorway' }]
+        }
+      },
       inside: {
         name: 'the Old Copper Mine', map: 'mine', start: [5, 16],
         enterLine: 'Watch your step. The mine has three chambers, and the doors only open for people who know their metals.',
@@ -171,8 +212,8 @@ window.VOYAGE = {
             locked: ['This door has three slots: Na, Mg, Al. The beacon in this chamber makes the key.'], opened: 'The period 3 key turns. The last chamber is open.' }
         ],
         fog: [
-          { name: 'Flaky Rustling', at: [7, 12], crew: 'oldsaw', q: 'Why does an iron gate keep rusting deeper and deeper?', c: ['The rust flakes off, so fresh iron keeps meeting air and water', 'Iron is the most reactive metal', 'Rust is a liquid', 'Iron has no oxide'], a: 0, hint: 'Look at the last column of the humid-air table. Does rust protect the iron?' },
-          { name: 'Shiny Lie', at: [13, 14], crew: 'mira', q: 'Corrosion is…', c: ['a metal slowly reacting with oxygen and water in the air', 'a metal melting in the sun', 'a metal getting heavier for no reason', 'paint peeling off'], a: 0, hint: 'Which two things in Yangon’s air does the reading name?' }
+          { name: 'Flaky Rustling', kind: 'mite', at: [7, 12], crew: 'oldsaw', q: 'Why does an iron gate keep rusting deeper and deeper?', c: ['The rust flakes off, so fresh iron keeps meeting air and water', 'Iron is the most reactive metal', 'Rust is a liquid', 'Iron has no oxide'], a: 0, hint: 'Look at the last column of the humid-air table. Does rust protect the iron?' },
+          { name: 'Shiny Lie', kind: 'bat', at: [13, 14], crew: 'mira', q: 'Corrosion is…', c: ['a metal slowly reacting with oxygen and water in the air', 'a metal melting in the sun', 'a metal getting heavier for no reason', 'paint peeling off'], a: 0, hint: 'Which two things in Yangon’s air does the reading name?' }
         ]
       },
       boss: { name: 'The Rust Baron', at: [25, 9], inside: true, crew: 'oldsaw', q: 'A galvanized roof gets a deep scratch down to the iron. Why does the iron still not rust straight away?', c: ['Zinc is more reactive, so the zinc corrodes first instead of the iron', 'Zinc is less reactive, so it stops all reactions', 'The scratch fills with paint', 'Iron does not react with water'], a: 0, hint: 'Galvanizing: which metal corrodes first, and why?' }
@@ -192,31 +233,19 @@ window.VOYAGE = {
       ], source: 'Sciences MYP 4 and 5, chapter 4' },
       people: [
         { crew: 'tavi', at: [9, 7], facing: 'down', briefing: true,
-          lines: ['The salt mine under the village is sealed with crystal locks. Only real ionic compounds fit them.', 'Find the elements around the island and bring them to my forge. Build each compound atom by atom. The charges have to cancel or the forge spits it out.', 'Read the logbook page first. Everything you forge goes in your backpack.'] },
-        { crew: 'oldsaw', at: [21, 9], facing: 'left',
-          lines: ['Salt on my table, copper in my pans, carbon in my stove. Same atoms, very different bonds, kid.', 'The mine gate has a padlock. Your teacher has the code.'] }
+          lines: ['The salt mine under the village is sealed with crystal locks. Only real ionic compounds fit them.', 'Find the elements around the island and bring them to my forge. It’s in my house, right behind me. Build each compound atom by atom. The charges have to cancel or the forge spits it out.', 'Read the logbook page first. Everything you forge goes in your backpack.'] },
+        { crew: 'oldsaw', at: [24, 13], facing: 'up',
+          lines: ['Salt on my table, copper in my pans, carbon in my stove. Same atoms, very different bonds, kid.', 'The salt mine goes into that mountain. The gate has a padlock, and your teacher has the code.'] }
       ],
       glass: [[3, 6], [27, 9], [11, 13], [25, 5]],
       pieces: [
         { id: 'Na', label: 'Na', name: 'sodium', at: [12, 9], metal: true, charge: 1, info: 'group 1 metal: loses 1 electron' },
-        { id: 'Mg', label: 'Mg', name: 'magnesium', at: [22, 10], metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },
+        { id: 'Mg', label: 'Mg', name: 'magnesium', at: [27, 12], metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },
         { id: 'Ca', label: 'Ca', name: 'calcium', at: [13, 13], metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },
         { id: 'Cu', label: 'Cu', name: 'copper', at: [4, 9], metal: true, charge: 2, info: 'transition metal: here it loses 2' },
-        { id: 'Cl', label: 'Cl', name: 'chlorine', at: [26, 8], metal: false, charge: -1, ide: 'chloride', info: 'group 17: gains 1 electron' },
+        { id: 'Cl', label: 'Cl', name: 'chlorine', at: [27, 8], metal: false, charge: -1, ide: 'chloride', info: 'group 17: gains 1 electron' },
         { id: 'O', label: 'O', name: 'oxygen', at: [8, 10], metal: false, charge: -2, ide: 'oxide', info: 'group 16: gains 2 electrons' },
         { id: 'C', label: 'C', name: 'carbon', at: [6, 13], metal: false, charge: 0, info: 'group 14: shares electrons' }
-      ],
-      missions: [
-        { id: 'salts', kind: 'forge', at: [15, 10], station: 'forge', crew: 'tavi',
-          title: 'Forge three ionic compounds', prompt: 'Tavi’s order list. Work out each formula from the ion charges, then build it in the forge.',
-          orders: [
-            { name: 'Sodium chloride', formula: 'NaCl', use: 'opens the first crystal lock' },
-            { name: 'Magnesium oxide', formula: 'MgO', use: 'heat-proof bricks for the second lock' },
-            { name: 'Calcium chloride', formula: 'CaCl₂', use: 'dries the damp air in the mine' }
-          ],
-          hint: 'Add up the charges of every atom in the forge. A compound only forms when the total is zero.',
-          then: { q: 'Solid sodium chloride is hard but shatters when hit. Why?', c: ['A blow shifts a layer so like charges line up and repel', 'Its electrons are free to move', 'It is held by weak forces between molecules', 'Its atoms share electrons'], a: 0, hint: 'Picture the lattice: + − + −. Slide one row along by one ion. What is next to what now?' },
-          doneLine: 'All three orders forged. They’re in your backpack, and the crystal locks in the mine will take them.' }
       ],
       stops: [
         { id: 'journal-ionic', at: [12, 6], title: 'Logbook stop: dot and cross', minSeconds: 60, minChars: 20,
@@ -224,14 +253,37 @@ window.VOYAGE = {
           ask: 'In one sentence: what happens to sodium’s outer electron, and what charges do the two ions end up with?', link: '', linkLabel: 'Open the worksheet' }
       ],
       doors: [
-        { id: 'salt-gate', at: [20, 6], out: [20, 7], enter: true, name: 'the Salt Mine', code: 'q55rhy',
-          prompt: 'The gate is padlocked. Your teacher will give the class the code when it’s time to go down into the mine.' }
+        { id: 'forge-door', at: [9, 5], out: [9, 6], enter: 'forge', look: 'none', name: 'Tavi’s forge' },
+        { id: 'salt-gate', at: [22, 12], out: [22, 13], enter: true, name: 'the Salt Mine', code: 'q55rhy',
+          prompt: 'The gate across the cave mouth is padlocked. Your teacher will give the class the code when it’s time to go down into the mine.' }
       ],
       fog: [
         { name: 'Swap Sprite', at: [6, 10], crew: 'tavi', q: 'In sodium chloride, what happens to sodium’s outer electron?', c: ['It moves to chlorine', 'It is shared with chlorine', 'Chlorine gives it one more', 'It disappears'], a: 0, hint: 'Which one is a metal with one lonely outer electron?' },
         { name: 'Share Shade', at: [24, 6], crew: 'oldsaw', q: 'A covalent bond forms when two non-metal atoms…', c: ['share a pair of electrons', 'transfer an electron', 'swap protons', 'repel each other'], a: 0, hint: 'Neither wants to give an electron away. What can they do instead?' },
         { name: 'Lattice Lurker', at: [18, 12], crew: 'tavi', q: 'Why does solid salt NOT conduct electricity?', c: ['Its ions are locked in place', 'It has no ions', 'Its electrons are delocalized', 'It is a metal'], a: 0, hint: 'Current needs charged particles that can move. Can they, in a solid?' }
       ],
+      props: [{ kind: 'mountain', at: [19, 8] }, { kind: 'palm', at: [3, 4] }, { kind: 'barrel', at: [12, 16] }, { kind: 'well', at: [14, 8] }],
+      rooms: {
+        forge: {
+          name: 'Tavi’s forge', map: 'room', start: [6, 8],
+          enterLine: 'Welcome to my forge! Furnace on the left, anvil in the middle. Use the forge station to build your compounds.', enterCrew: 'tavi',
+          props: [{ kind: 'furnace', at: [1, 1] }, { kind: 'anvil', at: [4, 3] }, { kind: 'table', at: [8, 1] }, { kind: 'shelf', at: [11, 1] }, { kind: 'table', at: [10, 5] }, { kind: 'barrel', at: [1, 7] }, { kind: 'chest', at: [12, 8] }],
+          glass: [[2, 5], [12, 3]],
+            missions: [
+              { id: 'salts', kind: 'forge', at: [7, 5], station: 'forge', crew: 'tavi',
+                title: 'Forge three ionic compounds', prompt: 'Tavi’s order list. Work out each formula from the ion charges, then build it in the forge.',
+                orders: [
+                  { name: 'Sodium chloride', formula: 'NaCl', use: 'opens the first crystal lock' },
+                  { name: 'Magnesium oxide', formula: 'MgO', use: 'heat-proof bricks for the second lock' },
+                  { name: 'Calcium chloride', formula: 'CaCl₂', use: 'dries the damp air in the mine' }
+                ],
+                hint: 'Add up the charges of every atom in the forge. A compound only forms when the total is zero.',
+                then: { q: 'Solid sodium chloride is hard but shatters when hit. Why?', c: ['A blow shifts a layer so like charges line up and repel', 'Its electrons are free to move', 'It is held by weak forces between molecules', 'Its atoms share electrons'], a: 0, hint: 'Picture the lattice: + − + −. Slide one row along by one ion. What is next to what now?' },
+                doneLine: 'All three orders forged. They’re in your backpack, and the crystal locks in the mine will take them.' }
+      ],
+          doors: [{ id: 'forge-exit', at: [6, 9], exit: true, look: 'doorway' }]
+        }
+      },
       inside: {
         name: 'the Salt Mine', map: 'mine', start: [5, 16],
         enterLine: 'Crystal locks everywhere. Good thing your backpack is full of ionic compounds.',

@@ -18,13 +18,21 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 
 - Walk with the arrow keys or W A S D. On a phone or touch laptop, use the pad, or tap where you want to go.
 - Space (or tap) talks to the crew and uses stations, stones and doors.
-- **Reading:** the briefing crewmate opens the island's reading. It can't be closed for 30 seconds the first time.
-  Reopen it any time with R or from the quest log. The fog creatures' questions come from it.
+- **Reading:** the briefing crewmate (gold **!** over their head) opens the island's reading. It can't be closed for
+  `minSeconds` (2 minutes on Rust Harbour) and the countdown resumes if the page is closed. Until it's read, stones,
+  stations and monsters say "I can't read this yet". Reopen it any time with R or from the quest log.
+- **Markers:** gold **!** = something to do, ✎ = a logbook stone not done yet, ? = crew you haven't talked to, ♥ = the fizz.
 - **Collect:** sea glass (coins) and glowing orbs (mission pieces and elements) by walking over them.
 - **Missions:** `assemble` puts pieces in slots (ordered or not) then asks a follow-up; `forge` builds ionic compounds
   atom by atom (the charges must cancel; everything forged goes in the backpack); `spring` is a Hooke's law puzzle.
-- **Logbook stops** (stones with a book): a real-world task (process journal, a reading, an optional link), a minimum
-  time, and a typed answer up to 600 characters that travels in the result code.
+- **Logbook stops** (stones with a book): a real-world task (process journal, a reading, an optional link), and a typed
+  answer up to 600 characters that travels in the result code. A question stays open at least a minute.
+- **Google Form (optional):** give the course a `form` (see `world.js`, "Google Form") and every stop answer and the
+  feedback also land in that form as rows of name, island, question, answer. The game asks for the student's name once.
+- **Houses:** walk into houses through their door (`rooms` in the course). Rust Harbour has Old Saw's workshop and
+  Mira's cottage; Forge Island has Tavi's forge, where the forge station is.
+- **Monsters:** fog wisps, rust mites, zinc crabs and mine bats. Each drops sea glass; some carry an element you need (`drops`).
+- **Fizz:** a friendly spark creature waits on Rust Harbour. Say hi and it follows you to every island.
 - **Teacher-code gate:** the dungeon entrance stays locked until the teacher gives the class the code.
 - **Dungeon:** an indoor map of three rooms. Lock doors open with something in the backpack. The boss waits in the last room.
 - **Boss:** appears when the reading, every mission and stop, and all the fog (outside and in) are done.
@@ -38,7 +46,7 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 |---|---|---|
 | `courses/MYP4_T2.js` | Grade 9 Term 2: Element Atoll (L1–2), Rust Harbour (L3), Forge Island (L6–8), Spring Reef (L9–11). The schema is at the top | **Yes.** Teachers only touch course files |
 | `courses/MYP1_T1.js` | The old one-island MYP 1 sample | Yes |
-| `maps/*.js` | Island templates as rows of letters (key in `harbour.js`); `mine.js` is the indoor template | Copy one to make a new template |
+| `maps/*.js` | Island templates as rows of letters (key in `harbour.js`). `cove.js` = Rust Harbour (mountain, huge tree, dock); `mine.js` = dungeon; `room.js` = inside a house | Copy one to make a new template |
 | `art.js` | Code-drawn tiles, sprites, stations and doors. No image files, no licences | Only to change the look |
 | `world.js` | The engine | No |
 | `teacher.html` | Reads result codes | No |
