@@ -112,3 +112,7 @@ label.fb { display: block; margin-top: 12px; }
 .piece small { display: block; color: var(--muted); font-size: 12px; }
 .chip.made { border-color: var(--good); }
 #sheet:focus, #talk:focus { outline: none; }
+.thing-pic { width: 100%; height: 100%; image-rendering: pixelated; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.foe-pic.hop { animation: hop .7s ease-in-out infinite; }
+html.calm .foe-pic.hop { animation: none; }

@@ -182,7 +182,13 @@ window.VoyageArt = (function () {
     plant:    { w: 1, h: 1, block: 'all' },
     chest:    { w: 1, h: 1, block: 'all' },
     puddle:   { w: 1, h: 1, block: [], under: true },
-    rustroof: { w: 2, h: 1, block: 'all' }
+    rustroof: { w: 2, h: 1, block: 'all' },
+    fence:    { w: 1, h: 1, block: 'all' },
+    stupa:    { w: 2, h: 3, block: 'all' },
+    hill:     { w: 4, h: 2, block: 'all' },
+    awning:   { w: 3, h: 1, block: [] },
+    bush:     { w: 1, h: 1, block: 'all' },
+    lantern:  { w: 1, h: 1, block: [] }
   };
   function prop(kind) {
     var P = PROPS[kind], c = cv(P.w * T, P.h * T), x = c.getContext('2d'), W = P.w * T, H = P.h * T;
@@ -252,6 +258,26 @@ window.VoyageArt = (function () {
       case 'rustroof':
         shadow(32, 29, 28, 3); x.fillStyle = '#b5652a'; x.beginPath(); x.moveTo(2, 22); x.lineTo(8, 6); x.lineTo(62, 6); x.lineTo(58, 22); x.closePath(); x.fill(); x.stroke();
         x.fillStyle = '#8a3f18'; [[14, 10, 8], [34, 13, 10], [50, 9, 6]].forEach(function (b) { blob(b[0], b[1], b[2] / 2, '#7a3410'); }); x.strokeStyle = '#d98a4a'; for (var k = 0; k < 6; k++) { x.beginPath(); x.moveTo(10 + k * 9, 7); x.lineTo(7 + k * 9, 21); x.stroke(); } break;
+      case 'fence':
+        x.fillStyle = '#9a6a3c'; x.fillRect(4, 10, 4, 18); x.fillRect(24, 10, 4, 18); x.fillRect(0, 13, 32, 4); x.fillRect(0, 21, 32, 4); x.strokeRect(4, 10, 4, 18); x.strokeRect(24, 10, 4, 18); break;
+      case 'stupa':   // a small golden stupa, like the ones on every hill around Yangon
+        shadow(32, 92, 26, 5);
+        rr(x, '#f2e6cc', 6, 78, 52, 14, 2); x.stroke(); rr(x, '#f2e6cc', 12, 68, 40, 12, 2); x.stroke();
+        x.fillStyle = '#e0b23c'; x.beginPath(); x.moveTo(14, 70); x.quadraticCurveTo(14, 40, 32, 34); x.quadraticCurveTo(50, 40, 50, 70); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = '#ffc845'; x.beginPath(); x.moveTo(24, 36); x.lineTo(32, 6); x.lineTo(40, 36); x.closePath(); x.fill(); x.stroke();
+        for (var ri = 0; ri < 4; ri++) { x.fillStyle = '#c99a2e'; x.fillRect(26 + ri, 28 - ri * 6, 12 - ri * 2, 2); }
+        x.fillStyle = '#fff6d0'; x.fillRect(20, 46, 3, 16); blob(32, 4, 3, '#fff6d0'); break;
+      case 'hill':
+        x.fillStyle = '#3d8f57'; x.beginPath(); x.moveTo(2, H - 2); x.quadraticCurveTo(10, 6, W / 2, 6); x.quadraticCurveTo(W - 10, 6, W - 2, H - 2); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = '#4fae6a'; x.beginPath(); x.moveTo(16, H - 10); x.quadraticCurveTo(24, 14, W / 2, 14); x.quadraticCurveTo(W - 24, 14, W - 16, H - 10); x.closePath(); x.fill();
+        [[30, 30, '#ff6f61'], [70, 24, '#ffc845'], [96, 36, '#f6eedd'], [50, 44, '#ffc845']].forEach(function (f) { blob(f[0], f[1], 3, f[2]); }); break;
+      case 'awning':
+        for (var aw = 0; aw < 6; aw++) { x.fillStyle = aw % 2 ? '#f6eedd' : '#1fb5a8'; x.fillRect(aw * 16, 2, 16, 14); }
+        x.strokeRect(0, 2, W, 14); for (var sc = 0; sc < 6; sc++) { x.fillStyle = sc % 2 ? '#f6eedd' : '#1fb5a8'; x.beginPath(); x.arc(sc * 16 + 8, 16, 8, 0, Math.PI); x.fill(); x.stroke(); } break;
+      case 'bush':
+        shadow(16, 28, 12, 3); blob(10, 20, 8, '#2f7d4a'); blob(22, 20, 8, '#2f7d4a'); blob(16, 14, 9, '#3f9a5c'); blob(12, 12, 2, '#ff6f61'); blob(21, 17, 2, '#ff6f61'); break;
+      case 'lantern':
+        x.fillStyle = '#5a3820'; x.fillRect(15, 0, 2, 8); rr(x, '#ff6f61', 9, 8, 14, 14, 6); x.stroke(); x.fillStyle = 'rgba(255,200,69,.4)'; x.beginPath(); x.arc(16, 15, 13, 0, 7); x.fill(); break;
     }
     return c;
   }
@@ -283,6 +309,35 @@ window.VoyageArt = (function () {
     } else if (name === 'lock') {   // crystal lock door
       rr(x, '#5a4a7a', 2, 1, 28, 30, 3); x.stroke(); x.fillStyle = '#3e3a52'; x.fillRect(15, 2, 2, 28);
       x.fillStyle = done ? '#3ecf8e' : '#f2f6ff'; x.beginPath(); x.moveTo(16, 8); x.lineTo(22, 15); x.lineTo(16, 22); x.lineTo(10, 15); x.closePath(); x.fill(); x.stroke();
+    } else if (name === 'closet') {   // the alkali metal closet; frame 1 = blown open
+      if (!done) { rr(x, '#8c8aa3', 4, 1, 24, 29, 2); x.stroke(); x.fillStyle = '#ffc845'; x.beginPath(); x.moveTo(16, 6); x.lineTo(23, 18); x.lineTo(9, 18); x.closePath(); x.fill(); x.stroke(); x.fillStyle = INK; x.fillRect(15, 10, 2, 5); x.fillRect(15, 16, 2, 1);
+        x.fillStyle = '#ff6f61'; x.fillRect(6, 21, 20, 6); x.fillStyle = '#fff'; x.font = 'bold 6px sans-serif'; x.fillText('Na  K', 8, 26); }
+      else { x.fillStyle = '#2a2638'; rr(x, '#2a2638', 4, 1, 24, 29, 2); x.fillStyle = '#5d5670'; x.fillRect(2, 8, 6, 20); x.fillRect(25, 10, 6, 18); x.fillStyle = 'rgba(255,111,97,.5)'; x.beginPath(); x.arc(16, 18, 8, 0, 7); x.fill(); }
+    } else if (name === 'goldchest') {
+      x.fillStyle = 'rgba(255,200,69,.35)'; x.beginPath(); x.arc(16, 18, 15, 0, 7); x.fill();
+      rr(x, '#ffc845', 4, done ? 14 : 10, 24, done ? 14 : 18, 3); x.stroke(); x.fillStyle = '#e0a020'; x.fillRect(4, done ? 18 : 16, 24, 3);
+      if (done) { rr(x, '#c9a020', 4, 4, 24, 8, 2); x.stroke(); [[8, 13], [14, 11], [20, 13]].forEach(function (c2) { x.fillStyle = '#c9b458'; x.fillRect(c2[0], c2[1], 5, 5); x.strokeRect(c2[0], c2[1], 5, 5); }); }
+      else { x.fillStyle = '#fff6d0'; x.fillRect(8, 12, 3, 3); x.fillRect(22, 22, 2, 2); x.fillStyle = INK; x.fillRect(14, 15, 4, 6); }
+    } else if (name === 'note') {
+      x.fillStyle = '#8c8aa3'; x.beginPath(); x.ellipse(16, 24, 11, 6, 0, 0, 7); x.fill(); x.stroke();
+      if (!done) { x.save(); x.translate(17, 18); x.rotate(-0.3); rr(x, '#f6eedd', -6, -5, 12, 9, 1); x.stroke(); x.fillStyle = '#8c8aa3'; x.fillRect(-4, -2, 8, 1); x.fillRect(-4, 1, 6, 1); x.restore(); }
+    } else if (name === 'grave') {
+      x.fillStyle = '#b3b1c8'; x.beginPath(); x.moveTo(8, 30); x.lineTo(8, 12); x.quadraticCurveTo(16, 2, 24, 12); x.lineTo(24, 30); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#8c8aa3'; x.fillRect(12, 14, 8, 2); x.fillRect(13, 18, 6, 2); x.fillStyle = '#3f9a5c'; x.fillRect(6, 28, 20, 3);
+    } else if (name === 'statue') {   // Cu-pid: a suspiciously shiny copper statue with green wing tips
+      rr(x, '#8c8aa3', 6, 24, 20, 7, 1); x.stroke();
+      x.fillStyle = '#7fc8a9'; x.beginPath(); x.moveTo(9, 12); x.lineTo(2, 6); x.lineTo(5, 16); x.closePath(); x.fill(); x.stroke(); x.beginPath(); x.moveTo(23, 12); x.lineTo(30, 6); x.lineTo(27, 16); x.closePath(); x.fill(); x.stroke();
+      rr(x, '#d9804a', 10, 12, 12, 12, 4); x.stroke(); x.fillStyle = '#d9804a'; x.beginPath(); x.arc(16, 8, 6, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#ffd2a8'; x.fillRect(12, 5, 2, 2); x.fillRect(18, 14, 2, 4); x.fillStyle = INK; x.fillRect(13, 8, 2, 2); x.fillRect(17, 8, 2, 2);
+      x.strokeStyle = '#a65a2a'; x.beginPath(); x.arc(24, 18, 6, -1.2, 1.2); x.stroke();
+    } else if (name === 'sodium') {   // Nate the natrium: silvery, dramatic eyebrows. frame 1 = singed
+      x.fillStyle = done ? '#9a9aa8' : '#dfe4ee'; x.beginPath(); x.ellipse(16, 19, 10, 11, 0, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = INK; x.fillRect(11, 15, 3, 3); x.fillRect(18, 15, 3, 3); x.lineWidth = 2; x.beginPath(); x.moveTo(9, 12); x.lineTo(14, 14); x.moveTo(23, 12); x.lineTo(18, 14); x.stroke(); x.lineWidth = 1.5;
+      x.beginPath(); x.arc(16, 25, 3, Math.PI, 0); x.stroke(); x.fillStyle = '#ff6f61'; x.font = 'bold 7px sans-serif'; x.fillText('Na', 11, 31);
+      if (done) { x.fillStyle = '#3a3550'; x.fillRect(8, 6, 4, 4); x.fillRect(20, 5, 3, 3); }
+    } else if (name === 'board') {   // a chalkboard on an easel
+      x.fillStyle = '#7a4e2d'; x.fillRect(7, 18, 3, 13); x.fillRect(22, 18, 3, 13); rr(x, '#2f4a3a', 4, 3, 24, 18, 2); x.stroke();
+      x.fillStyle = '#f6eedd'; x.fillRect(8, 7, 12, 2); x.fillRect(8, 11, 16, 1); x.fillRect(8, 14, 10, 1); x.fillStyle = '#ffc845'; x.fillRect(21, 6, 4, 4);
     } else if (name === 'none') {
       x.clearRect(0, 0, T, T);
     } else if (name === 'doorway') {
@@ -300,6 +355,7 @@ window.VoyageArt = (function () {
 
   return {
     T: T, KEYS: KEYS, BLOCK: BLOCK, LOOKS: LOOKS,
+    stationPic: function (name) { var c = cv(T, T), x = c.getContext('2d'); station(x, 0, name, false); return c.toDataURL(); },
     station: function (name) { var c = cv(T * 2, T), x = c.getContext('2d'); station(x, 0, name, false); station(x, T, name, true); return c; },
     /* sea glass (frame 0) and a glowing mission-piece orb (frame 1) */
     loot: function () {

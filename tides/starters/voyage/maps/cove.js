@@ -1,4 +1,5 @@
 /* Island template: cove. 40 × 28 tiles. A harbour town under a mountain: the mine's cave mouth is at [19, 5],
+   a small golden stupa on the north-east point, a graveyard behind a fence, a tea stall by the dock,
    two houses you can walk into (doors at [7, 10] and [8, 17]), a cobbled square with room for a beacon at [20, 13],
    a huge tree in the east meadow and a dock in the south (land at [20, 24]).
    Same letters as harbour.js, plus  g tall grass   S cobbles.  props = big scenery drawn over the tiles (art.js PROPS). */
@@ -12,10 +13,10 @@ window.MAPS.cove = {
     '~~~~~~----...T,,,,,,,,,,,,....----~~~~~~',
     '~~~~~---....,,,,,,,,,,,,,,,,....---~~~~~',
     '~~~---....,,,,,,,,,,,,,,,,,,,,gg..---~~~',
-    '~~---...,,,T,,,,,,,=,,,,,,T,,,g,...---~~',
-    '~~--...,,,,,,F,,,,,=,,,,,,,,,,,,,...--~~',
+    '~~---...,,,T,,,,,,,=,,,,,,TSSSS,...---~~',
+    '~~--.T.,,,,,,F,,,,,=,,,,,,,,,,,,,...--~~',
     '~--..RRRRR,,,,,,,,,=,,,,,,,,,,,,,,...--~',
-    '---T.RRRRR,,,,,,,,,=,,,,F,,,,,,,,,,.T---',
+    '---T.RRRRR,,,,,,,,,=,,,,F,,,,,,,,T,.T---',
     '--...HHDHH,,,,,,,,,=,,,,,,,,,,,,,,,...--',
     '--...,,=========SSSSSSSSS,,,,,,,,,F...--',
     '--T.,,,,,,,,,,,,SSSSSSSSS=====,,,,,,.o--',
@@ -49,6 +50,12 @@ window.MAPS.cove = {
     { kind: 'barrel', at: [22, 22] },
     { kind: 'well', at: [17, 12] },
     { kind: 'sign', at: [20, 7] },
-    { kind: 'rustroof', at: [8, 15] }
+    { kind: 'rustroof', at: [8, 15] },
+    { kind: 'stupa', at: [28, 3] }, { kind: 'bush', at: [27, 5] }, { kind: 'bush', at: [30, 5] },
+    { kind: 'fence', at: [10, 8] }, { kind: 'fence', at: [11, 8] }, { kind: 'fence', at: [13, 8] }, { kind: 'fence', at: [14, 8] }, { kind: 'fence', at: [15, 8] },
+    { kind: 'awning', at: [24, 18] }, { kind: 'table', at: [24, 19] }, { kind: 'barrel', at: [26, 19] },
+    { kind: 'hill', at: [13, 19] }, { kind: 'bush', at: [14, 13] }, { kind: 'bush', at: [25, 15] },
+    { kind: 'fence', at: [15, 21] }, { kind: 'fence', at: [16, 21] }, { kind: 'fence', at: [17, 21] }, { kind: 'fence', at: [23, 21] }, { kind: 'fence', at: [24, 21] }, { kind: 'fence', at: [25, 21] },
+    { kind: 'lantern', at: [27, 6] }, { kind: 'lantern', at: [30, 6] }
   ]
 };

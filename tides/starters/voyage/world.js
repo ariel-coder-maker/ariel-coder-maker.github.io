@@ -22,7 +22,7 @@
   var root = document.documentElement;
   if (calm) root.classList.add('calm');
   var SAVE_KEY = 'tides-voyage:' + V.id;
-  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props'].forEach(function (k) { a[k] = a[k] || []; }); }
+  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things'].forEach(function (k) { a[k] = a[k] || []; }); }
   V.islands.forEach(function (i) { norm(i); if (i.inside) norm(i.inside); if (i.rooms) for (var r in i.rooms) norm(i.rooms[r]); i.lessons = i.lessons || String(i.lesson || ''); });
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -38,6 +38,23 @@
     return '<div class="tbl"><table>' + (t.caption ? '<caption>' + esc(t.caption) + '</caption>' : '') +
       '<thead><tr>' + t.head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       t.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return i ? '<td>' + esc(c) + '</td>' : '<th scope="row">' + esc(c) + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  /* little sounds made on the spot (no audio files): win jingle, boom, pop. The sound button mutes them. */
+  var AC = null, muted = (function () { try { return localStorage.getItem('tides:mute') === '1'; } catch (e) { return false; } })();
+  function tone(f, at, d, type, g) { var o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(g, at); v.gain.exponentialRampToValueAtTime(0.001, at + d); o.connect(v); v.connect(AC.destination); o.start(at); o.stop(at + d + 0.05); }
+  function sfx(kind) {
+    if (muted) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime + 0.02;
+      if (kind === 'win') [523, 659, 784, 1047].forEach(function (f, i) { tone(f, t + i * 0.11, i === 3 ? 0.45 : 0.18, 'triangle', 0.12); });
+      else if (kind === 'pop') tone(988, t, 0.09, 'sine', 0.06);
+      else if (kind === 'boom') {
+        var n = AC.sampleRate * 0.8, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5);
+        var src = AC.createBufferSource(), lp = AC.createBiquadFilter(), v = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 700; v.gain.value = 0.5;
+        src.buffer = buf; src.connect(lp); lp.connect(v); v.connect(AC.destination); src.start(t); tone(70, t, 0.6, 'sine', 0.3);
+      }
+    } catch (e) {}
   }
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
 
@@ -117,7 +134,7 @@
         var t = tex.addCanvas(k, ART.sheet(k));
         for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T);
       });
-      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway'].forEach(function (k) {
+      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board'].forEach(function (k) {
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
@@ -172,11 +189,12 @@
       area.people.forEach(function (p, i) { add('npc' + i, p.crew, p.at, p.facing, 2); });
       // the friendly monster: waits at area.pal until you say hi, then follows you everywhere (SAVE.pal)
       var palAt = null;
-      var taken = {}; [].concat(area.people, area.missions, area.stops, area.doors, area.fog).forEach(function (e) { taken[e.at] = 1; });
+      var taken = {}; [].concat(area.people, area.missions, area.stops, area.doors, area.fog, area.things).forEach(function (e) { taken[e.at] = 1; });
       if (SAVE.pal) { var h0 = st.spawn || area.start; [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1]].some(function (d) { var q = [h0[0] + d[0], h0[1] + d[1]]; if (walkable(q[0], q[1]) && !taken[q]) { palAt = [h0[0] + d[0], h0[1] + d[1]]; return true; } return false; }); }
       else if (area.pal) palAt = area.pal;
       area.missions.forEach(function (m, i) { add('m' + i, 'st-' + (m.station || 'forge'), m.at, 'down', 1, true); });
       area.stops.forEach(function (s, i) { add('s' + i, 'st-stone', s.at, 'down', 1, true); });
+      area.things.forEach(function (t, i) { add('t' + i, 'st-' + t.look, t.at, 'down', 1, true); });
       area.doors.forEach(function (d, i) { if (d.item && st.done['d:' + d.id]) return; add('d' + i, 'st-' + (d.look || (d.exit ? 'ladder' : d.item ? 'lock' : 'mine')), d.at, 'down', 1, true); });
       area.fog.forEach(function (f, i) { if (!st.beaten[W + i]) add('fog' + i, f.kind || 'fog', f.at, 'down', 1.5); });
       if (palAt) {   // the companion walks through you, so it never traps you in a corridor
@@ -189,6 +207,7 @@
       else if (palAt && !calm) scene.tweens.add({ targets: sprites.pal, y: '-=3', duration: 400, yoyo: true, repeat: -1 });
       area.missions.forEach(function (m, i) { sprites['m' + i].setFrame(st.done['m:' + m.id] ? 1 : 0); });
       area.stops.forEach(function (s, i) { sprites['s' + i].setFrame(st.done['s:' + s.id] ? 1 : 0); });
+      area.things.forEach(function (t, i) { sprites['t' + i].setFrame(st.done['t:' + t.id] ? 1 : 0); });
       area.doors.forEach(function (d, i) { if (sprites['d' + i]) sprites['d' + i].setFrame(d.code && (st.done['d:' + d.id] || noCode) ? 1 : 0); });
       area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i)) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });
       if (!calm) area.fog.forEach(function (f, i) { if (sprites['fog' + i]) scene.tweens.add({ targets: sprites['fog' + i], alpha: 0.75, duration: 900, yoyo: true, repeat: -1 }); });
@@ -320,17 +339,62 @@
     else if (id[0] === 'm') mission(+id.slice(1));
     else if (id[0] === 's') logStop(+id.slice(1));
     else if (id[0] === 'd') door(+id.slice(1));
+    else if (id[0] === 't') thing(+id.slice(1));
   }
 
   /* ---------- the friendly monster ---------- */
   function befriend() {
-    if (SAVE.pal) return toast('Fizz bounces happily and sparks a little.');
-    talk('pip', ['It’s a fizz! A little spark creature. They’re drawn to reactive metals.', 'Looks like it wants to come with you. It’ll follow you from island to island.'], function () {
-      SAVE.pal = true; persist();
-      scene.tweens.killTweensOf(scene.sprites.pal);
-      ge.follow('pal', 'hero', 0, true);
-      toast('Fizz joined your crew!');
+    if (SAVE.pal) { sfx('pop'); return toast('Fizz bounces happily and sparks a little.'); }
+    talk('pip', ['It’s a fizz! A little spark creature. They’re drawn to reactive metals.', 'Fizzes only follow people who pass their challenge. Go on, try it!'], palQuiz);
+  }
+  function palQuiz() {
+    var Q = island.palQ || { q: 'Fizz wants a snack: the most reactive metal you can find. Which one do you offer?', c: ['sodium', 'iron', 'copper', 'gold'], a: 0, hint: 'Think group 1. One outer electron, easy to lose.' };
+    var pic = '<img class="foe-pic hop" alt="" src="' + ART.portrait('fizz') + '">';
+    open('<div class="foe">' + pic + '<div><span class="tag">Fizz’s challenge</span><h2>Fizz</h2></div></div><p class="q-text">' + esc(Q.q) + '</p>' + choicesHtml(Q.c) +
+      '<div id="nudge"></div><div class="row"><button class="btn ghost" id="ok" data-close>Later</button></div>');
+    $('#ok').onclick = close;
+    $$('.choice').forEach(function (b) {
+      b.onclick = function () {
+        if (+b.dataset.k !== Q.a) { b.classList.add('wrong'); b.disabled = true; $('#nudge').innerHTML = '<p class="muted">Fizz shakes its head. ' + esc(Q.hint) + '</p>'; return; }
+        b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); sfx('win');
+        setTimeout(function () {
+          open('<div class="foe">' + pic + '<div><span class="tag">New crewmate</span><h2>Fizz joined you!</h2></div></div>' +
+            '<p class="q-text">“Bzzt! I knew you were so awesome! ⚡ I’m coming with you, every island, all the way.”</p>' +
+            '<div class="row"><button class="btn" id="ok" data-close>Let’s go</button></div>');
+          $('#ok').onclick = function () {
+            close(); SAVE.pal = true; persist();
+            scene.tweens.killTweensOf(scene.sprites.pal);
+            ge.follow('pal', 'hero', 0, true);
+            if (!calm) scene.tweens.add({ targets: scene.sprites.pal, y: '-=10', duration: 160, yoyo: true, repeat: 2 });
+          };
+        }, calm ? 300 : 700);
+      };
     });
+  }
+
+  /* ---------- things that talk or do something: statues, graves, chests, notes, the alkali metal closet ----------
+     blast: metals that react with water (carry one AND the water flask: boom). fearsWater: a character who explodes near water.
+     chest: opens once and gives sea glass. Everything else just says its lines. */
+  function thing(n) {
+    var t = here().things[n], key = 't:' + t.id, who = { name: t.name, pic: ART.stationPic(t.look) };
+    var water = st.bag.indexOf(t.water || 'H2O') >= 0;
+    if (st.done[key]) return talk(who, t.doneLines || t.lines);
+    if (t.blast) {
+      var metal = t.blast.filter(function (id) { return st.bag.indexOf(id) >= 0; })[0];
+      if (!water || !metal) return talk(who, t.lines.concat(t.hint ? [t.hint] : []));
+      return talk(who, t.boomLines, function () { kaboom(n, t, true); });
+    }
+    if (t.fearsWater && water) return talk(who, t.waterLines, function () { kaboom(n, t, false); });
+    if (t.chest) return talk(who, t.lines, function () { st.done[key] = true; scene.sprites['t' + n].setFrame(1); st.glass += t.glass || 0; hud(); sfx('pop'); if (t.opened) talk(who, t.opened); });
+    talk(who, t.lines);
+  }
+  function kaboom(n, t, reward) {
+    st.done['t:' + t.id] = true; sfx('boom');
+    var cam = scene.cameras.main;
+    if (!calm) { cam.shake(600, 0.025); cam.flash(350, 255, 214, 140); }
+    scene.sprites['t' + n].setFrame(1);
+    if (reward) { st.glass += t.glass || 0; st.xp += 5; hud(); }
+    setTimeout(function () { talk({ name: t.name, pic: ART.stationPic(t.look) }, t.afterLines || ['BOOM.']); if (reward) sfx('win'); }, calm ? 200 : 700);
   }
 
   /* ---------- pickups ---------- */
@@ -342,11 +406,12 @@
       st.got[key] = true;
       if (calm) l.bits.forEach(function (b) { b.destroy(); });
       else scene.tweens.add({ targets: l.bits, y: '-=18', alpha: 0, duration: 350, onComplete: function () { l.bits.forEach(function (b) { b.destroy(); }); } });
+      sfx('pop');
       if (key.split(':')[1][0] === 'g') { st.glass++; say('Sea glass. You have ' + (SAVE.g + st.glass) + '.'); }
       else {
         var p = here().pieces[+key.split(':')[1].slice(1)];
         if (st.bag.indexOf(p.id) < 0) st.bag.push(p.id);
-        toast('Found: ' + p.name + ' (' + (p.charge != null ? ion(p) : p.label) + ')' + (p.charge != null ? '. Added to your element pouch.' : ''));
+        toast('Found: ' + p.name + ' (' + (p.charge != null ? ion(p) : p.label) + ')' + (p.charge != null ? '. Added to your element pouch.' : p.tool ? '. ' + (p.use || 'It might come in handy.') : ''));
       }
       hud();
     });
@@ -356,9 +421,10 @@
   function talk(crew, lines, then) {
     st.modal = true; ge && ge.stopMovement('hero');
     var i = 0, box = $('#talk');
-    $('#talkFace').innerHTML = CREW.portrait(crew, 'neutral', '../../art/');
-    $('#talkName').textContent = crewName(crew);
-    function show() { $('#talkText').textContent = lines[i]; say(crewName(crew) + ': ' + lines[i]); }
+    var nm = typeof crew === 'object' ? crew.name : crewName(crew);   // crew = a crewmate's key, or { name, pic } for things that talk
+    $('#talkFace').innerHTML = typeof crew === 'object' ? '<img class="thing-pic" alt="" src="' + crew.pic + '">' : CREW.portrait(crew, 'neutral', '../../art/');
+    $('#talkName').textContent = nm;
+    function show() { $('#talkText').textContent = lines[i]; say(nm + ': ' + lines[i]); }
     box.hidden = false; show(); box.focus();
     $('#talkNext').onclick = function () {
       i++;
@@ -610,7 +676,7 @@
   function missionDone(n, already) {
     var m = here().missions[n];
     if (!already) {
-      st.done['m:' + m.id] = true; st.xp += 20;
+      st.done['m:' + m.id] = true; st.xp += 20; sfx('win');
       if (m.makes && !hasItem(m.makes)) SAVE.items.push(m.makes);
       persist();
       scene.sprites['m' + n].setFrame(1);
@@ -625,18 +691,19 @@
   }
 
   /* assemble: put collected pieces in the slots, ordered or any order, then answer a follow-up */
+  function pouch() { return st.bag.filter(function (id) { return !findPiece(id).tool; }); }   // tools (the water flask) don't go in slots
   function assemble(n, m) {
     var slots = [];
     function draw() {
-      var spare = st.bag.filter(function (id) { return slots.indexOf(id) < 0; });
+      var spare = pouch().filter(function (id) { return slots.indexOf(id) < 0; });
       open('<span class="tag">Mission</span><h2>' + esc(m.title) + '</h2>' +
         '<p class="q-text">' + esc(m.prompt) + '</p>' +
         '<div class="slots' + (m.ordered ? ' ordered' : '') + '">' + m.need.map(function (x, i) {
           return '<button class="slot' + (slots[i] ? ' full' : '') + '" data-i="' + i + '" aria-label="Slot ' + (i + 1) + (slots[i] ? ': ' + esc(findPiece(slots[i]).name) + '. Tap to take it out' : ', empty') + '">' + (slots[i] ? esc(findPiece(slots[i]).label) : (m.ordered ? (i + 1) : '?')) + '</button>';
         }).join(m.ordered ? '<span class="arrow" aria-hidden="true">→</span>' : '') + '</div>' +
         (m.ordered ? '<p class="muted small">' + esc(m.orderHint || 'In order, left to right.') + ' Tap a slot to take a piece back out.</p>' : '') +
-        '<p><b>Your pieces</b></p><div class="pieces">' + (spare.length ? spare.map(function (id) { return '<button class="piece" data-id="' + esc(id) + '"><b>' + esc(findPiece(id).label) + '</b> ' + esc(findPiece(id).name) + '</button>'; }).join('') : '<span class="muted">' + (st.bag.length ? 'All in the slots.' : 'You haven’t found any pieces yet.') + '</span>') + '</div>' +
-        (st.bag.length < m.need.length ? '<p class="muted">You need ' + m.need.length + ' pieces and you’re carrying ' + st.bag.length + '. Look for glowing orbs around the island.</p>' : '') +
+        '<p><b>Your pieces</b></p><div class="pieces">' + (spare.length ? spare.map(function (id) { return '<button class="piece" data-id="' + esc(id) + '"><b>' + esc(findPiece(id).label) + '</b> ' + esc(findPiece(id).name) + '</button>'; }).join('') : '<span class="muted">' + (pouch().length ? 'All in the slots.' : 'You haven’t found any pieces yet.') + '</span>') + '</div>' +
+        (pouch().length < m.need.length ? '<p class="muted">You need ' + m.need.length + ' pieces and you’re carrying ' + pouch().length + '. Look for glowing orbs around the island.</p>' : '') +
         '<div id="nudge"></div><div class="row"><button class="btn" id="check"' + (slots.filter(Boolean).length === m.need.length ? '' : ' disabled') + '>Check</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
       $$('.piece').forEach(function (b) { b.onclick = function () { var i = 0; while (slots[i]) i++; if (i < m.need.length) { slots[i] = b.dataset.id; draw(); } }; });
       $$('.slot').forEach(function (b) { b.onclick = function () { slots[+b.dataset.i] = null; draw(); }; });
@@ -864,7 +931,7 @@
   }
 
   function cleared() {
-    st.finished = true;
+    st.finished = true; sfx('win');
     scene.tweens.add({ targets: [scene.fog].concat(scene.wisps), alpha: 0, duration: calm ? 300 : 1600 });
     var stars = st.lost === 0 ? 3 : st.lost <= 2 ? 2 : 1;
     SAVE.d[island.id] = Math.max(SAVE.d[island.id] || 0, stars);
@@ -902,6 +969,8 @@
   function modeLabel() { $('#modeBtn span').textContent = root.classList.contains('projector') ? 'Night' : 'Projector'; }
   function toggleMode() { root.classList.toggle('projector'); try { localStorage.setItem('tides:mode', root.classList.contains('projector') ? 'projector' : 'night'); } catch (e) {} modeLabel(); }
   $('#modeBtn').onclick = toggleMode; modeLabel();
+  function soundLabel() { $('#soundBtn').firstChild.textContent = muted ? '\u{1F507} ' : '\u{1F50A} '; $('#soundBtn').setAttribute('aria-pressed', String(!muted)); }
+  $('#soundBtn').onclick = function () { muted = !muted; try { localStorage.setItem('tides:mute', muted ? '1' : '0'); } catch (e) {} soundLabel(); if (!muted) sfx('pop'); }; soundLabel();
   var free = function () { return island && scene && !st.modal && $('#panel').hidden && $('#talk').hidden; };
   $('#logBtn').onclick = function () { if (free()) questLog(); };
   $('#bagBtn').onclick = function () { if (free()) bag(); };

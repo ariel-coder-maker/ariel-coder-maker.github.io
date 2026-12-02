@@ -23,7 +23,10 @@
               The outside door has enter: 'key' and look: 'none' (put it on a D tile); the room's door has exit: true, look: 'doorway'
      props    big scenery drawn over the map: mountain, bigtree, palm, boat, well, barrel, sign, furnace, anvil, table,
               shelf, bed, rug, plant, chest, puddle, rustroof (sizes in art.js). Their tiles can't be walked on
-     pal      where the friendly fizz waits. Say hi and it follows you from island to island
+     pal      where the friendly fizz waits. Pass its challenge question (palQ) and it follows you from island to island
+     things   things that talk or do something (look: statue, sodium, grave, board, note, goldchest, closet).
+              chest: opens once for glass. blast: ['Na', 'K'] = blows open with that metal + the water flask (a tool piece).
+              fearsWater: a character who explodes when you bring water
      people   quest: true puts a gold ! over someone (otherwise a ? until you've talked to them)
      boss     appears once the fog is gone and every mission, stop and the reading are done
    Teacher-code gates: ask the teacher. Make a new one on teacher.html (it makes the hash).
@@ -114,12 +117,27 @@ window.VOYAGE = {
           lines: ['This tree is older than the harbour. Old Saw says its roots grow right into the copper mine.', 'See that little blue spark creature by the path? It keeps following me. Go and say hi!', 'Old Saw’s workshop is the house with the rusty roof. Walk in through the door.'] }
       ],
       pal: [28, 11],
-      glass: [[3, 11], [35, 8], [12, 9], [24, 19], [14, 4], [33, 18]],
+      glass: [[3, 11], [35, 8], [12, 9], [23, 20], [14, 4], [33, 18]],
       pieces: [
         { id: 'Mg', label: 'Mg', name: 'magnesium sample', at: [4, 17] },
         { id: 'Zn', label: 'Zn', name: 'zinc sample' },
         { id: 'Fe', label: 'Fe', name: 'iron sample' },
-        { id: 'Cu', label: 'Cu', name: 'copper sample', at: [34, 10] }
+        { id: 'Cu', label: 'Cu', name: 'copper sample', at: [34, 10] },
+        { id: 'H2O', label: 'H₂O', name: 'flask of water', at: [18, 12], tool: true, use: 'Keep it away from sodium and potassium…' }
+      ],
+      things: [
+        { id: 'cupid', at: [23, 12], look: 'statue', name: 'Cu-pid',
+          lines: ['Greetings. I am Cu-pid. Copper. Atomic number 29.', 'A hundred monsoons in this square and not a speck of rust. Just a little green on my wing tips: my patina. It sticks, and it protects me.', 'Copper doesn’t even fizz in dilute acid. Honestly, love is the only thing that makes me react.'] },
+        { id: 'nate', at: [17, 20], look: 'sodium', name: 'Nate the Natrium', fearsWater: true,
+          lines: ['Stay BACK. I am Nate, and I am sodium.', 'I have one outer electron and I am DESPERATE to get rid of it.', 'So whatever you do, do NOT bring water near me. I fizz. I melt. I zoom around. And then…', '…Also, I live in a jar of oil. It’s a whole thing.'],
+          waterLines: ['Wait. Is that… a flask of WATER?', 'Get it away! Get it AWAY! NOOOOOOO—'],
+          afterLines: ['(Nate pulls himself back together, a little singed.)', 'Sodium plus water makes sodium hydroxide and hydrogen gas, and the heat lights the hydrogen. Every. Single. Time.'],
+          doneLines: ['You again. I can still smell the hydrogen.', 'Potassium has it worse, you know. It goes off with a lilac flame.'] },
+        { id: 'grave1', at: [10, 5], look: 'grave', name: 'Old grave', lines: ['Here lies a plain steel nail.', 'Left out in the monsoon. Should have been galvanized.'] },
+        { id: 'grave2', at: [12, 5], look: 'grave', name: 'Old grave', lines: ['R.I.P. Potassium.', 'Met some water. It went badly. Lilac flames at the funeral.'] },
+        { id: 'grave3', at: [14, 6], look: 'grave', name: 'Old grave', lines: ['Here lies Argon.', 'Never reacted to anything. Not even this.'] },
+        { id: 'tea', at: [27, 20], look: 'board', name: 'Tea stall board',
+          lines: ['Rust Harbour Tea Stall. Today: sweet milk tea, lahpet (tea-leaf salad) and fried snacks.', 'Pinned underneath: “Closed in monsoon storms. Our tin roof leaks. Should have bought aluminum.”'] }
       ],
       missions: [
         { id: 'series', kind: 'assemble', at: [20, 13], station: 'beacon', crew: 'mira',
@@ -204,6 +222,20 @@ window.VOYAGE = {
             task: 'Worksheet question 9. Aluminum is more reactive than iron, yet an aluminum roof lasts much longer in Yangon.',
             ask: 'Explain why. Then say what would happen if the oxide layer were scratched off.',
             frame: 'Aluminum lasts longer because ___. If the layer were scratched, ___' }
+        ],
+        things: [
+          { id: 'closet', at: [2, 15], look: 'closet', name: 'Alkali metal closet', blast: ['Na', 'K'], glass: 5,
+            lines: ['A steel cabinet with big red letters: DO NOT OPEN. SODIUM & POTASSIUM. KEEP DRY.', 'It’s welded shut. Nothing you carry could open it… unless the metal inside reacted.'],
+            hint: '(Pip whispers) Sodium hates water. If we had sodium AND some water… there was a flask of water by the well in the square.',
+            boomLines: ['You tip a little water through the vent, onto a scrap of your sodium…', 'It fizzes. It skates around. It gets very, very hot…'],
+            afterLines: ['BOOM! The hydrogen caught fire and blew the door clean off.', '2Na + 2H₂O → 2NaOH + H₂. Behind the scorch marks: 5 pieces of sea glass someone hid from the Rust Baron.'],
+            doneLines: ['A scorched, empty closet. Totally worth it.'] },
+          { id: 'foolsgold', at: [27, 3], look: 'goldchest', name: 'Super shiny chest', chest: true, glass: 1,
+            lines: ['A chest that shines like pure gold. Au! You’re rich!', 'You heave the lid open…'],
+            opened: ['…It’s full of shiny gold-coloured cubes. Fool’s gold! Iron pyrite, FeS₂: iron and sulfur.', 'Real gold is so unreactive it sits in the ground as the pure metal. This lot reacted. Wrong reactivity. Keep digging.', '(One piece of sea glass at the bottom, at least.)'],
+            doneLines: ['Still fool’s gold. Still iron sulfide. Still not rich.'] },
+          { id: 'note', at: [11, 16], look: 'note', name: 'Crumpled note',
+            lines: ['A crumpled note, half under a rock. It says:', '“Under the sea you’ll see your teacher.”', 'Someone from this class has definitely been down here before.'] }
         ],
         doors: [
           { id: 'mine-exit', at: [5, 17], exit: true },
