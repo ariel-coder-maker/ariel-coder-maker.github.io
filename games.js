@@ -29,8 +29,8 @@ window.LEARNING_GAMES = [
     description: 'Students sail between islands, each built from one lesson. They do a short reading they can’t skip, find Fizz, their crewmate, then beat monsters that each explain their own job before asking questions about it (the monsters hold the items students need for the missions). They answer written questions at logbook stones, and every door stays shut until that room is done. Each grade has its own page of islands. Students type their class nickname, and their answers go straight to the teacher’s form; a result code is the backup. No login.',
     howToPlay: [
       'Open your grade’s page and start the island your teacher names. Arrow keys or W A S D to walk, Space to talk; on a phone, use the pad or tap.',
-      'Talk to the crewmate who briefs you, then read the logbook page carefully: the fog creatures ask about it.',
-      'Collect the glowing orbs, do the missions and answer the questions at the stones.',
+      'Talk to the crewmate who briefs you, then read the logbook page carefully: the monsters ask about it.',
+      'Find Fizz (follow the ♥) before you fight. Beat the monsters to win the items you need, do the missions and answer the questions at the stones. Each door opens once its room is done.',
       'When your teacher gives the code, open the dungeon and beat the boss.',
       'Press Q, then “My result code”, and paste it where your teacher asks. Use “Tell us” to give feedback.'
     ],
