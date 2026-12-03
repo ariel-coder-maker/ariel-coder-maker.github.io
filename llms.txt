@@ -1,0 +1,34 @@
+# Ariel Dahan
+
+> Ariel Dahan is an MYP Sciences teacher in Yangon, Myanmar, who builds AI curriculum systems and learning games and speaks on AI in schools. He is a founding MYP teacher at Yangon American International School, where he built the school's AI curriculum and resource system, and he ran a hands-on workshop at AIFE 2026 in Bangkok.
+
+Quick facts:
+
+- Teaches MYP 1–3 Integrated Sciences and MYP 4–5 Sciences by Concept at Yangon American International School (since August 2025). Faculty AI lead there.
+- About 7 years teaching in international schools in China, Thailand, Vietnam and Myanmar.
+- M.Ed. in Educational Technology (Moreland University). BS in Biomedical Sciences (University at Buffalo, SUNY). Post-bacc premedical certificate (Keck Graduate Institute).
+- US teaching licences in Biology/Life Science from Arkansas and Idaho. IB MYP Sciences Category 1 trained.
+- Built a school-specific AI curriculum system on n8n with Claude and DeepSeek: units planned against IB criteria and AERO standards, lesson packages, a lab order list checked against real stock, and student feedback. It runs on a $20-a-month AI plan.
+- Builds browser learning games for his own classes: Tides of Inquiry (a science RPG, MYP 2–5) and Outbreak Lab Escape (a review escape room, MYP 1–5).
+- Speaker: "Beyond the AI Lesson Plan: Building an AI-Assisted Curriculum System for Real Classrooms", AIFE 2026, AI Academy strand, NIST International School, Bangkok, 1 November 2026.
+- Offers AI consulting for international schools and EdTech coaching for teachers, alongside full-time teaching.
+
+## Main pages
+
+- [About](https://arieldahan.com/about.html): background, full teaching history, education and licences
+- [Speaking](https://arieldahan.com/speaking.html): the AIFE 2026 workshop, slides, planning template and starter repo
+- [AI consulting](https://arieldahan.com/consulting.html): setting up an AI curriculum system at a school
+- [EdTech coaching](https://arieldahan.com/coaching.html): practical AI PD for teachers
+- [Learning games](https://arieldahan.com/games.html): the games he builds for his classes
+- [Contact](https://arieldahan.com/contact.html): hello@arieldahan.com
+
+## Writing
+
+- [How I fell into teaching](https://arieldahan.com/teacher-licensure.html): from the medical track to teaching abroad, and earning US licences and an M.Ed. while doing it
+- [AIFE Bangkok 2026: an AI introvert running on coffee](https://arieldahan.com/aife-bangkok-2026.html): his first conference as a speaker
+
+## Elsewhere
+
+- [LinkedIn](https://www.linkedin.com/in/ariel-dillon-dahan)
+- [GitHub](https://github.com/ariel-coder-maker)
+- [School AI starter repo](https://github.com/ariel-coder-maker/school-ai-starter): a free kit that interviews a teacher about their school and sets up the folders
