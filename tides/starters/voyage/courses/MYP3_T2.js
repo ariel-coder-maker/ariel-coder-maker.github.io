@@ -2,9 +2,10 @@
    Open it with ?course=MYP3_T2. Same island parts as courses/MYP4_T2.js (the key is at the top of that file).
 
    The Gut Tower: a giant head on the market island. Walk in through the mouth, take the stairs down through the
-   stomach and the helper organs into the small intestine, deliver each nutrient to the right blood vessel, ride the
-   blood to a muscle cell for respiration (lesson 4), then on through the ascending, transverse and descending colon
-   to the rectum and back out into the market, where the boss waits.
+   stomach and the helper organs into the small intestine, deliver each nutrient to the right blood vessel, then on through the
+   rest of the gut: ascending, transverse and descending colon, rectum, and back out into the market. That is the review
+   (lessons 1–2 macronutrients in the market, lesson 3 digestion). Then a door in the market follows the glucose into a
+   muscle cell for respiration and photosynthesis (lesson 4), and the boss waits in the market at the end.
    Digestion is lesson 3 review, so its monsters are easier (tier 1–2); the muscle cell is lesson 4 and the toughest.
    Words from grade 8 lessons 1–4 (school_data/exports/materials/MYP3_T2/vocab and the unit plan). No "villi" yet.
 
@@ -26,7 +27,7 @@ window.VOYAGE = {
 
   islands: [
     {
-      id: 'L04', lessons: '3–4', uses: { 3: 'review', 4: 'learning' }, name: 'the Gut Tower', theme: 'body', map: 'market', start: [15, 17],
+      id: 'L04', lessons: '1–4', uses: { 1: 'review', 2: 'review', 3: 'review', 4: 'learning' }, name: 'the Gut Tower', theme: 'body', map: 'market', start: [15, 17],
       brief: 'Digestion breaks food into small molecules, which diffuse into the blood in the small intestine. The blood carries glucose to every cell. In the cytoplasm, glycolysis splits glucose into pyruvate; with oxygen, the mitochondria finish the job in aerobic respiration, releasing energy as ATP and leaving carbon dioxide and water. Without oxygen, anaerobic respiration releases much less energy. Photosynthesis in plants is the reverse: chloroplasts use light, carbon dioxide and water to make glucose and oxygen. The two processes are complementary.',
       words: ['physical digestion', 'chemical digestion', 'enzyme', 'bolus', 'chyme', 'absorption', 'diffusion', 'cellular respiration', 'aerobic respiration', 'anaerobic respiration', 'glycolysis', 'pyruvate', 'mitochondria', 'ATP', 'photosynthesis', 'chlorophyll', 'chloroplasts', 'autotrophs', 'heterotrophs'],
       pages: 'Sciences textbook, chapter 3, pages 66–73 (figure 3.14, page 65)',
@@ -45,7 +46,9 @@ window.VOYAGE = {
       palQ: { q: 'Fizz is starving and wants quick energy. Which food is mostly carbohydrate?', c: ['Rice', 'Chicken', 'Butter', 'Water'], a: 0, hint: 'Which one is mostly starch?' },
       people: [
         { crew: 'mira', at: [15, 14], facing: 'down', briefing: true,
-          lines: ['See that giant head at the top of the market? That’s the Gut Tower.', 'Today you follow your lunch all the way: in through the mouth, into a muscle cell where it becomes energy, and out the other end.', 'Read the logbook first. Then find Fizz: the food monsters are too tough to fight alone.', 'They’ve grabbed the food for your lunchbox. Beat them, pack the box, and the mouth will open.'] },
+          lines: ['See that giant head at the top of the market? That’s the Gut Tower.', 'Today you follow your lunch all the way: macronutrients in the market, digestion inside the tower, out the other end. That’s the review from lessons 1 to 3.', 'Then we follow the glucose into a muscle cell, where it becomes energy. That last part is lesson 4.', 'Read the logbook first. Then find Fizz: the food monsters are too tough to fight alone.', 'They’ve grabbed the food for your lunchbox. Beat them, pack the box, and the mouth will open.'] },
+        { crew: 'tavi', at: [23, 14], facing: 'left',
+          lines: ['Out already? Good. But wait: where did the glucose go?', 'It went into your blood back in the small intestine, and the blood took it to your muscles.', 'Step through the door beside me and we’ll follow it into a leg muscle. That’s today’s lesson.'] },
         { crew: 'oldsaw', at: [8, 12], facing: 'right',
           lines: ['Best chicken rice in the market. Thirty years I’ve been cooking it.', 'Those food monsters ran off with my rice, my chicken and my peanut oil. Get them back and you can pack a lunchbox at my stall.'] }
       ],
@@ -93,7 +96,9 @@ window.VOYAGE = {
       ],
       doors: [
         { id: 'mouth-door', at: [14, 8], out: [14, 9], enter: 'mouth', look: 'none', name: 'the mouth', after: true, crew: 'mira',
-          locked: 'The mouth stays shut until you’ve packed the lunchbox, written in the logbook and cleared the market of monsters.' }
+          locked: 'The mouth stays shut until you’ve packed the lunchbox, written in the logbook and cleared the market of monsters.' },
+        { id: 'leg-door', at: [24, 15], out: [24, 14], enter: 'muscle', look: 'doorway', name: 'into a leg muscle', crew: 'tavi',
+          needs: 'Fibre passed on', needsLines: ['Not yet. First follow the food all the way through the Gut Tower and out the other end.'] }
       ],
       rooms: {
         mouth: {
@@ -200,8 +205,8 @@ window.VOYAGE = {
           ]
         },
         muscle: {
-          name: 'a muscle cell in your leg', map: 'cell', start: [2, 18], wash: [0xd0303a, 0.16],
-          enterLine: 'Whoa. We rode the blood all the way to a muscle cell in your leg. This is lesson 4: where glucose becomes energy.', enterCrew: 'mira',
+          name: 'a muscle cell in your leg', map: 'cell', start: [2, 18], wash: [0xd0303a, 0.16], exitAt: [24, 14],
+          enterLine: 'We followed the glucose through the blood into a muscle cell in your leg. This is lesson 4: where glucose becomes energy.', enterCrew: 'mira',
           people: [
             { crew: 'tavi', at: [5, 16], facing: 'right',
               lines: ['Welcome to a muscle cell. Busy place: muscles use loads of energy.', 'The glucose you delivered gets split in the cytoplasm first, then finished in the mitochondria.', 'The respiration monsters have stolen the parts of the word equation. Win them back and build it at the station.'] }
@@ -230,7 +235,7 @@ window.VOYAGE = {
               frame: 'Photosynthesis takes in ___ and gives out ___. Respiration takes in ___ and gives out ___. So ___' }
           ],
           doors: [
-            { id: 'muscle-back', at: [2, 19], out: [2, 18], enter: true, look: 'ladder', name: 'back down the blood vessel to the small intestine', after: true, locked: 'Not yet. Finish the muscle cell first: that’s today’s lesson.' }
+            { id: 'muscle-out', at: [2, 19], out: [2, 18], exit: true, look: 'ladder', name: 'back out to the market', after: true, locked: 'Not yet. Finish the muscle cell first: that’s today’s lesson.' }
           ],
           fog: [
             { name: 'Glyco the Splitter', kind: 'cellblob', at: [6, 4], tier: 2, crew: 'tavi', drops: 'rg',
@@ -342,7 +347,7 @@ window.VOYAGE = {
         rectum: {
           name: 'the rectum', map: 'gutroom', start: [5, 1], wash: [0x5a2a1a, 0.25],
           exitAt: [16, 10],
-          enterLine: 'The rectum. Last stop. Waste waits here until it leaves… and so do we.', enterCrew: 'pip',
+          enterLine: 'The rectum. Last stop. Waste waits here until it leaves… and so do we. Then we’ll go after the glucose.', enterCrew: 'pip',
           stops: [
             { id: 'journey', at: [3, 6], title: 'Logbook stop: the whole journey', minSeconds: 30, minChars: 60,
               task: 'Follow the fibre in a piece of broccoli, from your plate to here.',
@@ -397,10 +402,8 @@ window.VOYAGE = {
         ],
         doors: [
           { id: 'gut-up', at: [0, 2], out: [1, 2], enter: 'organs', look: 'ladder', name: 'back up to the helper organs' },
-          { id: 'to-muscle', at: [29, 7], out: [28, 7], enter: 'muscle', look: 'ladder', name: 'into the blood, to a muscle cell', after: true, crew: 'mira',
-            locked: 'Deliver every parcel first. Then we’ll ride the glucose to a muscle cell.' },
           { id: 'to-colon', at: [0, 18], out: [1, 18], enter: 'ascending', look: 'doorway', name: 'on to the large intestine', after: true, crew: 'mira',
-            needs: 'Respiration equation', needsLines: ['Wait. The glucose is in the blood, but where does it go? Follow it first.', 'Take the blood vessel door on the right wall, up to a muscle cell. That’s the big one for lesson 4.'] }
+            locked: 'Deliver every parcel and beat the monsters first. Then on to the large intestine.' }
         ],
         fog: [
           { name: 'Gut Gatekeeper', kind: 'organ', at: [4, 3], tier: 2, crew: 'mira', drops: 'glu',

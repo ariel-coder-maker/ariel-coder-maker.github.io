@@ -35,7 +35,7 @@ window.VOYAGE_CATALOGUE = {
       unit: 'How Scientists Investigate Change: Purifying Water in Myanmar',
       islands: [
         { id: 'L01', lessons: '1–3',  name: 'Question Quay',      map: 'harbour', theme: 'sea', status: 'planned', idea: 'Testable questions and variables: sort crew claims into testable or not, then label IV, DV and controls on a fair test' },
-        { id: 'L04', lessons: '4',    name: 'Safety Harbour',     map: 'harbour', theme: 'sea', status: 'draft', play: 'L01',   idea: 'Lab safety. Built as the old one-island sample (courses/MYP1_T1.js, id L01): rename its id to L04 when the chain is built' },
+        { id: 'L04', lessons: '4',    name: 'Safety Harbour',     map: 'harbour', theme: 'sea', status: 'live', play: 'L01',   idea: 'Lab safety. Built as the old one-island sample (courses/MYP1_T1.js, id L01): rename its id to L04 when the chain is built' },
         { id: 'L05', lessons: '5–7',  name: 'Steam Swamp',       map: 'atoll', theme: 'jungle',   status: 'planned', idea: 'Natural vs artificial materials, states of matter, changes of state: an assemble mission ordering solid → liquid → gas' },
         { id: 'L08', lessons: '8–9',  name: 'Fizzwater Reef',  map: 'reef', theme: 'reef',    status: 'planned', idea: 'Mixtures, solutions, suspensions, saturation: logbook stops carry the Fizzy Drinks data' },
         { id: 'L10', lessons: '10–12', name: 'Filter Falls',      map: 'cove', theme: 'jungle',    status: 'planned', idea: 'Separation techniques: collect filter, evaporating dish and chromatography paper, match each to an impurity; dungeon = the dirty well' },
@@ -138,10 +138,11 @@ window.VOYAGE_CATALOGUE = {
     { key: 'MYP4_T2', grade: 4, term: 2, chain: 'The Deep · Bonds, Structures and Systems', chapters: '3–4',
       unit: 'Bonds, Structures and Systems: Designing the Material World',
       islands: [
-        { id: 'L01', lessons: '1–2',  name: 'Element Atoll',      map: 'atoll', theme: 'sea',   status: 'draft',   idea: 'Groups, periods and patterns' },
+        { id: 'L01', lessons: '1–2',  name: 'Element Atoll',      map: 'atoll', theme: 'sea',   status: 'live',   idea: 'Groups, periods and patterns' },
         { id: 'L03', lessons: '3',    name: 'Rust Harbour',       map: 'cove', theme: 'sea',    status: 'live',    idea: 'Reactivity across a period, corrosion, galvanizing' },
-        { id: 'L06', lessons: '6–8, 12', name: 'Forge Island',    map: 'harbour', theme: 'sea', status: 'draft',   idea: 'Ionic, covalent and metallic bonding; forge compounds' },
-        { id: 'L09', lessons: '9–11', name: 'Spring Reef',        map: 'reef', theme: 'reef',    status: 'draft',   idea: 'Forces, structures, Hooke’s law' },
+        { id: 'L04', lessons: '3–4',  name: 'Key Jungle',         map: 'atoll', theme: 'jungle', status: 'live',   idea: 'Lesson 3 review at the rusty gate, then taxonomy and binomial names; build a dichotomous key' },
+        { id: 'L06', lessons: '7–9', name: 'Forge Island',    map: 'harbour', theme: 'sea', status: 'live',   idea: 'Ionic, covalent and metallic bonding; forge compounds' },
+        { id: 'L09', lessons: '10–12', name: 'Spring Reef',        map: 'reef', theme: 'reef',    status: 'live',   idea: 'Forces, structures, Hooke’s law' },
         { id: 'R',   lessons: '17–18', name: 'The Deep Lantern',  map: 'harbour', theme: 'reef', status: 'planned', idea: 'Review isle' }
       ] },
     { key: 'MYP4_T3', grade: 4, term: 3, chain: 'The Tidepool Isles', chapters: '5–6',

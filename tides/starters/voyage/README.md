@@ -41,6 +41,7 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
   `door.needs: 'Item'` also waits for something made elsewhere; `mission.requires: 'Item'` + `locked: [lines]` holds a mission until then
   (and `after` skips it meanwhile). `room.exitAt: [x, y]` is where you land outside when you leave by that room's exit.
 - **Lesson plans:** `island.uses: { 3: 'review', 4: 'learning' }` says how the island fits each lesson. `node tools/export_games.js`
+- **Before, during or after:** the export turns `uses` into `when_by_lesson` ('learning' → during the lesson, 'review' → after it, as homework or the next starter) and writes `projects/gamification/GAMES_BY_LESSON.md`, sorted by grade, term and lesson. Lesson titles come from `tools/lesson_titles.json`, a snapshot of the unit plans on Ariel’s PC (newer than the repo copies); refresh it with `node tools/export_games.js --titles <folder with unit_*.html>`.
   writes `school_data/games/games_catalog.json` and `GAMES.md`, which the n8n lesson builder reads (`/data/games/`). Re-run it after any island change.
 - **Saving:** progress inside an island saves every few seconds and resumes after a reload; on clearing, the result code is also sent to the Google Form.
 - **Radar and music:** edge arrows point to quests (gold) and monsters (red). Music is made on the spot (sea, mine, battle); the sound button cycles music → effects → off.

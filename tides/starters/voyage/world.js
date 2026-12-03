@@ -114,6 +114,8 @@
   }
   function unlocked(i) { return unlockAll || i === 0 || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }
   function hasItem(name) { return SAVE.items.indexOf(name) >= 0; }
+  // x.requires: a monster, logbook stop or mission that waits for something made earlier (lesson 3 review first, then lesson 4)
+  function ready(x) { return !x.requires || hasItem(x.requires); }
 
   /* ---------- run state ---------- */
   var island = null, idx = 0, game = null, scene = null, ge = null;
@@ -256,10 +258,10 @@
       if (SAVE.pal) { var h0 = st.spawn || area.start; [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1]].some(function (d) { var q = [h0[0] + d[0], h0[1] + d[1]]; if (walkable(q[0], q[1]) && !taken[q]) { palAt = [h0[0] + d[0], h0[1] + d[1]]; return true; } return false; }); }
       else if (area.pal) palAt = area.pal;
       area.missions.forEach(function (m, i) { add('m' + i, 'st-' + (m.station || 'forge'), m.at, 'down', 1, true); });
-      area.stops.forEach(function (s, i) { add('s' + i, 'st-stone', s.at, 'down', 1, true); });
+      area.stops.forEach(function (s, i) { if (ready(s)) add('s' + i, 'st-stone', s.at, 'down', 1, true); });
       area.things.forEach(function (t, i) { add('t' + i, 'st-' + t.look, t.at, 'down', 1, true); });
       area.doors.forEach(function (d, i) { if (d.item && st.done['d:' + d.id]) return; add('d' + i, 'st-' + (d.look || (d.exit ? 'ladder' : d.item ? 'lock' : 'mine')), d.at, 'down', 1, true); });
-      area.fog.forEach(function (f, i) { if (!st.beaten[W + i]) add('fog' + i, f.kind || 'fog', f.at, 'down', 1.5); });
+      area.fog.forEach(function (f, i) { if (!st.beaten[W + i] && ready(f)) add('fog' + i, f.kind || 'fog', f.at, 'down', 1.5); });
       if (palAt) {   // the companion walks through you, so it never traps you in a corridor
         var ps = scene.add.sprite(0, 0, 'fizz', 1); sprites.pal = ps;
         chars.push({ id: 'pal', sprite: ps, startPosition: { x: palAt[0], y: palAt[1] }, facingDirection: 'down', speed: 4.5, walkingAnimationMapping: ART.mapping, collides: { collidesWithTiles: true, collisionGroups: ['pal'] } });
@@ -269,7 +271,7 @@
       if (palAt && SAVE.pal) ge.follow('pal', 'hero', 0, true);
       else if (palAt && !calm) scene.tweens.add({ targets: sprites.pal, y: '-=3', duration: 400, yoyo: true, repeat: -1 });
       area.missions.forEach(function (m, i) { sprites['m' + i].setFrame(st.done['m:' + m.id] ? 1 : 0); });
-      area.stops.forEach(function (s, i) { sprites['s' + i].setFrame(st.done['s:' + s.id] ? 1 : 0); });
+      area.stops.forEach(function (s, i) { if (sprites['s' + i]) sprites['s' + i].setFrame(st.done['s:' + s.id] ? 1 : 0); });
       area.things.forEach(function (t, i) { sprites['t' + i].setFrame(st.done['t:' + t.id] ? 1 : 0); });
       area.doors.forEach(function (d, i) { if (sprites['d' + i]) sprites['d' + i].setFrame(d.code && (st.done['d:' + d.id] || noCode) ? 1 : 0); });
       area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i)) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });
@@ -684,8 +686,8 @@
   /* ---------- doors: the teacher-code gate, the way in and out, and lock doors that take a thing you made ---------- */
   /* what's still to do in one area (reading, its monsters, missions and stops): door.after waits for this to be empty */
   function areaLeft(k) {
-    var a = areaOf(k), out = [], fog = a.fog.filter(function (f, i) { return !st.beaten[k + i]; }).length;
-    var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !hasItem(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id]; }).length;
+    var a = areaOf(k), out = [], fog = a.fog.filter(function (f, i) { return !st.beaten[k + i] && ready(f); }).length;
+    var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !hasItem(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id] && ready(x); }).length;
     if (island.reading && !st.read) out.push('the reading');
     if (fog) out.push(fog + ' monster' + (fog > 1 ? 's' : ''));
     if (ms) out.push(ms + ' mission' + (ms > 1 ? 's' : ''));
@@ -900,7 +902,15 @@
     open('<span class="tag">Mission complete</span><h2>' + esc(m.title) + '</h2>' +
       '<div class="nudge good-nudge">' + face(m.crew || 'pip', 'happy') + '<p><b>' + esc(crewName(m.crew || 'pip')) + ':</b> ' + said + '</p></div>' +
       '<div class="row"><button class="btn" id="ok" data-close>Continue</button></div>');
-    $('#ok').onclick = function () { close(); hud(); checkBoss(); };
+    $('#ok').onclick = function () {
+      close(); hud(); checkBoss();
+      var a = here(), woke = m.makes && [].concat(a.fog, a.stops).some(function (x) { return x.requires === m.makes; });
+      if (woke && !already) {
+        var h = ge.getPosition('hero'); st.spawn = [h.x, h.y];
+        toast('Something stirs… new monsters and logbook stones have appeared!');
+        if (calm) scene.scene.restart(); else { scene.cameras.main.fadeOut(250); scene.time.delayedCall(270, function () { scene.scene.restart(); }); }
+      }
+    };
     say('Mission complete: ' + m.title + '.');
   }
 

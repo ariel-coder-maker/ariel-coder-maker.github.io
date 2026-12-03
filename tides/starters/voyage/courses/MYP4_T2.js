@@ -53,7 +53,8 @@ window.VOYAGE = {
 
   islands: [
     {
-      id: 'L01', lessons: '1–2', name: 'Element Atoll', map: 'atoll', start: [15, 18],
+      id: 'L01', lessons: '1–2', uses: { 1: 'learning', 2: 'learning' }, name: 'Element Atoll', map: 'atoll', start: [15, 18], pal: [20, 13],
+      palQ: { q: 'Fizz loves the most reactive metals. Which group of the periodic table holds them?', c: ['Group 1', 'Group 18', 'Group 17', 'Group 2'], a: 0, hint: 'One outer electron, easy to lose.' },
       reading: { title: 'Groups, periods and patterns', minSeconds: 30, paras: [
         'The modern periodic table lists the elements in order of atomic number, the number of protons. Rows are periods. Columns are groups.',
         'Elements in the same group have the same number of electrons in their outer shell (valence electrons). Atoms react using those outer electrons, so a group reacts in similar ways.',
@@ -72,9 +73,9 @@ window.VOYAGE = {
       ],
       glass: [[4, 5], [24, 12], [10, 15], [26, 9], [8, 3]],
       pieces: [
-        { id: 'Li', label: 'Li', name: 'lithium crystal', at: [22, 5] },
-        { id: 'Na', label: 'Na', name: 'sodium crystal', at: [3, 10] },
-        { id: 'K', label: 'K', name: 'potassium crystal', at: [19, 3] }
+        { id: 'Li', label: 'Li', name: 'lithium crystal' },
+        { id: 'Na', label: 'Na', name: 'sodium crystal' },
+        { id: 'K', label: 'K', name: 'potassium crystal' }
       ],
       missions: [
         { id: 'beacon', kind: 'assemble', at: [15, 5], station: 'beacon', crew: 'mira',
@@ -84,17 +85,21 @@ window.VOYAGE = {
           then: { q: 'Why does reactivity increase down group 1?', c: ['The outer electron is further from the nucleus, so it is lost more easily', 'The atoms get lighter', 'They gain more electrons', 'Their outer shells get fuller'], a: 0, hint: 'Think about distance and attraction.' },
           makes: 'Beacon flame' }
       ],
-      stops: [],
-      fog: [
-        { name: 'Mass Muddler', at: [7, 12], crew: 'mira', q: 'What decides the order of elements in the modern periodic table?', c: ['Atomic number', 'Atomic mass', 'Date of discovery', 'Number of neutrons'], a: 0, hint: 'Which number never repeats from one element to the next?' },
-        { name: 'Group Gremlin', at: [22, 8], crew: 'pip', q: 'Elements in the same group have the same…', c: ['number of outer-shell electrons', 'number of neutrons', 'atomic mass', 'number of shells'], a: 0, hint: 'Same group, similar reactions. Which part of the atom does the reacting?' },
-        { name: 'Halogen Haze', at: [12, 4], crew: 'mira', q: 'Going down group 17, the halogens become…', c: ['less reactive', 'more reactive', 'metals', 'noble gases'], a: 0, hint: 'Halogens react by gaining an electron. Is that easier close to the nucleus or far from it?' }
+      stops: [
+        { id: 'journal-table', at: [9, 13], title: 'Logbook stop: the trend', minSeconds: 30, minChars: 20,
+          task: 'In your process journal, draw the outer shells of lithium, sodium and potassium. Mark how far the outer electron is from the nucleus each time.',
+          ask: 'In one sentence: why does reactivity increase going down group 1?', link: '', linkLabel: 'Open the worksheet' }
       ],
-      boss: { name: 'The Inert Baron', at: [15, 16], crew: 'mira', q: 'Why are the noble gases so unreactive?', c: ['Their outer shell is already full', 'They are too heavy to move', 'They have no electrons', 'They are always liquids'], a: 0, hint: 'What are other atoms trying to get when they react?' }
+      fog: [
+        { name: 'Mass Muddler', tier: 1, intro: ["I’m the Mass Muddler. The very first tables sorted elements by mass, and so do I.", "It mostly worked. Mostly. I’m sitting on the lithium crystal."], more: [{q: "The atomic number of an element is the number of…", c: ["protons in its nucleus", "neutrons in its nucleus", "shells it has", "atoms in a molecule"], a: 0, hint: "It’s the number at the top of each box."}], drops: 'Li', at: [7, 12], crew: 'mira', q: 'What decides the order of elements in the modern periodic table?', c: ['Atomic number', 'Atomic mass', 'Date of discovery', 'Number of neutrons'], a: 0, hint: 'Which number never repeats from one element to the next?' },
+        { name: 'Group Gremlin', tier: 2, intro: ["Group Gremlin! I live in columns. Everyone in my column acts the same.", "Answer three, and the sodium crystal’s yours."], more: [{q: "A row across the periodic table is called a…", c: ["period", "group", "family", "series"], a: 0, hint: "Columns are groups."}, {q: "Sodium’s electrons are arranged 2,8,1. Which group is it in?", c: ["Group 1", "Group 2", "Group 8", "Group 18"], a: 0, hint: "Count the outer-shell electrons."}], drops: 'Na', at: [22, 8], crew: 'pip', q: 'Elements in the same group have the same…', c: ['number of outer-shell electrons', 'number of neutrons', 'atomic mass', 'number of shells'], a: 0, hint: 'Same group, similar reactions. Which part of the atom does the reacting?' },
+        { name: 'Halogen Haze', tier: 2, intro: ["I’m the Halogen Haze, a cloud of group 17 fumes.", "Fluorine at the top is fierce. Iodine at the bottom is sleepy. Guess why."], more: [{q: "Going down group 1, the alkali metals become…", c: ["more reactive", "less reactive", "exactly as reactive", "noble gases"], a: 0, hint: "The outer electron gets further from the nucleus."}, {q: "Which of these elements is a halogen in group 17?", c: ["Chlorine", "Sodium", "Neon", "Magnesium"], a: 0, hint: "Halogens make salts with metals."}], drops: 'K', at: [12, 4], crew: 'mira', q: 'Going down group 17, the halogens become…', c: ['less reactive', 'more reactive', 'metals', 'noble gases'], a: 0, hint: 'Halogens react by gaining an electron. Is that easier close to the nucleus or far from it?' }
+      ],
+      boss: { name: 'The Inert Baron', at: [15, 16], crew: 'mira', q: 'Why are the noble gases so unreactive?', c: ['Their outer shell is already full', 'They are too heavy to move', 'They have no electrons', 'They are always liquids'], a: 0, hint: 'What are other atoms trying to get when they react?', intro: ["I am the Inert Baron. I sit in group 18 and react with nothing and nobody.", "Beat me with five questions on the table, or the atoll stays dark."], more: [{q: "Which group are the noble gases in?", c: ["Group 18", "Group 1", "Group 7", "Group 2"], a: 0, hint: "The last column."}, {q: "Why does potassium react more violently with water than lithium?", c: ["Its outer electron is further from the nucleus and more shielded, so it is lost more easily", "It has fewer protons", "It is a gas", "It has a full outer shell"], a: 0, hint: "More shells, weaker pull."}, {q: "Elements in the same period have the same number of…", c: ["electron shells", "outer electrons", "protons", "neutrons"], a: 0, hint: "A period is a row."}, {q: "Which scientist arranged an early periodic table and left gaps for elements not yet discovered?", c: ["Dmitri Mendeleev", "Isaac Newton", "Marie Curie", "Charles Darwin"], a: 0, hint: "He predicted gallium before anyone found it."}] }
     },
 
     {
-      id: 'L03', lessons: '3', name: 'Rust Harbour', map: 'cove', start: [20, 24],
+      id: 'L03', lessons: '3', uses: { 3: 'learning' }, name: 'Rust Harbour', map: 'cove', start: [20, 24],
       brief: 'Across a period the shells stay the same and the shielding hardly changes, but every step adds a proton. The nucleus pulls harder, so a metal further right has to pull off more electrons against a stronger pull: sodium is more reactive than magnesium, and magnesium more than aluminum. The reactivity series ranks metals from data. Corrosion is a metal slowly reacting with oxygen and water. Some oxide layers flake off (rust); some stick and seal the metal (aluminum oxide). Galvanizing coats iron with zinc so the zinc corrodes first.',
       words: ['period', 'nuclear charge', 'shielding effect', 'valence electrons', 'reactivity series', 'corrosion', 'oxide layer', 'galvanizing'],
       pages: 'Sciences MYP 4 and 5 textbook, chapter 3, figure 3.18 (pages 52–64)',
@@ -125,7 +130,7 @@ window.VOYAGE = {
       glass: [[3, 11], [35, 8], [12, 9], [23, 20], [14, 4], [33, 18]],
       potions: [[5, 6], [34, 7]],   // spark potions: heal Fizz (or a heart); use from the backpack or mid-battle
       pieces: [
-        { id: 'Mg', label: 'Mg', name: 'magnesium sample', at: [4, 17] },
+        { id: 'Mg', label: 'Mg', name: 'magnesium sample' },
         { id: 'Zn', label: 'Zn', name: 'zinc sample' },
         { id: 'Fe', label: 'Fe', name: 'iron sample' },
         { id: 'Cu', label: 'Cu', name: 'copper sample', at: [34, 10] },
@@ -167,9 +172,9 @@ window.VOYAGE = {
         { id: 'saw-door', at: [8, 17], out: [8, 18], enter: 'saw', look: 'none', name: 'Old Saw’s workshop' }
       ],
       fog: [
-        { name: 'Rust Mite', kind: 'mite', drops: 'Fe', at: [27, 14], crew: 'mira', q: 'Going across period 3 from sodium to argon, the number of electron shells…', c: ['stays the same', 'goes up by one each step', 'goes down by one each step', 'doubles'], a: 0, hint: 'Every atom in a period sits in the same row. What does the row number tell you?' },
-        { name: 'Scale Crab', kind: 'crab', drops: 'Zn', at: [33, 19], crew: 'mira', q: 'Why does the nuclear charge increase across a period?', c: ['Each element has one more proton than the last', 'The atoms get more shells', 'The shielding gets stronger', 'The atoms lose electrons'], a: 0, hint: 'Nuclear charge is the pull of the protons. What goes up by one each step?' },
-        { name: 'Down-Group Ghoul', glass: 2, at: [12, 14], crew: 'pip', q: 'Going down group 1, reactivity…', c: ['increases', 'decreases', 'stays the same', 'goes up, then down'], a: 0, hint: 'Bigger atoms, more shielding. Is the outer electron easier or harder to lose?' }
+        { name: 'Rust Mite', tier: 1, intro: ["I’m a Rust Mite. I chew on iron, and I’m holding the iron sample.", "Before you take it, tell me about period 3."], more: [{q: "Sodium, magnesium, aluminum: which is the most reactive?", c: ["Sodium", "Magnesium", "Aluminum", "They are all the same"], a: 0, hint: "Reactivity falls across a period."}], kind: 'mite', drops: 'Fe', at: [27, 14], crew: 'mira', q: 'Going across period 3 from sodium to argon, the number of electron shells…', c: ['stays the same', 'goes up by one each step', 'goes down by one each step', 'doubles'], a: 0, hint: 'Every atom in a period sits in the same row. What does the row number tell you?' },
+        { name: 'Scale Crab', tier: 2, intro: ["Scale Crab. My shell is coated in zinc, and I’m keeping the zinc sample safe.", "Every step across a period, the nucleus gets one proton stronger. Can you explain why that matters?"], more: [{q: "Across period 3, why does it get harder for a metal atom to lose its outer electrons?", c: ["The nucleus pulls harder, and the shielding stays about the same", "The atoms get more shells", "The electrons get heavier", "There are fewer protons"], a: 0, hint: "Same shells, more protons."}, {q: "Magnesium is 2,8,2. How many electrons does it lose when it reacts?", c: ["Two", "One", "Three", "Eight"], a: 0, hint: "Its outer shell."}], kind: 'crab', drops: 'Zn', at: [33, 19], crew: 'mira', q: 'Why does the nuclear charge increase across a period?', c: ['Each element has one more proton than the last', 'The atoms get more shells', 'The shielding gets stronger', 'The atoms lose electrons'], a: 0, hint: 'Nuclear charge is the pull of the protons. What goes up by one each step?' },
+        { name: 'Down-Group Ghoul', tier: 2, intro: ["The Down-Group Ghoul. I live at the bottom of group 1, where things get wild.", "Don’t mix me up with the period trend. Different story down here."], more: [{q: "Why is potassium more reactive than sodium?", c: ["Its outer electron is further from the nucleus and more shielded", "It has fewer protons", "It has a full outer shell", "It is in a different period with fewer shells"], a: 0, hint: "One more shell."}, {q: "Going down a group, the number of electron shells…", c: ["increases", "decreases", "stays the same", "drops to zero"], a: 0, hint: "Down a group, each element adds a shell."}], drops: 'Mg', glass: 2, at: [12, 14], crew: 'pip', q: 'Going down group 1, reactivity…', c: ['increases', 'decreases', 'stays the same', 'goes up, then down'], a: 0, hint: 'Bigger atoms, more shielding. Is the outer electron easier or harder to lose?' }
       ],
       rooms: {
         saw: {
@@ -206,8 +211,8 @@ window.VOYAGE = {
         glass: [[2, 2], [14, 16], [7, 4]],
         pieces: [
           { id: 'Na', label: 'Na', name: 'sodium (stored under oil)', at: [8, 15] },
-          { id: 'Mg3', label: 'Mg', name: 'magnesium ribbon', at: [12, 3] },
-          { id: 'Al', label: 'Al', name: 'aluminum foil', at: [18, 15] }
+          { id: 'Mg3', label: 'Mg', name: 'magnesium ribbon' },
+          { id: 'Al', label: 'Al', name: 'aluminum foil' }
         ],
         missions: [
           { id: 'period3', kind: 'assemble', at: [15, 5], station: 'beacon', crew: 'mira',
@@ -251,20 +256,21 @@ window.VOYAGE = {
             locked: ['This door has three slots: Na, Mg, Al. The beacon in this chamber makes the key.'], opened: 'The period 3 key turns. The last chamber is open.' }
         ],
         fog: [
-          { name: 'Flaky Rustling', kind: 'mite', at: [7, 12], crew: 'oldsaw', q: 'Why does an iron gate keep rusting deeper and deeper?', c: ['The rust flakes off, so fresh iron keeps meeting air and water', 'Iron is the most reactive metal', 'Rust is a liquid', 'Iron has no oxide'], a: 0, hint: 'Look at the last column of the humid-air table. Does rust protect the iron?' },
-          { name: 'Shiny Lie', kind: 'bat', at: [13, 14], crew: 'mira', q: 'Corrosion is…', c: ['a metal slowly reacting with oxygen and water in the air', 'a metal melting in the sun', 'a metal getting heavier for no reason', 'paint peeling off'], a: 0, hint: 'Which two things in Yangon’s air does the reading name?' }
+          { name: 'Flaky Rustling', tier: 2, intro: ["Flaky Rustling. I’m rust: crumbly, flaky and always hungry for more iron.", "I found a magnesium ribbon down here. It’s yours if you can beat me."], more: [{q: "Rust is the common name for…", c: ["hydrated iron(III) oxide", "zinc oxide", "aluminum oxide", "iron chloride"], a: 0, hint: "Iron, oxygen and water together."}, {q: "An iron nail is kept in completely dry air. What happens?", c: ["It stays shiny, because rusting needs water too", "It rusts faster", "It turns into zinc", "It melts"], a: 0, hint: "Iron needs BOTH oxygen and water."}], drops: 'Mg3', kind: 'mite', at: [7, 12], crew: 'oldsaw', q: 'Why does an iron gate keep rusting deeper and deeper?', c: ['The rust flakes off, so fresh iron keeps meeting air and water', 'Iron is the most reactive metal', 'Rust is a liquid', 'Iron has no oxide'], a: 0, hint: 'Look at the last column of the humid-air table. Does rust protect the iron?' },
+          { name: 'Shiny Lie', tier: 3, intro: ["I’m the Shiny Lie. People think a shiny metal never corrodes. Wrong!", "I’m guarding the aluminum foil, and I’m the toughest thing in this mine."], more: [{q: "Aluminum is more reactive than iron, so why doesn’t it crumble away?", c: ["Its oxide layer is thin, hard and stuck on, so it seals the surface", "It isn’t a metal", "It doesn’t react with oxygen", "It is always painted"], a: 0, hint: "Compare the layers that form."}, {q: "How can you rank metals by reactivity in the lab?", c: ["Put the same mass of each in the same acid and compare how fast hydrogen forms", "Weigh them", "Look at their colour", "Heat them all until they melt"], a: 0, hint: "Fair test: same mass, same acid."}, {q: "Painting iron stops rust, but only while…", c: ["the paint coat is unbroken", "it is raining", "the iron is hot", "there is salt nearby"], a: 0, hint: "A scratch lets air and water in."}], drops: 'Al', kind: 'bat', at: [13, 14], crew: 'mira', q: 'Corrosion is…', c: ['a metal slowly reacting with oxygen and water in the air', 'a metal melting in the sun', 'a metal getting heavier for no reason', 'paint peeling off'], a: 0, hint: 'Which two things in Yangon’s air does the reading name?' }
         ]
       },
-      boss: { name: 'The Rust Baron', at: [25, 9], inside: true, crew: 'oldsaw', q: 'A galvanized roof gets a deep scratch down to the iron. Why does the iron still not rust straight away?', c: ['Zinc is more reactive, so the zinc corrodes first instead of the iron', 'Zinc is less reactive, so it stops all reactions', 'The scratch fills with paint', 'Iron does not react with water'], a: 0, hint: 'Galvanizing: which metal corrodes first, and why?' }
+      boss: { name: 'The Rust Baron', at: [25, 9], inside: true, crew: 'oldsaw', q: 'A galvanized roof gets a deep scratch down to the iron. Why does the iron still not rust straight away?', c: ['Zinc is more reactive, so the zinc corrodes first instead of the iron', 'Zinc is less reactive, so it stops all reactions', 'The scratch fills with paint', 'Iron does not react with water'], a: 0, hint: 'Galvanizing: which metal corrodes first, and why?', intro: ["I am the Rust Baron. Every roof, every gate, every bridge in this harbour will crumble.", "Unless you can stop me. Five questions."], more: [{q: "A list of metals in order from most to least reactive is called a…", c: ["reactivity series", "periodic table", "group", "galvanized list"], a: 0, hint: "You built one at the station."}, {q: "An iron nail in boiled water, sealed under oil, stays shiny. Why?", c: ["No oxygen can reach it", "There is too much water", "Oil is a catalyst", "Boiling turns iron into steel"], a: 0, hint: "Boiling drives the air out; the oil keeps it out."}, {q: "Which is more reactive, zinc or iron?", c: ["Zinc", "Iron", "They are the same", "Neither reacts"], a: 0, hint: "That’s why galvanizing works."}, {q: "Which iron nail rusts fastest?", c: ["One in salty water open to the air", "One in dry air", "One under oil", "One in a sealed empty jar"], a: 0, hint: "Salt speeds it up."}] }
     },
 
     {
       // Lesson 4 (unit plan v4): classifying living things. Words from the grade 9 lesson 1–4 vocab list; no domain or cladistics yet (lessons 5–6).
-      id: 'L04', lessons: '4', name: 'Key Jungle', theme: 'jungle', map: 'reef', start: [15, 16],
+      id: 'L04', lessons: '3–4', uses: { 3: 'review', 4: 'learning' }, name: 'Key Jungle', theme: 'jungle', map: 'reef', start: [15, 16],
       brief: 'Taxonomy sorts living things into seven levels, from the biggest group to the smallest: kingdom, phylum, class, order, family, genus, species. A species is a group of organisms that can breed and have fertile offspring. Every species has a two-part binomial name, genus then species, like Panthera tigris: the genus starts with a capital, the species with a small letter, and the whole name is in italics (underlined when handwritten). A dichotomous key identifies an unknown organism with a series of two-choice questions.',
       words: ['taxonomy', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species', 'binomial nomenclature', 'dichotomous key'],
       pages: 'Sciences MYP 4 and 5 textbook, chapter 3, pages 65–68',
-      reading: { title: 'Naming and sorting living things', minSeconds: 45, paras: [
+      reading: { title: 'Naming and sorting living things', minSeconds: 50, paras: [
+        'Quick review from lesson 3 first. Iron rusts when it meets oxygen and water, and Yangon’s humid air has plenty of both. Rust is crumbly and flakes away, so the damage keeps going deeper. Paint or oil keeps air and water out, but only while the coat is unbroken. Galvanizing coats iron with zinc; zinc is more reactive than iron, so it corrodes first and protects the iron even at a scratch.',
         'There are millions of kinds of living things, and the same animal can have a different common name in every language. In Myanmar, English and Thai the tiger has three different names. Scientists need one name that everyone uses.',
         'Taxonomy is the science of naming and grouping living things. It uses seven levels, from the biggest group to the smallest: kingdom, phylum, class, order, family, genus, species. A memory trick: King Philip Came Over For Good Soup.',
         'A species is a group of organisms that can breed together and have fertile offspring. A genus is a group of closely related species. The tiger and the leopard are different species in the same genus, Panthera.',
@@ -277,7 +283,7 @@ window.VOYAGE = {
       palQ: { q: 'Fizz has just been discovered. It’s a new species! What two parts does its scientific name need?', c: ['Genus and species', 'Kingdom and phylum', 'Class and order', 'Family and kingdom'], a: 0, hint: 'Binomial: two names. Which two levels are the smallest?' },
       people: [
         { crew: 'kenji', at: [15, 13], facing: 'down', briefing: true,
-          lines: ['Welcome to Key Jungle. I’m surveying everything that lives here.', 'My field guide got soaked, and now half my animals have no names. I need your help sorting them out.', 'Read the logbook first. Then use the dichotomous key at the clearing to identify the mystery animals.'] },
+          lines: ['Welcome to Key Jungle. I’m surveying everything that lives here.', 'My field guide got soaked, and now half my animals have no names. I need your help sorting them out.', 'But first, the jungle gate has rusted shut in this humid air. Two rust monsters stole my zinc strip and my paint. Win them back and fix the gate: that’s your lesson 3 review.', 'Read the logbook first. Then use the dichotomous key at the clearing to identify the mystery animals.'] },
         { crew: 'pip', at: [6, 7], facing: 'right',
           lines: ['The seven taxonomy cards blew all over the island. Some of the monsters grabbed them!', 'Put them on the ladder by the ferns, biggest group at the top.'] }
       ],
@@ -290,6 +296,8 @@ window.VOYAGE = {
       glass: [[3, 6], [27, 5], [13, 3], [23, 15], [7, 15]],
       potions: [[6, 13]],
       pieces: [
+        { id: 'zinc', label: 'Zn', name: 'a zinc strip' },
+        { id: 'paint', label: 'Pt', name: 'a tin of paint' },
         { id: 'tK', label: 'K', name: 'Kingdom card' },
         { id: 'tP', label: 'P', name: 'Phylum card' },
         { id: 'tC', label: 'C', name: 'Class card' },
@@ -299,7 +307,13 @@ window.VOYAGE = {
         { id: 'tS', label: 'S', name: 'Species card' }
       ],
       missions: [
-        { id: 'ladder', kind: 'assemble', at: [9, 12], station: 'beacon', crew: 'pip',
+        { id: 'gate', kind: 'assemble', at: [12, 15], station: 'lock', crew: 'kenji',
+          title: 'Fix the rusty jungle gate', prompt: 'Protect the iron gate two ways: galvanize it first, then paint over the top.',
+          need: ['zinc', 'paint'], ordered: true, orderHint: 'Zinc coat first, then the paint on top.',
+          hint: 'Zinc goes straight onto the iron. Paint is the outer barrier.',
+          then: { q: 'A branch scratches through the paint and the zinc. Why doesn’t the iron rust there?', c: ['The zinc around it is more reactive, so the zinc corrodes instead', 'Iron can’t rust in a jungle', 'The paint grows back', 'Scratches keep water out'], a: 0, hint: 'Sacrificial protection.' },
+          makes: 'Jungle gate' },
+        { id: 'ladder', requires: 'Jungle gate', locked: ['The gate’s still rusted shut. Fix it first.'], kind: 'assemble', at: [9, 12], station: 'beacon', crew: 'pip',
           title: 'The taxonomy ladder', prompt: 'Put the seven cards in order, from the BIGGEST group to the smallest.',
           need: ['tK', 'tP', 'tC', 'tO', 'tF', 'tG', 'tS'], ordered: true, orderHint: 'Biggest group on the left. King Philip Came Over For Good Soup.',
           hint: 'King Philip Came Over For Good Soup. Press R to reopen the reading.',
@@ -323,50 +337,63 @@ window.VOYAGE = {
           makes: 'Field guide, rewritten' }
       ],
       stops: [
-        { id: 'binomial', at: [4, 9], title: 'Logbook stop: write it properly', minSeconds: 30, minChars: 40,
+        { id: 'binomial', requires: 'Jungle gate', at: [4, 9], title: 'Logbook stop: write it properly', minSeconds: 30, minChars: 40,
           task: 'The Asian elephant is genus Elephas, species maximus.',
           ask: 'Write the Asian elephant’s binomial name, then give the two rules you followed for writing it.',
           frame: 'The binomial name is ___. Rule 1: ___. Rule 2: ___' },
-        { id: 'relate', at: [24, 12], title: 'Logbook stop: how close?', minSeconds: 30, minChars: 40,
+        { id: 'relate', requires: 'Jungle gate', at: [24, 12], title: 'Logbook stop: how close?', minSeconds: 30, minChars: 40,
           task: 'Use the reading and the tiger table.',
           ask: 'Panthera tigris and Panthera pardus share six of the seven levels. Which one level is different, and why does that make them two separate species?',
           frame: 'They differ only at ___. They are separate species because ___' }
       ],
       fog: [
-        { name: 'Rex Ranker', kind: 'raptor', drops: ['tK', 'tC'], at: [8, 6], tier: 1, crew: 'kenji',
+        { name: 'Rusty', kind: 'mite', drops: 'paint', at: [9, 14], tier: 1, crew: 'kenji',
+          intro: ['I’m Rusty, a rust mite. This humid jungle is my favourite place in the world.', 'Iron, oxygen, water: that’s lunch. I nicked the paint so nobody can cover the iron up.'],
+          q: 'Iron needs which two things to rust?', c: ['Oxygen and water', 'Salt and sand', 'Zinc and paint', 'Heat and light'], a: 0, hint: 'Both are in humid air.',
+          more: [
+            { q: 'Why does iron rust so quickly in Yangon’s monsoon season?', c: ['The air holds lots of water, and there is plenty of oxygen', 'There is less oxygen in the rain', 'Rain is made of zinc', 'Cold air makes iron react faster'], a: 0, hint: 'Rusty loves humidity.' }
+          ] },
+        { name: 'Galva the Guard', kind: 'crab', drops: 'zinc', at: [21, 14], tier: 2, crew: 'kenji',
+          intro: ['Galva the Guard. I’m a zinc crab, and I protect iron by getting eaten away first.', 'Thankless job. I’ll hand over my zinc strip if you understand why I do it.'],
+          q: 'Galvanizing means coating iron with…', c: ['zinc', 'paint', 'oil', 'aluminum oxide'], a: 0, hint: 'Ask the crab.',
+          more: [
+            { q: 'Why does zinc corrode before the iron it covers?', c: ['Zinc is more reactive than iron', 'Zinc is less reactive than iron', 'Zinc is not a metal', 'Zinc attracts the rain'], a: 0, hint: 'The more reactive metal reacts first.' },
+            { q: 'Aluminum is more reactive than iron but hardly corrodes. Why?', c: ['Its oxide layer sticks to it and seals the surface', 'It has no electrons', 'It is always painted', 'It doesn’t react with oxygen at all'], a: 0, hint: 'Compare the oxide layers: crumbly rust vs a hard seal.' }
+          ] },
+        { name: 'Rex Ranker', requires: 'Jungle gate', kind: 'raptor', drops: ['tK', 'tC'], at: [8, 6], tier: 1, crew: 'kenji',
           intro: ['RAWR. I’m Rex Ranker. I like things in ORDER.', 'Biggest group at the top, smallest at the bottom. I grabbed two of your ladder cards to keep them tidy.'],
           q: 'Which is the biggest group in the seven-level system?', c: ['Kingdom', 'Species', 'Genus', 'Family'], a: 0, hint: 'King Philip came first.',
           more: [
             { q: 'Which level comes straight before species?', c: ['Genus', 'Family', 'Order', 'Class'], a: 0, hint: '…For Good Soup.' }
           ] },
-        { name: 'Phylum Phantom', kind: 'bat', drops: ['tP', 'tO'], at: [21, 9], tier: 1, crew: 'pip',
+        { name: 'Phylum Phantom', requires: 'Jungle gate', kind: 'bat', drops: ['tP', 'tO'], at: [21, 9], tier: 1, crew: 'pip',
           intro: ['Whooo… Everyone forgets me. I’m the Phylum Phantom.', 'I live right under the biggest group, and nobody remembers my name.'],
           q: 'Which level comes straight after kingdom?', c: ['Phylum', 'Class', 'Order', 'Genus'], a: 0, hint: 'King PHILIP.',
           more: [
             { q: 'Which level sits between class and family?', c: ['Order', 'Genus', 'Phylum', 'Species'], a: 0, hint: '…Came Over For…' }
           ] },
-        { name: 'Species Sprite', kind: 'mite', drops: 'tS', at: [12, 11], tier: 2, crew: 'kenji',
+        { name: 'Species Sprite', requires: 'Jungle gate', kind: 'mite', drops: 'tS', at: [12, 11], tier: 2, crew: 'kenji',
           intro: ['I’m the Species Sprite. Me and my kind can have babies, and our babies can have babies.', 'That’s what makes us one species. Get it right three times and you can have my card.'],
           q: 'A species is a group of organisms that…', c: ['can breed and have fertile offspring', 'live in the same place', 'look exactly alike', 'eat the same food'], a: 0, hint: 'Think about what their offspring can do.',
           more: [
             { q: 'A horse and a donkey can have a baby (a mule), but mules can’t have babies. Are horses and donkeys one species?', c: ['No, because their offspring are not fertile', 'Yes, because they had a baby', 'Yes, because they look alike', 'No, because they live in different places'], a: 0, hint: 'Fertile means the offspring can have offspring too.' },
             { q: 'A tiny chihuahua and a huge Great Dane can breed and have fertile puppies. What does that tell you?', c: ['They are the same species', 'They are different kingdoms', 'They are different species', 'They are different genera but the same family'], a: 0, hint: 'Looks don’t decide it. Breeding does.' }
           ] },
-        { name: 'Format Fiend', kind: 'raptor', drops: 'tF', at: [18, 3], tier: 2, crew: 'kenji',
+        { name: 'Format Fiend', requires: 'Jungle gate', kind: 'raptor', drops: 'tF', at: [18, 3], tier: 2, crew: 'kenji',
           intro: ['I’m the Format Fiend! I write scientific names however I like.', 'Capitals everywhere! No italics! Who needs rules?'],
           q: 'Which binomial name is written correctly?', c: ['Panthera tigris', 'panthera Tigris', 'Panthera Tigris', 'tigris Panthera'], a: 0, hint: 'Genus first with a capital; species second, all small letters.',
           more: [
             { q: 'You write a scientific name by hand. What do you do to it?', c: ['Underline it', 'Write it all in capitals', 'Put it in brackets', 'Nothing special'], a: 0, hint: 'You can’t write in italics with a pencil.' },
             { q: 'In a printed book, scientific names are written in…', c: ['italics', 'bold capitals', 'a different colour', 'quotation marks'], a: 0, hint: 'Slanted letters.' }
           ] },
-        { name: 'Genus Gecko', kind: 'mite', drops: 'tG', at: [26, 10], tier: 2, crew: 'pip',
+        { name: 'Genus Gecko', requires: 'Jungle gate', kind: 'mite', drops: 'tG', at: [26, 10], tier: 2, crew: 'pip',
           intro: ['My cousins and I share a first name. Different second names, though.', 'That first name is our genus. I’m keeping the genus card.'],
           q: 'In a binomial name, the first word is the…', c: ['genus', 'species', 'family', 'kingdom'], a: 0, hint: 'Panthera tigris: which part do the tiger and leopard share?',
           more: [
             { q: 'Elephas maximus is the Asian elephant. Which word is the species name?', c: ['maximus', 'Elephas', 'Asian', 'elephant'], a: 0, hint: 'The second word, small letter.' },
             { q: 'Why do scientists use binomial names instead of common names?', c: ['Everyone in every language uses the same name', 'They are shorter', 'They describe the colour', 'Common names are rude'], a: 0, hint: 'Remember the tiger’s three different names.' }
           ] },
-        { name: 'The Key Keeper', kind: 'raptor', at: [13, 14], tier: 3, crew: 'kenji',
+        { name: 'The Key Keeper', requires: 'Jungle gate', kind: 'raptor', at: [13, 14], tier: 3, crew: 'kenji',
           intro: ['I am the Key Keeper. I guard the dichotomous key at the clearing.', 'Every key I make splits in two, again and again, until only one name is left.', 'I’m the toughest beast in this jungle. Four questions. Go.'],
           q: 'Each step of a dichotomous key gives you…', c: ['two choices', 'one answer', 'a list of ten names', 'a picture to colour'], a: 0, hint: 'Di- means two.',
           more: [
@@ -387,7 +414,8 @@ window.VOYAGE = {
     },
 
     {
-      id: 'L06', lessons: '6–8, 12', name: 'Forge Island', map: 'harbour', start: [15, 17],
+      id: 'L06', lessons: '7–9', uses: { 7: 'learning', 8: 'learning', 9: 'review' }, name: 'Forge Island', map: 'harbour', start: [15, 17], pal: [5, 8],
+      palQ: { q: 'Fizz is a spark creature, so it loves anything that carries electricity. Which of these conducts when it is solid?', c: ['Copper', 'Salt', 'Sugar', 'Wax'], a: 0, hint: 'Metals have a sea of electrons that can move.' },
       brief: 'Atoms bond in three main ways. In ionic bonding a metal gives electrons to a non-metal, making ions that attract in a giant lattice. In covalent bonding non-metal atoms share pairs of electrons. In metallic bonding metal ions sit in a sea of delocalized electrons, which is why metals conduct and bend. Alloys mix in atoms of a different size, so layers can’t slide as easily and the metal gets harder.',
       words: ['ionic bond', 'cation', 'anion', 'covalent bond', 'metallic bond', 'delocalized electrons', 'alloy', 'dot-and-cross diagram'],
       pages: 'Sciences MYP 4 and 5 textbook, pages 76–88 and 104–107',
@@ -407,13 +435,13 @@ window.VOYAGE = {
       glass: [[3, 6], [27, 9], [11, 13], [25, 5]],
       potions: [[5, 3], [27, 7]],
       pieces: [
-        { id: 'Na', label: 'Na', name: 'sodium', at: [12, 9], metal: true, charge: 1, info: 'group 1 metal: loses 1 electron' },
-        { id: 'Mg', label: 'Mg', name: 'magnesium', at: [27, 12], metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },
-        { id: 'Ca', label: 'Ca', name: 'calcium', at: [13, 13], metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },
+        { id: 'Na', label: 'Na', name: 'sodium', metal: true, charge: 1, info: 'group 1 metal: loses 1 electron' },
+        { id: 'Mg', label: 'Mg', name: 'magnesium', metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },
+        { id: 'Ca', label: 'Ca', name: 'calcium', metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },
         { id: 'Cu', label: 'Cu', name: 'copper', at: [4, 9], metal: true, charge: 2, info: 'transition metal: here it loses 2' },
-        { id: 'Cl', label: 'Cl', name: 'chlorine', at: [27, 8], metal: false, charge: -1, ide: 'chloride', info: 'group 17: gains 1 electron' },
-        { id: 'O', label: 'O', name: 'oxygen', at: [8, 10], metal: false, charge: -2, ide: 'oxide', info: 'group 16: gains 2 electrons' },
-        { id: 'C', label: 'C', name: 'carbon', at: [6, 13], metal: false, charge: 0, info: 'group 14: shares electrons' }
+        { id: 'Cl', label: 'Cl', name: 'chlorine', metal: false, charge: -1, ide: 'chloride', info: 'group 17: gains 1 electron' },
+        { id: 'O', label: 'O', name: 'oxygen', metal: false, charge: -2, ide: 'oxide', info: 'group 16: gains 2 electrons' },
+        { id: 'C', label: 'C', name: 'carbon', metal: false, charge: 0, info: 'group 14: shares electrons' }
       ],
       stops: [
         { id: 'journal-ionic', at: [12, 6], title: 'Logbook stop: dot and cross', minSeconds: 30, minChars: 20,
@@ -421,14 +449,14 @@ window.VOYAGE = {
           ask: 'In one sentence: what happens to sodium’s outer electron, and what charges do the two ions end up with?', link: '', linkLabel: 'Open the worksheet' }
       ],
       doors: [
-        { id: 'forge-door', at: [9, 5], out: [9, 6], enter: 'forge', look: 'none', name: 'Tavi’s forge' },
+        { id: 'forge-door', at: [9, 5], out: [9, 6], enter: 'forge', after: true, look: 'none', name: 'Tavi’s forge' },
         { id: 'salt-gate', at: [22, 12], out: [22, 13], enter: true, name: 'the Salt Mine', code: 'q55rhy',
           prompt: 'The gate across the cave mouth is padlocked. Your teacher will give the class the code when it’s time to go down into the mine.' }
       ],
       fog: [
-        { name: 'Swap Sprite', at: [6, 10], crew: 'tavi', q: 'In sodium chloride, what happens to sodium’s outer electron?', c: ['It moves to chlorine', 'It is shared with chlorine', 'Chlorine gives it one more', 'It disappears'], a: 0, hint: 'Which one is a metal with one lonely outer electron?' },
-        { name: 'Share Shade', at: [24, 6], crew: 'oldsaw', q: 'A covalent bond forms when two non-metal atoms…', c: ['share a pair of electrons', 'transfer an electron', 'swap protons', 'repel each other'], a: 0, hint: 'Neither wants to give an electron away. What can they do instead?' },
-        { name: 'Lattice Lurker', at: [18, 12], crew: 'tavi', q: 'Why does solid salt NOT conduct electricity?', c: ['Its ions are locked in place', 'It has no ions', 'Its electrons are delocalized', 'It is a metal'], a: 0, hint: 'Current needs charged particles that can move. Can they, in a solid?' }
+        { name: 'Swap Sprite', tier: 1, intro: ["Swap Sprite here. I hand electrons from metals to non-metals all day.", "I’m holding sodium and chlorine. Tell me how they bond and they’re yours."], more: [{q: "When sodium loses its outer electron it becomes…", c: ["a positive ion, Na⁺", "a negative ion, Na⁻", "a neutral atom", "a molecule"], a: 0, hint: "Losing a negative electron leaves more protons than electrons."}], drops: ['Na', 'Cl'], at: [6, 10], crew: 'tavi', q: 'In sodium chloride, what happens to sodium’s outer electron?', c: ['It moves to chlorine', 'It is shared with chlorine', 'Chlorine gives it one more', 'It disappears'], a: 0, hint: 'Which one is a metal with one lonely outer electron?' },
+        { name: 'Share Shade', tier: 2, intro: ["I’m the Share Shade. Non-metals don’t give electrons away. They share, and I love that.", "Carbon and oxygen are in my pockets."], more: [{q: "Which of these is a covalent substance?", c: ["Water, H₂O", "Sodium chloride, NaCl", "Copper, Cu", "Magnesium oxide, MgO"], a: 0, hint: "Look for a compound made only of non-metals."}, {q: "In a dot-and-cross diagram of a covalent bond, the shared pair of electrons sits…", c: ["in the overlap between the two atoms", "on the metal atom only", "outside both atoms", "in the nucleus"], a: 0, hint: "Shared means both atoms count them."}], drops: ['C', 'O'], at: [24, 6], crew: 'oldsaw', q: 'A covalent bond forms when two non-metal atoms…', c: ['share a pair of electrons', 'transfer an electron', 'swap protons', 'repel each other'], a: 0, hint: 'Neither wants to give an electron away. What can they do instead?' },
+        { name: 'Lattice Lurker', tier: 2, intro: ["Lattice Lurker. I hide inside giant ionic lattices, millions of ions packed tight.", "Magnesium and calcium are mine until you prove you know a lattice."], more: [{q: "Molten salt conducts electricity but solid salt doesn’t. Why?", c: ["When it melts the ions are free to move", "Melting makes new electrons", "Solid salt has no ions", "Heat is a conductor"], a: 0, hint: "Current needs moving charged particles."}, {q: "Magnesium forms Mg²⁺ and oxygen forms O²⁻. The formula of magnesium oxide is…", c: ["MgO", "Mg₂O", "MgO₂", "Mg₂O₃"], a: 0, hint: "One 2+ balances one 2−."}], drops: ['Mg', 'Ca'], at: [18, 12], crew: 'tavi', q: 'Why does solid salt NOT conduct electricity?', c: ['Its ions are locked in place', 'It has no ions', 'Its electrons are delocalized', 'It is a metal'], a: 0, hint: 'Current needs charged particles that can move. Can they, in a solid?' }
       ],
       props: [{ kind: 'mountain', at: [19, 8] }, { kind: 'palm', at: [3, 4] }, { kind: 'barrel', at: [12, 16] }, { kind: 'well', at: [14, 8] }],
       rooms: {
@@ -464,15 +492,16 @@ window.VOYAGE = {
             locked: ['This corridor is a furnace. We need heat-proof bricks of magnesium oxide to line it.', 'Mg²⁺ and O²⁻. How many of each balance?'], opened: 'You line the corridor with magnesium oxide bricks. The heat can’t touch you.' }
         ],
         fog: [
-          { name: 'Metal Mixer', at: [7, 12], crew: 'tavi', q: 'Brass is copper mixed with zinc. What bonding holds it together?', c: ['Metallic', 'Ionic', 'Covalent', 'No bonding'], a: 0, hint: 'Two metals, and electrons free to move.' },
-          { name: 'Melt Mimic', at: [13, 14], crew: 'tavi', q: 'Why does magnesium oxide have a very high melting point?', c: ['Strong attraction between many oppositely charged ions in a giant lattice', 'It is made of small separate molecules', 'Its electrons are shared weakly', 'It is a metal'], a: 0, hint: 'How many bonds must break to melt a giant lattice?' }
+          { name: 'Metal Mixer', tier: 2, intro: ["The Metal Mixer! I stir metals together into alloys.", "Bronze, brass, steel. Do you know why they’re stronger than the pure metal?"], more: [{q: "Why is an alloy usually harder than the pure metal?", c: ["Atoms of a different size stop the layers sliding easily", "Alloys have no electrons", "Alloys are ionic", "The atoms are all the same size"], a: 0, hint: "Picture a bump in a neat stack of marbles."}, {q: "Metals conduct electricity because they have…", c: ["delocalized electrons that can move", "ions that can move in the solid", "shared pairs of electrons", "no electrons at all"], a: 0, hint: "The sea of electrons."}], at: [7, 12], crew: 'tavi', q: 'Brass is copper mixed with zinc. What bonding holds it together?', c: ['Metallic', 'Ionic', 'Covalent', 'No bonding'], a: 0, hint: 'Two metals, and electrons free to move.' },
+          { name: 'Melt Mimic', tier: 3, intro: ["I’m the Melt Mimic. I pretend every solid melts at the same temperature.", "I’m the toughest thing in this mine. Three questions."], more: [{q: "A white solid melts at 801 °C, doesn’t conduct when solid, but conducts when dissolved in water. What bonding does it have?", c: ["Ionic", "Covalent (small molecules)", "Metallic", "None"], a: 0, hint: "High melting point, conducts only when the ions can move."}, {q: "A substance melts at −182 °C and never conducts. It is most likely made of…", c: ["small covalent molecules", "a giant ionic lattice", "a metal", "an alloy"], a: 0, hint: "Weak forces between molecules, no charged particles."}, {q: "Magnesium burns in air: 0.24 g of magnesium makes 0.40 g of magnesium oxide. How much oxygen joined it?", c: ["0.16 g", "0.64 g", "0.40 g", "0.24 g"], a: 0, hint: "Mass gained = mass of oxygen."}], at: [13, 14], crew: 'tavi', q: 'Why does magnesium oxide have a very high melting point?', c: ['Strong attraction between many oppositely charged ions in a giant lattice', 'It is made of small separate molecules', 'Its electrons are shared weakly', 'It is a metal'], a: 0, hint: 'How many bonds must break to melt a giant lattice?' }
         ]
       },
-      boss: { name: 'The Brittle Duke', at: [25, 9], inside: true, crew: 'tavi', q: 'Diamond and graphite are both pure carbon. Why is graphite soft enough to write with?', c: ['Its layers are held by weak forces and slide', 'It contains a different element', 'It has ionic bonds', 'Its atoms are bigger'], a: 0, hint: 'Same atoms, different arrangement. How is graphite built?' }
+      boss: { name: 'The Brittle Duke', at: [25, 9], inside: true, crew: 'tavi', q: 'Diamond and graphite are both pure carbon. Why is graphite soft enough to write with?', c: ['Its layers are held by weak forces and slide', 'It contains a different element', 'It has ionic bonds', 'Its atoms are bigger'], a: 0, hint: 'Same atoms, different arrangement. How is graphite built?', intro: ["I am the Brittle Duke. Strike my crystal armour and it shatters, but you have to know why.", "Five questions on bonding, then the mine is yours."], more: [{q: "Calcium forms Ca²⁺ and chlorine forms Cl⁻. The formula of calcium chloride is…", c: ["CaCl₂", "CaCl", "Ca₂Cl", "Ca₂Cl₃"], a: 0, hint: "How many 1− charges cancel one 2+?"}, {q: "Which particles carry the current in a copper wire?", c: ["Delocalized electrons", "Copper ions", "Protons", "Chloride ions"], a: 0, hint: "Metallic bonding."}, {q: "In a covalent bond between two chlorine atoms, each atom…", c: ["shares one electron to make a shared pair", "gives away one electron", "gains two electrons", "loses its outer shell"], a: 0, hint: "Both are non-metals one electron short."}, {q: "Which test would best show that a solid is ionic?", c: ["Dissolve it in water and check if the solution conducts", "Check whether it is shiny", "Weigh it", "See if it bends"], a: 0, hint: "Ions conduct once they can move."}] }
     },
 
     {
-      id: 'L09', lessons: '9–11', name: 'Spring Reef', map: 'reef', start: [15, 18],
+      id: 'L09', lessons: '10–12', uses: { 10: 'learning', 11: 'review', 12: 'learning' }, name: 'Spring Reef', map: 'reef', start: [15, 18], pal: [21, 8],
+      palQ: { q: 'Fizz bounces on a spring. Fizz pushes down with 2 N and the spring squashes 0.1 m. What is k?', c: ['20 N/m', '0.2 N/m', '2.1 N/m', '200 N/m'], a: 0, hint: 'k = F ÷ x.' },
       reading: { title: 'Forces in structures, and springs', minSeconds: 30, paras: [
         'A structure that isn’t moving is in equilibrium: the forces on it are balanced, so the resultant force is zero.',
         'Tension is a pulling force that stretches a part. Compression is a pushing force that squashes it. Triangles are used everywhere in bridges and towers because a triangle can’t change shape unless one of its sides changes length.',
@@ -504,11 +533,11 @@ window.VOYAGE = {
           minSeconds: 30, ask: 'In one sentence: what happens to a spring stretched past its elastic limit?', link: '', linkLabel: 'Open the worksheet' }
       ],
       fog: [
-        { name: 'Still Specter', at: [4, 9], crew: 'kenji', q: 'A bridge is in equilibrium. What is the resultant force on it?', c: ['Zero', 'Its weight', 'The tension in its cables', 'The load it carries'], a: 0, hint: 'If it isn’t speeding up or slowing down, what must the forces do?' },
-        { name: 'Square Wobbler', at: [25, 5], crew: 'oldsaw', q: 'Why are triangles used so often in bridges and towers?', c: ['A triangle can’t change shape without changing a side length', 'Triangles use the least metal of any shape', 'Triangles look modern', 'Triangles have no forces on them'], a: 0, hint: 'Push the corner of a square frame and of a triangle frame. Which one folds?' },
-        { name: 'Stretch Wraith', at: [9, 12], crew: 'kenji', q: 'A spring obeys Hooke’s law. If the force doubles, the extension…', c: ['doubles', 'halves', 'stays the same', 'quadruples'], a: 0, hint: 'F = kx. If k stays the same, what happens to x?' }
+        { name: 'Still Specter', tier: 1, intro: ["I’m the Still Specter. I never move, because every force on me cancels out.", "Tell me what that means and I’ll drift off."], more: [{q: "A lamp hangs still from a ceiling. Its weight is 20 N. The tension in the cord is…", c: ["20 N upwards", "0 N", "40 N upwards", "20 N downwards"], a: 0, hint: "Balanced forces: equal and opposite."}], at: [4, 9], crew: 'kenji', q: 'A bridge is in equilibrium. What is the resultant force on it?', c: ['Zero', 'Its weight', 'The tension in its cables', 'The load it carries'], a: 0, hint: 'If it isn’t speeding up or slowing down, what must the forces do?' },
+        { name: 'Square Wobbler', tier: 2, intro: ["Square Wobbler! Push my corner and I fold flat. Wobble, wobble.", "Two questions about shapes that don’t wobble."], more: [{q: "How do builders stop a square frame from folding over?", c: ["Add a diagonal brace to make two triangles", "Paint it", "Make the sides longer", "Remove one side"], a: 0, hint: "One extra beam turns a square into triangles."}, {q: "A beam in a bridge is being squashed. It is in…", c: ["compression", "tension", "equilibrium only", "elastic limit"], a: 0, hint: "Squash means compression, stretch means tension."}], at: [25, 5], crew: 'oldsaw', q: 'Why are triangles used so often in bridges and towers?', c: ['A triangle can’t change shape without changing a side length', 'Triangles use the least metal of any shape', 'Triangles look modern', 'Triangles have no forces on them'], a: 0, hint: 'Push the corner of a square frame and of a triangle frame. Which one folds?' },
+        { name: 'Stretch Wraith', tier: 2, intro: ["I’m the Stretch Wraith. I pull springs further and further until they give up.", "Know your Hooke’s law or I keep pulling."], more: [{q: "A spring has k = 40 N/m. What force stretches it by 0.05 m?", c: ["2 N", "0.8 N", "800 N", "45 N"], a: 0, hint: "F = k × x."}, {q: "A spring is stretched past its elastic limit. When you remove the force it…", c: ["stays permanently longer", "goes back to its original length", "gets shorter than before", "snaps instantly"], a: 0, hint: "Plastic change is permanent."}], at: [9, 12], crew: 'kenji', q: 'A spring obeys Hooke’s law. If the force doubles, the extension…', c: ['doubles', 'halves', 'stays the same', 'quadruples'], a: 0, hint: 'F = kx. If k stays the same, what happens to x?' }
       ],
-      boss: { name: 'The Plastic Colossus', at: [15, 9], crew: 'oldsaw', q: 'A 4 N force stretches a spring by 0.08 m. What is the spring constant?', c: ['50 N/m', '0.32 N/m', '32 N/m', '5 N/m'], a: 0, hint: 'k = F ÷ x. Watch the decimal.' }
+      boss: { name: 'The Plastic Colossus', at: [15, 9], crew: 'oldsaw', q: 'A 4 N force stretches a spring by 0.08 m. What is the spring constant?', c: ['50 N/m', '0.32 N/m', '32 N/m', '5 N/m'], a: 0, hint: 'k = F ÷ x. Watch the decimal.', intro: ["I am the Plastic Colossus. I stretched once too far, and now I never spring back.", "Five questions on forces and springs. Get them right and the reef is safe."], more: [{q: "On a force–extension graph, the straight-line part shows that…", c: ["extension is proportional to force", "the spring is broken", "the force is zero", "the spring is in compression"], a: 0, hint: "That’s exactly what Hooke’s law says."}, {q: "Why do earthquake-safe buildings in Yangon use cross-bracing in their frames?", c: ["Triangles keep the frame from changing shape when the ground shakes", "It makes the building heavier", "It stops all forces", "It replaces the foundations"], a: 0, hint: "Think back to the Square Wobbler."}, {q: "A 0.5 kg mass hangs from a spring (g = 10 N/kg). The force on the spring is…", c: ["5 N", "0.5 N", "50 N", "0.05 N"], a: 0, hint: "W = m × g."}, {q: "Steel girders bend a little before they break, rather than shattering. That’s because of their…", c: ["metallic bonding: layers of ions can slide", "ionic bonding", "small covalent molecules", "lack of electrons"], a: 0, hint: "Remember Forge Island."}] }
     }
   ]
 };
