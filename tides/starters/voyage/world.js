@@ -41,6 +41,7 @@
   }
   /* little sounds made on the spot (no audio files): win jingle, boom, pop. The sound button mutes them. */
   var AC = null, muted = (function () { try { return localStorage.getItem('tides:mute') === '1'; } catch (e) { return false; } })();
+  var musicOff = (function () { try { return localStorage.getItem('tides:music') === '0'; } catch (e) { return false; } })();
   function tone(f, at, d, type, g) { var o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(g, at); v.gain.exponentialRampToValueAtTime(0.001, at + d); o.connect(v); v.connect(AC.destination); o.start(at); o.stop(at + d + 0.05); }
   function sfx(kind) {
     if (muted) return;
@@ -56,12 +57,41 @@
       }
     } catch (e) {}
   }
+  var TUNES = {
+    sea: { bpm: 112, mel: [72,0,76,79,77,76,74,72, 74,0,76,0,72,0,0,0, 69,0,72,76,74,72,71,69, 71,0,72,0,76,0,0,0, 77,0,76,74,72,0,74,76, 77,0,81,0,79,77,76,74, 74,0,76,77,79,0,77,76, 74,0,71,0,67,0,0,0],
+           bass: [48,55,48,55, 48,55,48,55, 45,52,45,52, 45,52,45,52, 41,48,41,48, 41,48,41,48, 43,50,43,50, 43,50,47,50] },
+    deep: { bpm: 92, mel: [69,0,72,0,71,0,69,0, 64,0,0,0,0,0,0,0, 74,0,72,0,71,0,69,0, 65,0,0,0,0,0,0,0, 68,0,71,0,74,0,72,71, 68,0,0,0,64,0,0,0, 69,0,72,76,75,76,72,69, 69,0,0,0,0,0,0,0],
+           bass: [45,52,45,52, 45,52,45,52, 38,45,38,45, 38,45,38,45, 40,47,40,47, 40,47,40,47, 45,52,45,52, 45,52,45,52] }
+  };
+  var mus = { on: false, step: 0, next: 0, timer: null, tune: null, gain: null };
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function music(on) {
+    var want = on && !muted && !musicOff && !!island && !document.hidden;
+    if (!want) { if (mus.timer) { clearInterval(mus.timer); mus.timer = null; } if (mus.gain) { try { mus.gain.gain.setTargetAtTime(0, AC.currentTime, 0.1); } catch (e) {} } return; }
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
+    var tune = TUNES[st.where && st.where !== 'o' && !(island.rooms && island.rooms[st.where]) ? 'deep' : 'sea'];
+    if (!mus.gain) { mus.gain = AC.createGain(); mus.gain.connect(AC.destination); }
+    mus.gain.gain.setTargetAtTime(0.5, AC.currentTime, 0.2);
+    if (mus.tune !== tune) { mus.tune = tune; mus.step = 0; mus.next = AC.currentTime + 0.1; }
+    if (mus.timer) return;
+    mus.next = Math.max(mus.next, AC.currentTime + 0.05);
+    mus.timer = setInterval(function () {
+      var t8 = 30 / mus.tune.bpm;   // one eighth note
+      while (mus.next < AC.currentTime + 0.25) {
+        var i = mus.step % mus.tune.mel.length, n = mus.tune.mel[i];
+        if (n) note(hz(n), mus.next, t8 * 0.9, 'square', 0.035);
+        if (i % 2 === 0) note(hz(mus.tune.bass[(i / 2) % mus.tune.bass.length]), mus.next, t8 * 1.8, 'triangle', 0.09);
+        mus.next += t8; mus.step++;
+      }
+    }, 80);
+  }
+  function note(f, at, d, type, g) { var o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(0.0001, at); v.gain.linearRampToValueAtTime(g, at + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, at + d); o.connect(v); v.connect(mus.gain); o.start(at); o.stop(at + d + 0.05); }
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
 
   /* ---------- save + result code ----------
      One save per course. d = best stars per island, x = renown, g = sea glass, items = things made,
      notes = typed answers from logbook stops, fb = play-test feedback. The CQ1 code carries all of it to the teacher page. */
-  function blank() { return { d: {}, x: 0, g: 0, items: [], notes: {}, fb: {} }; }
+  function blank() { return { d: {}, x: 0, g: 0, items: [], notes: {}, fb: {}, run: {} }; }
   var SAVE = (function () { var s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {} s = s || {}; var b = blank(); for (var k in b) if (s[k] == null) s[k] = b[k]; return s; })();
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true; } catch (e) { return false; } }
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -96,6 +126,20 @@
     };
   }
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
+  var LITE = params.get('lite') === '1';   // ?lite=1 forces the light version for very slow laptops
+  /* Progress inside an island is saved every few seconds and when the tab closes, so a student who closes the
+     tab or reloads carries on where they were (same browser). Cleared islands keep their result code too. */
+  function saveRun() {
+    if (!island || !st.done || st.finished) return;
+    SAVE.run[island.id] = { xp: st.xp, glass: st.glass, got: st.got, bag: st.bag, done: st.done, met: st.met, read: st.read, talked: st.talked, readLeft: st.readLeft, beaten: st.beaten };
+    persist();
+  }
+  function resumeRun(run) {
+    var s = fresh(run); s.beaten = run.beaten || {}; s.left = Math.max(0, allFog() - Object.keys(s.beaten).length); s.resumed = true; return s;
+  }
+  setInterval(saveRun, 4000);
+  window.addEventListener('pagehide', saveRun);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { saveRun(); music(false); } else music(true); });
 
   /* everything the boss waits for: the reading, every mission and every logbook stop, in both areas */
   function tasks() {
@@ -229,12 +273,13 @@
       if (palAt && !SAVE.pal) mark('pal', '♥', function () { return !SAVE.pal; });
 
       // day and night drift by on their own outdoors (looks only: nothing changes in the game)
-      this.night = MAP.indoor ? null : this.add.rectangle(0, 0, this.mapW, this.mapH, 0x0b1a3a, 0).setOrigin(0).setDepth(999);
+      this.night = MAP.indoor || LITE ? null : this.add.rectangle(0, 0, this.mapW, this.mapH, 0x0b1a3a, 0).setOrigin(0).setDepth(999);
       // the fog itself: thick at the start, thinner with every creature beaten, gone when the island is clear
       var fogA = st.finished ? 0 : 0.1 + 0.22 * (st.left / Math.max(1, allFog()));
       this.fog = this.add.rectangle(0, 0, this.mapW, this.mapH, MAP.indoor ? 0x6a6390 : 0xa8a3c7, fogA).setOrigin(0).setDepth(1000);
       this.wisps = [];
-      if (!calm && !st.finished) for (var k = 0; k < 7; k++) {
+      this.lite = LITE;
+      if (!calm && !LITE && !st.finished) for (var k = 0; k < 7; k++) {
         var w = this.add.ellipse(Math.random() * this.mapW, Math.random() * this.mapH, 220 + Math.random() * 160, 70 + Math.random() * 40, 0xd8d4ee, 0.18).setDepth(1001);
         this.wisps.push(w);
         this.tweens.add({ targets: w, x: w.x + 160 + Math.random() * 120, duration: 9000 + Math.random() * 6000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -276,6 +321,8 @@
       hud();
       if (W !== 'o') { say((W === 'i' ? 'You climb down into ' : 'You step into ') + area.name + '.'); if (area.enterLine && !st.talked['enter:' + W]) { st.talked['enter:' + W] = true; talk(area.enterCrew || 'pip', [area.enterLine], null); } }
       else { var b = island.people.filter(function (p) { return p.briefing; })[0]; say('You land at ' + island.name + '.' + (b && !st.met ? ' Talk to ' + crewName(b.crew) + ' first.' : '')); }
+      if (st.resumed) { st.resumed = false; toast('Welcome back! Your progress on ' + island.name + ' was saved.'); }
+      music(true);
       checkBoss(true);
     },
     update: function () {
@@ -287,6 +334,9 @@
           if (on) m.t.setPosition(s.x + 16, s.y - 1 + bobY);
         });
       }
+      // slow laptop: if the game runs under ~35 frames a second for a while, drop the drifting fog wisps and day/night
+      if (!this.lite && this.game.loop.actualFps < 35 && this.time.now > 4000) { this.slow = (this.slow || 0) + 1; if (this.slow > 120) { this.lite = LITE = true; this.wisps.forEach(function (w) { w.destroy(); }); this.wisps = []; if (this.night) { this.night.destroy(); this.night = null; } } } else if (!this.lite) this.slow = 0;
+      radar(this);
       if (this.night && !calm) { var t = (Date.now() / 1000 % 300) / 300; this.night.fillAlpha = 0.34 * (1 - Math.cos(t * Math.PI * 2)) / 2; }
       if (!ge || st.modal || st.finished) return;
       var k = this.keys, dir = st.held ||
@@ -304,13 +354,35 @@
     }
   };
 
+  var radarAt = 0;
+  function radar(sc) {
+    var box = $('#radar'); if (!box) { box = document.createElement('div'); box.id = 'radar'; box.setAttribute('aria-hidden', 'true'); $('#game').appendChild(box); }
+    if (Date.now() - radarAt < 120) return; radarAt = Date.now();
+    var targets = [];
+    if (ge && !st.modal && !st.finished && sc.marks) {
+      sc.marks.forEach(function (m) { var s = scene.sprites[m.id]; if (s && s.active && m.test()) targets.push([s.x, s.y, 'q']); });
+      if (!island.reading || st.read) {
+        here().fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i) && scene.sprites['fog' + i]) targets.push([scene.sprites['fog' + i].x, scene.sprites['fog' + i].y, 'm']); });
+        if (st.boss && ge.hasCharacter('boss') && scene.sprites.boss) targets.push([scene.sprites.boss.x, scene.sprites.boss.y, 'b']);
+      }
+    }
+    var cam = sc.cameras.main, v = cam.worldView, z = cam.zoom, w = sc.scale.width, h = sc.scale.height, cx = w / 2, cy = h / 2, pad = 20, html = '';
+    targets.forEach(function (t) {
+      var x = (t[0] - v.x) * z, y = (t[1] - v.y) * z;
+      if (x > 0 && x < w && y > 0 && y < h) return;   // on screen already: its own marker shows
+      var dx = x - cx, dy = y - cy, k = Math.min((cx - pad) / Math.abs(dx || 1e-6), (cy - pad) / Math.abs(dy || 1e-6));
+      var ax = cx + dx * k, ay = cy + dy * k, ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      html += '<span class="rd rd-' + t[2] + '" style="left:' + ax.toFixed(0) + 'px;top:' + ay.toFixed(0) + 'px;transform:translate(-50%,-50%) rotate(' + ang.toFixed(0) + 'deg)">▲</span>';
+    });
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
   function fitZoom() {
     var cam = scene.cameras.main, w = scene.scale.width, h = scene.scale.height;
     var z = Math.max(1, Math.min(3, Math.floor(Math.min(w / (13 * T), h / (9 * T)))));
     cam.setZoom(z);
     // a small room fits on screen: hold it in the middle instead of pinning it to the top left
     if (scene.mapW * z <= w && scene.mapH * z <= h) { cam.stopFollow(); cam.removeBounds(); cam.centerOn(scene.mapW / 2, scene.mapH / 2); }
-    else { cam.setBounds(0, 0, scene.mapW, scene.mapH); cam.startFollow(scene.sprites.hero, true, calm ? 1 : 0.15, calm ? 1 : 0.15); }
+    else { cam.setBounds(0, 0, scene.mapW, scene.mapH); cam.startFollow(scene.sprites.hero, true, calm ? 1 : 0.3, calm ? 1 : 0.3); }
   }
   function whoAt(x, y) {
     var ids = scene.ents.concat(['boss', 'pal']);
@@ -555,7 +627,8 @@
 
   function go(n) {
     idx = n; island = V.islands[n];
-    st = fresh(); $('#panel').hidden = true;
+    var run = SAVE.run[island.id];
+    st = run ? resumeRun(run) : fresh(); $('#panel').hidden = true;
     if (!game) start(); else scene.scene.restart();
   }
   /* move between the island and its dungeon */
@@ -938,7 +1011,9 @@
     SAVE.d[island.id] = Math.max(SAVE.d[island.id] || 0, stars);
     SAVE.x = (SAVE.x || 0) + st.xp; SAVE.g = (SAVE.g || 0) + st.glass;
     var gained = st.xp, glass = st.glass; st.xp = 0; st.glass = 0;
+    delete SAVE.run[island.id];
     var saved = persist();
+    toForm('RESULT CODE · ' + island.name + ' cleared, ' + stars + ' star' + (stars > 1 ? 's' : ''), makeCode());   // the teacher gets it even if the student forgets to copy it
     var last = V.islands.every(function (i) { return SAVE.d[i.id]; });
     var next = idx + 1 < V.islands.length ? V.islands[idx + 1] : null;
     var starHtml = ''; for (var i = 0; i < 3; i++) starHtml += '<span class="star' + (i < stars ? ' on' : '') + '">★</span>';
@@ -962,7 +1037,7 @@
     }, calm ? 300 : 1400);
   }
 
-  function restart(keep) { var k = keep ? st : null; $('#panel').hidden = true; st = fresh(k); scene.scene.restart(); }
+  function restart(keep) { var k = keep ? st : null; if (!keep && island) { delete SAVE.run[island.id]; persist(); } $('#panel').hidden = true; st = fresh(k); scene.scene.restart(); }
 
   /* ---------- page wiring ---------- */
   var mode = params.get('mode') || (function () { try { return localStorage.getItem('tides:mode'); } catch (e) { return null; } })();
@@ -970,8 +1045,19 @@
   function modeLabel() { $('#modeBtn span').textContent = root.classList.contains('projector') ? 'Night' : 'Projector'; }
   function toggleMode() { root.classList.toggle('projector'); try { localStorage.setItem('tides:mode', root.classList.contains('projector') ? 'projector' : 'night'); } catch (e) {} modeLabel(); }
   $('#modeBtn').onclick = toggleMode; modeLabel();
-  function soundLabel() { $('#soundBtn').firstChild.textContent = muted ? '\u{1F507} ' : '\u{1F50A} '; $('#soundBtn').setAttribute('aria-pressed', String(!muted)); }
-  $('#soundBtn').onclick = function () { muted = !muted; try { localStorage.setItem('tides:mute', muted ? '1' : '0'); } catch (e) {} soundLabel(); if (!muted) sfx('pop'); }; soundLabel();
+  function soundLabel() {
+    $('#soundBtn').firstChild.textContent = muted ? '\u{1F507} ' : musicOff ? '\u{1F509} ' : '\u{1F3B5} ';
+    $('#soundBtn span').textContent = muted ? 'Sound off' : musicOff ? 'No music' : 'Music on';
+    $('#soundBtn').setAttribute('aria-label', muted ? 'Sound off. Press for music and sound.' : musicOff ? 'Sound effects only. Press to turn sound off.' : 'Music and sound on. Press for sound effects only.');
+  }
+  // one button, three settings: music and sound → sound effects only → off
+  $('#soundBtn').onclick = function () {
+    if (muted) { muted = false; musicOff = false; } else if (!musicOff) musicOff = true; else muted = true;
+    try { localStorage.setItem('tides:mute', muted ? '1' : '0'); localStorage.setItem('tides:music', musicOff ? '0' : '1'); } catch (e) {}
+    soundLabel(); music(true); if (!muted) sfx('pop');
+  }; soundLabel();
+  // browsers only allow sound after the first click or key press
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { music(true); }, { once: true }); });
   var free = function () { return island && scene && !st.modal && $('#panel').hidden && $('#talk').hidden; };
   $('#logBtn').onclick = function () { if (free()) questLog(); };
   $('#bagBtn').onclick = function () { if (free()) bag(); };
@@ -990,6 +1076,9 @@
     if (e.key === 'Escape' && !$('#panel').hidden && $('#sheet [data-close]')) $('#sheet [data-close]').click();
     if ((e.key === ' ' || e.key === 'Enter') && !$('#talk').hidden && document.activeElement !== $('#talkNext')) { e.preventDefault(); $('#talkNext').click(); }
   });
+  // a top-bar button keeps focus after a click, so Space would press it again instead of talking: hand focus back
+  $$('header button, .topbar button, #soundBtn, #modeBtn, #logBtn, #bagBtn, #chartBtn, #tellBtn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { if (document.activeElement === b) b.blur(); }, 0); }); });
+  window.addEventListener('blur', function () { st.held = null; if (scene) scene.input.keyboard.resetKeys(); });
   $$('.d').forEach(function (b) {
     var on = function (e) { e.preventDefault(); st.held = b.dataset.dir; b.classList.add('on'); };
     var off = function () { if (st.held === b.dataset.dir) st.held = null; b.classList.remove('on'); };
@@ -1007,7 +1096,19 @@
   }
   // ?island=L02 is the teacher's link for one lesson: it opens that island even if earlier ones aren't cleared
   var want = -1; V.islands.forEach(function (i, n) { if (i.id === params.get('island')) want = n; });
-  var begin = function () { if (want >= 0) go(want); else if (V.islands.length === 1) go(0); else chart(); };
+  function welcomeBack(n) {
+    var i = V.islands[n], s = SAVE.d[i.id], stars = ''; for (var k = 0; k < 3; k++) stars += '<span class="star' + (k < s ? ' on' : '') + '">★</span>';
+    open('<span class="tag">Welcome back</span><h2>You already cleared ' + esc(i.name) + '</h2><div class="stars">' + stars + '</div>' +
+      '<p>Your answers are saved in this browser. If you haven’t handed in your code yet, copy it now.</p>' + codeBox() +
+      '<div class="row"><button class="btn" id="again">Play it again</button><button class="btn ghost" id="toChart">🗺 Sea chart</button></div>');
+    wireCopy(); $('#again').onclick = function () { go(n); }; $('#toChart').onclick = chart;
+  }
+  var target = want >= 0 ? want : V.islands.length === 1 ? 0 : -1;
+  var begin = function () {
+    if (!persist()) toast('This browser won’t save your game (private window?). Copy your result code before you close it.');
+    if (target >= 0 && SAVE.d[V.islands[target].id] && !SAVE.run[V.islands[target].id]) welcomeBack(target);
+    else if (target >= 0) go(target); else chart();
+  };
   if (document.fonts && document.fonts.load) document.fonts.load('700 16px Readable').then(begin, begin); else begin();
   window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash };   // handy for testing
 })();
