@@ -153,6 +153,8 @@ form.fb .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
 .posts{display:grid;gap:14px;max-width:760px}
 .post{display:block;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-left:5px solid var(--yellow);border-radius:10px;padding:18px;background:var(--surface)}
 .post .go{font-weight:700;color:var(--link)}
+.post.soon{border-left-style:dashed}.post.soon p{margin-bottom:0}
+.soonnote{color:var(--muted);margin:-6px 0 14px;max-width:70ch}
 /* portrait: round, ringed */
 .brand{display:flex;align-items:center;gap:10px}
 .avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--yellow);object-fit:cover;flex:none}
