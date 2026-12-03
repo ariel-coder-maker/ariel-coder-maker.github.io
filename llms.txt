@@ -8,7 +8,7 @@ Quick facts:
 - About 7 years teaching in international schools in China, Thailand, Vietnam and Myanmar.
 - M.Ed. in Educational Technology (Moreland University). BS in Biomedical Sciences (University at Buffalo, SUNY). Post-bacc premedical certificate (Keck Graduate Institute).
 - US teaching licences in Biology/Life Science from Arkansas and Idaho. IB MYP Sciences Category 1 trained.
-- Built a school-specific AI curriculum system on n8n with Claude and DeepSeek: units planned against IB criteria and AERO standards, lesson packages, a lab order list checked against real stock, and student feedback. It runs on a $20-a-month AI plan.
+- Built a school-specific AI curriculum system on n8n with Claude and DeepSeek: units planned against IB criteria and AERO standards, lesson packages, a lab order list checked against real stock, and student feedback. It runs on a $20-a-month AI plan, plus a cheap pay-as-you-go API for heavy weeks.
 - Builds browser learning games for his own classes: Tides of Inquiry (a science RPG, MYP 2–5) and Outbreak Lab Escape (a review escape room, MYP 1–5).
 - Speaker: "Beyond the AI Lesson Plan: Building an AI-Assisted Curriculum System for Real Classrooms", AIFE 2026, AI Academy strand, NIST International School, Bangkok, 1 November 2026.
 - Offers AI consulting for international schools and EdTech coaching for teachers, alongside full-time teaching.
