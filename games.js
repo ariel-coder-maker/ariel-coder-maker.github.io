@@ -23,12 +23,12 @@ window.LEARNING_GAMES = [
     tagline: 'An island-hopping science adventure. Every island is one lesson.',
     image: '',
     subject: 'Science',
-    grades: 'MYP 4 (Grade 9) · play-test build',
+    grades: 'MYP 2–5 (Grades 7–10) · play-test build',
     players: 'One student per laptop or phone',
     time: 'About 20–25 minutes per island',
-    description: 'Students sail between islands, each built from one lesson. They do a short reading they can’t skip, collect samples and elements, forge compounds, answer written questions at logbook stones, open a dungeon with a code from the teacher, and beat a boss made of misconceptions. Their typed answers and feedback travel in a result code they paste for the teacher. No login, and nothing leaves the browser.',
+    description: 'Students sail between islands, each built from one lesson. They do a short reading they can’t skip, collect samples and elements, forge compounds, answer written questions at logbook stones, open a dungeon with a code from the teacher, and beat a boss made of misconceptions. Each grade has its own page of islands. Students type their class nickname, and their answers go straight to the teacher’s form; a result code is the backup. No login.',
     howToPlay: [
-      'Open the link for today’s island. Arrow keys or W A S D to walk, Space to talk; on a phone, use the pad or tap.',
+      'Open your grade’s page and start the island your teacher names. Arrow keys or W A S D to walk, Space to talk; on a phone, use the pad or tap.',
       'Talk to the crewmate who briefs you, then read the logbook page carefully: the fog creatures ask about it.',
       'Collect the glowing orbs, do the missions and answer the questions at the stones.',
       'When your teacher gives the code, open the dungeon and beat the boss.',
@@ -36,7 +36,10 @@ window.LEARNING_GAMES = [
     ],
     goodFor: 'Independent practice in a lesson, or homework (add &code=off to the link to skip the teacher code).',
     versions: [
-      { label: 'Lesson 3 · Rust Harbour', note: 'Reactivity across a period, and corrosion', play: 'tides/rust-harbour/', extra: [{ label: 'All islands', url: 'tides/starters/voyage/index.html' }, { label: 'Teacher page', url: 'tides/starters/voyage/teacher.html' }] }
+      { label: 'MYP 2 · Grade 7', note: 'Lesson 4: the Shrink Lab (mitosis, meiosis, first Punnett square)', play: 'tides/myp2/', extra: [{ label: 'Lesson 4 direct', url: 'tides/shrink-lab-2/' }] },
+      { label: 'MYP 3 · Grade 8', note: 'Lessons 3–4: the Gut Tower (digestion into respiration)', play: 'tides/myp3/', extra: [{ label: 'Lesson 4 direct', url: 'tides/gut-tower/' }] },
+      { label: 'MYP 4 · Grade 9', note: 'Lesson 3 Rust Harbour, lesson 4 Key Jungle, and more', play: 'tides/myp4/', extra: [{ label: 'Lesson 4 direct', url: 'tides/key-jungle/' }, { label: 'Lesson 3 direct', url: 'tides/rust-harbour/' }] },
+      { label: 'MYP 5 · Grade 10', note: 'Lesson 4: the Shrink Lab (meiosis and Punnett grids)', play: 'tides/myp5/', extra: [{ label: 'Lesson 4 direct', url: 'tides/shrink-lab-5/' }, { label: 'Teacher page', url: 'tides/starters/voyage/teacher.html' }] }
     ]
   },
   {
