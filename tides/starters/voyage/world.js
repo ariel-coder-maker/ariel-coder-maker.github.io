@@ -190,7 +190,7 @@
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
-      if (!tex.exists('loot')) { var lt = tex.addCanvas('loot', ART.loot()); lt.add(0, 0, 0, 0, T, T); lt.add(1, 0, T, 0, T, T); }
+      if (!tex.exists('loot')) { var lt = tex.addCanvas('loot', ART.loot()); lt.add(0, 0, 0, 0, T, T); lt.add(1, 0, T, 0, T, T); lt.add(2, 0, T * 2, 0, T, T); }
 
       var data = [];
       for (var r = 0; r < MAP.height; r++) {
@@ -225,7 +225,7 @@
         loot[key] = { at: at, bits: bits };
       }
       area.glass.forEach(function (g, i) { drop(W + ':g' + i, g, 0); });
-      area.potions.forEach(function (h, i) { drop(W + ':h' + i, h, 1, '♥'); });
+      area.potions.forEach(function (h, i) { drop(W + ':h' + i, h, 2); });
       area.pieces.forEach(function (p, i) { if (p.at) drop(W + ':p' + i, p.at, 1, p.label); });   // pieces with no place are carried by a monster (fog drops)
 
       // characters: you, the crew, stations, stones, doors, fog
@@ -1186,6 +1186,10 @@
   // the pixel-art pack loads first (if it fails, the drawn tiles are used), then the fonts, then the game
   var go2 = function () { if (document.fonts && document.fonts.load) document.fonts.load('700 16px Readable').then(begin, begin); else begin(); };
   if (params.get('skin') === 'off') go2();
-  else { var skin = new Image(); skin.onload = function () { ART.useSkin(skin); go2(); }; skin.onerror = go2; skin.src = 'kenney/tiny-town.png'; }
+  else {
+    var waiting = 2, one = function () { if (--waiting === 0) go2(); };
+    var skin = new Image(); skin.onload = function () { ART.useSkin(skin); one(); }; skin.onerror = one; skin.src = 'kenney/tiny-town.png';
+    var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
+  }
   window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash };   // handy for testing
 })();

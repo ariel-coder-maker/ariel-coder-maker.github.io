@@ -10,6 +10,8 @@ window.VoyageArt = (function () {
   var T = 32, INK = '#1a1630';
   /* Kenney Tiny Town (CC0, kenney/tiny-town.png, 12 tiles across) for grass, paths, trees, roofs and house walls.
      Water, sand, docks, dungeons, props, people and monsters stay our own drawings. Numbers = tile index in the sheet. */
+  // Kenney Tiny Dungeon (CC0, kenney/tiny-dungeon.png) for the mine floor, walls and benches, and the spark potion
+  var DSKIN = null, DSKINMAP = { 14: [48], 15: [40], 16: [48, 72] };
   var SKIN = null, SKINMAP = { 3: [0], 10: [0, 2], 22: [1], 4: [25], 8: [0, 16], 23: [43], 7: [53], 6: [84], 11: [85], 20: [73], 21: [84] };
   var KEYS = { '~': 0, '-': 1, '.': 2, ',': 3, '=': 4, '#': 5, 'H': 6, 'R': 7, 'T': 8, 'o': 9, 'F': 10, 'D': 11, 'B': 12, 'L': 13, ':': 14, 'W': 15, 'K': 16, 'Y': 17, '*': 18, '_': 19, 'V': 20, 'U': 21, 'g': 22, 'S': 23 };
   var BLOCK = [0, 1, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18, 20, 21];
@@ -433,7 +435,11 @@ window.VoyageArt = (function () {
     station: function (name) { var c = cv(T * 2, T), x = c.getContext('2d'); station(x, 0, name, false); station(x, T, name, true); return c; },
     /* sea glass (frame 0) and a glowing mission-piece orb (frame 1) */
     loot: function () {
-      var c = cv(T * 2, T), x = c.getContext('2d');
+      var c = cv(T * 3, T), x = c.getContext('2d');
+      // frame 2: the spark potion (Tiny Dungeon's red potion), or a drawn heart flask if the pack didn't load
+      x.fillStyle = 'rgba(255,111,97,.3)'; x.beginPath(); x.arc(80, 17, 13, 0, 7); x.fill();
+      if (DSKIN) { x.imageSmoothingEnabled = false; x.drawImage(DSKIN, (115 % 12) * 16, Math.floor(115 / 12) * 16, 16, 16, 64, 0, T, T); }
+      else { x.fillStyle = '#ff6f61'; x.beginPath(); x.arc(80, 20, 8, 0, 7); x.fill(); x.strokeStyle = INK; x.lineWidth = 1.5; x.stroke(); x.fillStyle = '#c9b458'; x.fillRect(77, 7, 6, 6); }
       x.fillStyle = 'rgba(111,208,216,.35)'; x.beginPath(); x.arc(16, 18, 9, 0, 7); x.fill();
       x.fillStyle = '#6fd0d8'; x.beginPath(); x.moveTo(16, 10); x.lineTo(23, 18); x.lineTo(16, 26); x.lineTo(9, 18); x.closePath(); x.fill(); x.strokeStyle = INK; x.lineWidth = 1.5; x.stroke();
       x.fillStyle = '#e6fbfd'; x.fillRect(13, 15, 3, 3);
@@ -448,11 +454,14 @@ window.VoyageArt = (function () {
         tile(x, i);
         var k = SKIN && SKINMAP[i];   // a pixel-art pack tile replaces the drawn one (16 px tiles, drawn at 2x)
         if (k) { x.clearRect(i * T, 0, T, T); x.imageSmoothingEnabled = false; k.forEach(function (n) { x.drawImage(SKIN, (n % 12) * 16, Math.floor(n / 12) * 16, 16, 16, i * T, 0, T, T); }); }
+        var dk = DSKIN && DSKINMAP[i];
+        if (dk) { x.clearRect(i * T, 0, T, T); x.imageSmoothingEnabled = false; dk.forEach(function (n) { x.drawImage(DSKIN, (n % 12) * 16, Math.floor(n / 12) * 16, 16, 16, i * T, 0, T, T); }); }
         if (theme && theme !== 'sea') { x.save(); x.beginPath(); x.rect(i * T, 0, T, T); x.clip(); themeTile(x, i, theme); x.restore(); }
       }
       return c;
     },
     useSkin: function (img) { SKIN = img; },
+    useDungeon: function (img) { DSKIN = img; },
     prop: prop, PROPS: PROPS, CRITTERS: CRITTERS,
     /* one standing frame, big, as an image for the battle panel */
     portrait: function (name) { var c = cv(T, T), x = c.getContext('2d'); if (CRITTERS.indexOf(name) >= 0) critter(x, 0, 0, 1, 'down', name); else wisp(x, 0, 0, 1, LOOKS[name] || LOOKS.fog); return c.toDataURL(); },

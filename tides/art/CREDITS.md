@@ -30,3 +30,4 @@ When the Ninja Adventure pack (CC0) or Kenney's Pirate Pack (CC0) goes in, add a
 | File | Creator | Source | Licence |
 |---|---|---|---|
 | `tiny-town.png` (Tiny Town 1.1, `tilemap_packed.png`) | Kenney | kenney.nl/assets/tiny-town, downloaded 2026-12-03 | CC0 1.0 (`starters/voyage/kenney/LICENSE-tiny-town.txt`). Credit not required; we credit anyway. |
+| `tiny-dungeon.png` (Tiny Dungeon 1.0, `tilemap_packed.png`) | Kenney | kenney.nl/assets/tiny-dungeon, downloaded 2026-12-03 | CC0 1.0 (`starters/voyage/kenney/LICENSE-tiny-dungeon.txt`) |
