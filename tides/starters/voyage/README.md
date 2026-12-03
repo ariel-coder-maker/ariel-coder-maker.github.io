@@ -30,9 +30,18 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
   in just the gametes each parent makes); `key` walks mystery organisms (`creatures`) through a dichotomous key (`key`), one two-way step at a time.
 - **Logbook stops** (stones with a book): a real-world task (process journal, a reading, an optional link), and a typed
   answer up to 600 characters that travels in the result code. A question stays open at least a minute.
-- **Battles:** turn by turn. Right answers knock bars off the monster (`hp`, default 2, boss 3); wrong ones hurt Fizz, then hearts.
-  Later turns borrow other questions from the island (plus `island.quiz`). A monster's `story` is what it says when the battle opens
-  (Ana the Anaphase: "They pulled me away from my sister chromatid…"). Every monster beaten goes to the Google Form with how many wrong tries it took. Spark potions (`potions: [[x, y]]`) heal from the backpack or mid-battle.
+- **Battles:** turn by turn. Right answers knock bars off the monster; wrong ones hurt Fizz, then hearts. No fights until you have Fizz
+  (on islands with a `pal`). Each monster first **talks** (`intro: [lines]`: who it is, what it does, why it's here), then asks only
+  **its own** questions: `q` first, then `more: [{ q, c, a, hint }]`. `tier` 1, 2 or 3 sets its HP (2, 3, 4; boss 5) and XP (10 per tier,
+  boss 30). XP also levels Fizz up (`SAVE.fxp`, kept across islands): each level adds one bar of HP. Older islands without `more` still
+  borrow other monsters' questions, and `story` still works as a one-line intro. `drops` may be one piece id or a list; a gold ◆ shows
+  over a monster still holding something you need, and its intro says so. `tools/check_course.js` errors if two monsters ask the same
+  question. Every monster beaten goes to the Google Form with how many wrong tries it took. Spark potions (`potions: [[x, y]]`) heal.
+- **Finish before moving on:** `door.after: true` keeps a door shut until its room is done (reading, monsters, missions, stops);
+  `door.needs: 'Item'` also waits for something made elsewhere; `mission.requires: 'Item'` + `locked: [lines]` holds a mission until then
+  (and `after` skips it meanwhile). `room.exitAt: [x, y]` is where you land outside when you leave by that room's exit.
+- **Lesson plans:** `island.uses: { 3: 'review', 4: 'learning' }` says how the island fits each lesson. `node tools/export_games.js`
+  writes `school_data/games/games_catalog.json` and `GAMES.md`, which the n8n lesson builder reads (`/data/games/`). Re-run it after any island change.
 - **Saving:** progress inside an island saves every few seconds and resumes after a reload; on clearing, the result code is also sent to the Google Form.
 - **Radar and music:** edge arrows point to quests (gold) and monsters (red). Music is made on the spot (sea, mine, battle); the sound button cycles music → effects → off.
 - **Art and themes:** grass, paths, trees, roofs and house walls come from Kenney's Tiny Town (CC0, `kenney/`); `?skin=off` shows the drawn tiles.

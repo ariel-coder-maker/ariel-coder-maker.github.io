@@ -128,13 +128,22 @@
     return {
       hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
       held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
-      potions: keep ? keep.potions || 0 : 0, fizz: FIZZ_MAX, battle: null,
+      potions: keep ? keep.potions || 0 : 0, fizz: fizzMax(), battle: null,
       glass: keep ? keep.glass : 0, got: keep ? keep.got : {}, bag: keep ? keep.bag : [], done: keep ? keep.done : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
     };
   }
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
   var LITE = params.get('lite') === '1';
-  var FIZZ_MAX = 3;   // ?lite=1 forces the light version for very slow laptops
+  /* Fizz grows: every monster beaten gives Fizz experience (SAVE.fxp, kept across islands). Each level adds one bar of HP. */
+  var FIZZ_LEVELS = [0, 20, 50, 90, 140, 200, 270, 350];
+  function fizzLevel() { var x = SAVE.fxp || 0, l = 0; while (l + 1 < FIZZ_LEVELS.length && x >= FIZZ_LEVELS[l + 1]) l++; return l + 1; }
+  function fizzMax() { return 2 + fizzLevel(); }
+  function fizzGain(n) {
+    var before = fizzLevel(); SAVE.fxp = (SAVE.fxp || 0) + n; persist();
+    var now = fizzLevel();
+    if (now > before) { st.fizz = fizzMax(); return ' Fizz grew to level ' + now + ': ' + fizzMax() + ' HP, fully charged!'; }
+    var next = FIZZ_LEVELS[now]; return next != null ? ' Fizz: ' + (next - SAVE.fxp) + ' XP to level ' + (now + 1) + '.' : '';
+  }
   /* Progress inside an island is saved every few seconds and when the tab closes, so a student who closes the
      tab or reloads carries on where they were (same browser). Cleared islands keep their result code too. */
   function saveRun() {
@@ -281,6 +290,7 @@
       area.missions.forEach(function (m, i) { mark('m' + i, '!', function () { return !st.done['m:' + m.id]; }); });
       area.stops.forEach(function (s, i) { mark('s' + i, '✎', function () { return !st.done['s:' + s.id]; }); });
       if (palAt && !SAVE.pal) mark('pal', '♥', function () { return !SAVE.pal; });
+      area.fog.forEach(function (f, i) { if (f.drops) mark('fog' + i, '◆', function () { return holds(f).some(function (p) { return st.bag.indexOf(p.id) < 0; }); }); });
 
       // day and night drift by on their own outdoors (looks only: nothing changes in the game)
       this.night = MAP.indoor || LITE ? null : this.add.rectangle(0, 0, this.mapW, this.mapH, 0x0b1a3a, 0).setOrigin(0).setDepth(999);
@@ -359,10 +369,11 @@
       for (var i = 0; i < area.fog.length; i++) {
         var id = 'fog' + i;
         if (!ge.hasCharacter(id) || (st.cool[id] && st.cool[id] > Date.now()) || (island.reading && !st.read)) continue;
+        if (needFizz()) { var q0 = ge.getPosition(id); if (Math.abs(q0.x - hp.x) + Math.abs(q0.y - hp.y) === 1) noFizzYet(); continue; }
         var p = ge.getPosition(id);
         if (Math.abs(p.x - hp.x) + Math.abs(p.y - hp.y) === 1 && !ge.isMoving('hero')) { battle(id, area.fog[i], false); return; }
       }
-      if (st.boss && ge.hasCharacter('boss') && adjacent('boss') && !ge.isMoving('hero') && !(st.cool.boss > Date.now())) battle('boss', island.boss, true);
+      if (st.boss && !needFizz() && ge.hasCharacter('boss') && adjacent('boss') && !ge.isMoving('hero') && !(st.cool.boss > Date.now())) battle('boss', island.boss, true);
     }
   };
 
@@ -427,6 +438,12 @@
   }
 
   /* ---------- the friendly monster ---------- */
+  function needFizz() { return !!island.pal && !SAVE.pal; }
+  function noFizzYet() {
+    if (st.fizzNag && st.fizzNag > Date.now()) return;
+    st.fizzNag = Date.now() + 6000;
+    toast('Too dangerous alone! Find Fizz first: follow the ♥.');
+  }
   function befriend() {
     if (SAVE.pal) { sfx('pop'); return toast('Fizz bounces happily and sparks a little.'); }
     talk('pip', ['It’s a fizz! A little spark creature. They’re drawn to reactive metals.', 'Fizzes only follow people who pass their challenge. Go on, try it!'], palQuiz);
@@ -616,7 +633,7 @@
     var els = st.bag ? st.bag.map(function (id) { var p = findPiece(id); return '<span class="chip piece-chip">' + esc(p.charge != null ? ion(p) : p.label) + ' · ' + esc(p.name) + '</span>'; }).join('') : '';
     open('<span class="tag">Backpack</span><h2>What you’re carrying</h2>' +
       '<p><b>Sea glass:</b> ' + (SAVE.g + (st.glass || 0)) + ' ◆</p>' +
-      '<p><b>Spark potions:</b> ' + (st.potions || 0) + (SAVE.pal ? ' · <b>Fizz</b> ' + hpBar(st.fizz, FIZZ_MAX, 'pal') : ' · <b>Hearts</b> ' + st.hearts + ' of ' + (V.hearts || 3)) + '</p>' +
+      '<p><b>Spark potions:</b> ' + (st.potions || 0) + (SAVE.pal ? ' · <b>Fizz</b> level ' + fizzLevel() + ' (' + (SAVE.fxp || 0) + ' XP) ' + hpBar(st.fizz, fizzMax(), 'pal') : ' · <b>Hearts</b> ' + st.hearts + ' of ' + (V.hearts || 3)) + '</p>' +
       (st.potions ? '<p><button class="btn small" id="drink">♥ Use a spark potion</button></p>' : '') +
       '<p><b>Elements and pieces found here:</b></p><div class="chips">' + (els || '<span class="muted">Nothing yet. Look for glowing orbs.</span>') + '</div>' +
       '<p><b>Things you’ve made</b> (they stay in your backpack across islands):</p><div class="chips">' + (SAVE.items.length ? SAVE.items.map(function (i) { return '<span class="chip made">' + esc(i) + '</span>'; }).join('') : '<span class="muted">Nothing yet. The forge and missions make things.</span>') + '</div>' +
@@ -657,7 +674,7 @@
     st.where = to;
     // arrive next to the door that leads back where you came from (island and dungeon, island and house, room to room by stairs)
     var d = (areaOf(to).doors || []).filter(function (x) { return x.enter === from || (x.enter === true && from === 'i'); })[0];
-    st.spawn = d ? (d.out || [d.at[0], d.at[1] + 1]) : null;
+    st.spawn = d ? (d.out || [d.at[0], d.at[1] + 1]) : (to === 'o' && areaOf(from).exitAt) || null;   // room.exitAt: where you land outside when a room's exit isn't next to a door
     st.modal = true; $('#panel').hidden = true;
     if (calm) scene.scene.restart(); else { scene.cameras.main.fadeOut(300); scene.time.delayedCall(320, function () { scene.scene.restart(); }); }
     say(to === 'o' ? 'Back outside.' : areaOf(to).name ? 'Into ' + areaOf(to).name + '.' : 'Going in.');
@@ -665,8 +682,20 @@
   }
 
   /* ---------- doors: the teacher-code gate, the way in and out, and lock doors that take a thing you made ---------- */
+  /* what's still to do in one area (reading, its monsters, missions and stops): door.after waits for this to be empty */
+  function areaLeft(k) {
+    var a = areaOf(k), out = [], fog = a.fog.filter(function (f, i) { return !st.beaten[k + i]; }).length;
+    var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !hasItem(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id]; }).length;
+    if (island.reading && !st.read) out.push('the reading');
+    if (fog) out.push(fog + ' monster' + (fog > 1 ? 's' : ''));
+    if (ms) out.push(ms + ' mission' + (ms > 1 ? 's' : ''));
+    if (ss) out.push(ss + ' logbook stop' + (ss > 1 ? 's' : ''));
+    return out;
+  }
   function door(n) {
     var d = here().doors[n];
+    if (d.after) { var left = areaLeft(st.where); if (left.length) return talk(d.crew || 'pip', [d.locked || ('This way stays shut until everything here is done.'), 'Still to do here: ' + left.join(', ') + '.']); }
+    if (d.needs && !hasItem(d.needs)) return talk(d.crew || 'pip', d.needsLines || ['Not this way yet. We need the ' + d.needs + ' first.']);
     if (d.exit) return travel('o');
     if (d.code && !st.done['d:' + d.id] && !noCode) return codeGate(n, d);
     if (d.item && !st.done['d:' + d.id]) {
@@ -710,20 +739,47 @@
   }
   function drink() {
     if (!st.potions) return 'No spark potions. Look for the glowing ♥ orbs.';
-    if (SAVE.pal && st.fizz < FIZZ_MAX) { st.fizz = FIZZ_MAX; st.potions--; sfx('heal'); hud(); return 'Fizz drinks the spark potion and fizzes back to full power!'; }
+    if (SAVE.pal && st.fizz < fizzMax()) { st.fizz = fizzMax(); st.potions--; sfx('heal'); hud(); return 'Fizz drinks the spark potion and fizzes back to full power!'; }
     if (st.hearts < (V.hearts || 3)) { st.hearts++; st.potions--; sfx('heal'); hud(); return 'You drink the spark potion. One heart back.'; }
     return 'Everyone is at full health. Keep it for later.';
   }
+  /* A monster with its own question list (foe.more) only ever asks about its own topic: q first, then more, in order.
+     Older islands without foe.more still borrow other monsters' questions. foe.tier (1 easy, 2 tougher, 3 toughest)
+     sets HP (tier + 1, boss 5) and experience (10 per tier, boss 30). */
   function battlePool(foe) {
+    if (foe.more) return foe.more.slice();
     var pool = [];
     areas().forEach(function (a) { a[1].fog.forEach(function (f) { if (f !== foe && f.q) pool.push(f); }); });
     return shuffle(pool.concat(island.quiz || []));
   }
+  function foeHp(foe, isBoss) { return foe.hp || (isBoss ? (foe.more ? 5 : 3) : (foe.tier || 1) + 1); }
+  function foeXp(foe, isBoss) { return isBoss ? 30 : 10 * (foe.tier || 1); }
+  function holds(foe) { return [].concat(foe.drops || []).map(findPiece); }
+  function foeIntro(foe, isBoss) {
+    var lines = (foe.intro || (foe.story ? [foe.story] : [])).slice();
+    var h = holds(foe).filter(function (p) { return st.bag.indexOf(p.id) < 0; });
+    if (h.length) lines.push('I’m holding ' + h.map(function (p) { return p.name; }).join(' and ') + '. Beat me if you want ' + (h.length > 1 ? 'them' : 'it') + '!');
+    var t = foe.tier || 1;
+    if (!isBoss && foe.more) lines.push(t >= 3 ? 'I’m one of the toughest down here. ' + foeHp(foe) + ' hits to beat me.' : t === 2 ? 'I’m tougher than I look. ' + foeHp(foe) + ' hits to beat me.' : 'Answer ' + foeHp(foe) + ' questions about me to win.');
+    return lines;
+  }
+  function foePicSrc(foe, isBoss) { return isBoss || !foe.kind || foe.kind === 'fog' ? null : ART.portrait(foe.kind); }
   function battle(id, foe, isBoss) {
     if (st.modal) return;
     ge.stopMovement(id); ge.stopMovement('hero'); faceTo(id);
-    var max = foe.hp || (isBoss ? 3 : 2);
-    var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: foe.story || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    var key = isBoss ? 'boss' : st.where + id.slice(3);
+    st.introd = st.introd || {};
+    var lines = foeIntro(foe, isBoss);
+    if (lines.length && !st.introd[key]) {
+      st.introd[key] = true;
+      var src = foePicSrc(foe, isBoss);
+      return talk({ name: foe.name, pic: src || 'data:image/svg+xml,' + encodeURIComponent(ART.fogSvg(isBoss).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')) }, lines, function () { fight(id, foe, isBoss); });
+    }
+    fight(id, foe, isBoss);
+  }
+  function fight(id, foe, isBoss) {
+    var max = foeHp(foe, isBoss);
+    var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
     music(true);
     var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
     function render() {
@@ -731,7 +787,7 @@
       var mePic = pal ? '<img alt="" class="hop" src="' + ART.portrait('fizz') + '">' : '<span style="font-size:48px;line-height:72px;width:72px;text-align:center" aria-hidden="true">♥</span>';
       open('<div class="arena">' +
         '<div class="side" id="foeSide">' + foePic + '<div class="who"><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + '</span><h2>' + esc(foe.name) + '</h2>' + hpBar(B.hp, B.max) + '</div></div>' +
-        '<div class="side me" id="meSide">' + mePic + '<div class="who"><span class="tag">' + (pal ? 'Your crewmate' : 'You') + '</span><h2>' + (pal ? 'Fizz' : 'Your hearts') + '</h2>' + (pal ? hpBar(st.fizz, FIZZ_MAX) : hpBar(st.hearts, V.hearts || 3)) + '</div></div>' +
+        '<div class="side me" id="meSide">' + mePic + '<div class="who"><span class="tag">' + (pal ? 'Your crewmate' : 'You') + '</span><h2>' + (pal ? 'Fizz <small>Lv ' + fizzLevel() + '</small>' : 'Your hearts') + '</h2>' + (pal ? hpBar(st.fizz, fizzMax()) : hpBar(st.hearts, V.hearts || 3)) + '</div></div>' +
         '</div><p class="battle-log" id="blog" aria-live="polite">' + esc(B.log) + '</p>' +
         '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
         (st.potions ? '<div class="row"><button class="btn ghost small" id="bdrink">♥ Spark potion (' + st.potions + ')</button></div>' : ''));
@@ -745,10 +801,11 @@
             var fs = $('#foeSide'); fs.classList.add('hit'); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
             if (B.hp <= 0) {
               toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
-              var gain = isBoss ? 30 : 10; st.xp += gain;
-              $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' renown.';
-              say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' renown.'); sfx('win');
-              setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) loot(foe); }, calm ? 600 : 1100);
+              var gain = foeXp(foe, isBoss); st.xp += gain;
+              var grow = SAVE.pal ? fizzGain(gain) : '';
+              $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' XP.' + grow;
+              say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win');
+              setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) loot(foe); }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1100));
             } else {
               $('#blog').textContent = 'Correct! ' + foe.name + ' takes a hit.';
               setTimeout(function () { B.turn++; B.log = foe.name + ' is still standing. Next question!'; render(); }, calm ? 600 : 1000);
@@ -759,7 +816,7 @@
           var hint = q.hint || foe.hint, who = q.crew || foe.crew || 'pip';
           if (SAVE.pal && st.fizz > 0) {
             st.fizz--; sfx('ouch');
-            var ms = $('#meSide'); ms.classList.remove('hurt'); void ms.offsetWidth; ms.classList.add('hurt'); ms.querySelector('.hp').outerHTML = hpBar(st.fizz, FIZZ_MAX);
+            var ms = $('#meSide'); ms.classList.remove('hurt'); void ms.offsetWidth; ms.classList.add('hurt'); ms.querySelector('.hp').outerHTML = hpBar(st.fizz, fizzMax());
             $('#blog').textContent = st.fizz > 0 ? 'Ouch! Fizz takes the hit.' : 'Fizz is worn out! Wrong answers now cost your hearts. A spark potion would help.';
             $('#nudge').innerHTML = nudge(who, hint); say('Not quite. Fizz takes the hit. ' + hint);
           } else {
@@ -790,7 +847,7 @@
   function loot(foe) {
     var g = foe.glass != null ? foe.glass : 1; st.glass += g;
     var msg = foe.name + ' dropped ' + g + ' sea glass';
-    if (foe.drops) { var p = findPiece(foe.drops); if (st.bag.indexOf(p.id) < 0) st.bag.push(p.id); msg += ' and a ' + p.name + ' (' + (p.charge != null ? ion(p) : p.label) + ')'; }
+    holds(foe).forEach(function (p) { if (st.bag.indexOf(p.id) < 0) st.bag.push(p.id); msg += ' and ' + (/^(a|an|the|some)\s/i.test(p.name) ? '' : 'a ') + p.name + ' (' + (p.charge != null ? ion(p) : p.label) + ')'; });
     toast(msg + '.'); hud();
   }
 
@@ -822,6 +879,7 @@
     var m = here().missions[n];
     if (needsReading()) return;
     if (st.done['m:' + m.id]) return missionDone(n, true);
+    if (m.requires && !hasItem(m.requires)) return talk(m.crew || 'pip', m.locked || ['Not yet. Come back once you have the ' + m.requires + '.']);
     if (m.kind === 'spring') return springMission(n, m);
     if (m.kind === 'forge') return forgeMission(n, m);
     if (m.kind === 'punnett') return punnettMission(n, m);
