@@ -24,6 +24,7 @@
      props    big scenery drawn over the map: mountain, bigtree, palm, boat, well, barrel, sign, furnace, anvil, table,
               shelf, bed, rug, plant, chest, puddle, rustroof (sizes in art.js). Their tiles can't be walked on
      pal      where the friendly fizz waits. Pass its challenge question (palQ) and it follows you from island to island
+     potions  [[x, y], ...] spark potions lying on the map (heal Fizz or a heart; used from the backpack or in battle)
      things   things that talk or do something (look: statue, sodium, grave, board, note, goldchest, closet).
               chest: opens once for glass. blast: ['Na', 'K'] = blows open with that metal + the water flask (a tool piece).
               fearsWater: a character who explodes when you bring water
@@ -122,6 +123,7 @@ window.VOYAGE = {
       ],
       pal: [28, 11],
       glass: [[3, 11], [35, 8], [12, 9], [23, 20], [14, 4], [33, 18]],
+      potions: [[5, 6], [34, 7]],   // spark potions: heal Fizz (or a heart); use from the backpack or mid-battle
       pieces: [
         { id: 'Mg', label: 'Mg', name: 'magnesium sample', at: [4, 17] },
         { id: 'Zn', label: 'Zn', name: 'zinc sample' },
@@ -275,6 +277,7 @@ window.VOYAGE = {
           lines: ['Salt on my table, copper in my pans, carbon in my stove. Same atoms, very different bonds, kid.', 'The salt mine goes into that mountain. The gate has a padlock, and your teacher has the code.'] }
       ],
       glass: [[3, 6], [27, 9], [11, 13], [25, 5]],
+      potions: [[5, 3], [27, 7]],
       pieces: [
         { id: 'Na', label: 'Na', name: 'sodium', at: [12, 9], metal: true, charge: 1, info: 'group 1 metal: loses 1 electron' },
         { id: 'Mg', label: 'Mg', name: 'magnesium', at: [27, 12], metal: true, charge: 2, info: 'group 2 metal: loses 2 electrons' },

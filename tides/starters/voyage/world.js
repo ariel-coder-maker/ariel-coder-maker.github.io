@@ -22,7 +22,7 @@
   var root = document.documentElement;
   if (calm) root.classList.add('calm');
   var SAVE_KEY = 'tides-voyage:' + V.id;
-  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things'].forEach(function (k) { a[k] = a[k] || []; }); }
+  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things', 'potions'].forEach(function (k) { a[k] = a[k] || []; }); }
   V.islands.forEach(function (i) { norm(i); if (i.inside) norm(i.inside); if (i.rooms) for (var r in i.rooms) norm(i.rooms[r]); i.lessons = i.lessons || String(i.lesson || ''); });
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -49,6 +49,9 @@
       AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime + 0.02;
       if (kind === 'win') [523, 659, 784, 1047].forEach(function (f, i) { tone(f, t + i * 0.11, i === 3 ? 0.45 : 0.18, 'triangle', 0.12); });
       else if (kind === 'pop') tone(988, t, 0.09, 'sine', 0.06);
+      else if (kind === 'hit') { tone(220, t, 0.12, 'square', 0.08); tone(147, t + 0.06, 0.16, 'square', 0.07); }
+      else if (kind === 'ouch') { tone(330, t, 0.1, 'sawtooth', 0.06); tone(196, t + 0.09, 0.22, 'sawtooth', 0.06); }
+      else if (kind === 'heal') [660, 880, 1175].forEach(function (f, i) { tone(f, t + i * 0.08, 0.2, 'sine', 0.07); });
       else if (kind === 'boom') {
         var n = AC.sampleRate * 0.8, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
         for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5);
@@ -63,13 +66,15 @@
     deep: { bpm: 92, mel: [69,0,72,0,71,0,69,0, 64,0,0,0,0,0,0,0, 74,0,72,0,71,0,69,0, 65,0,0,0,0,0,0,0, 68,0,71,0,74,0,72,71, 68,0,0,0,64,0,0,0, 69,0,72,76,75,76,72,69, 69,0,0,0,0,0,0,0],
            bass: [45,52,45,52, 45,52,45,52, 38,45,38,45, 38,45,38,45, 40,47,40,47, 40,47,40,47, 45,52,45,52, 45,52,45,52] }
   };
+  TUNES.battle = { bpm: 152, mel: [69,72,76,72,69,72,76,79, 77,76,74,72,74,76,72,0, 65,69,72,69,65,69,72,77, 76,74,72,71,72,74,71,0, 67,71,74,71,67,71,74,79, 77,76,74,76,77,79,81,0, 76,0,76,77,79,0,77,76, 75,0,71,0,68,0,64,0],
+    bass: [45,45,52,45, 45,45,52,45, 41,41,48,41, 41,41,48,41, 43,43,50,43, 43,43,50,43, 40,40,47,40, 40,40,47,40] };
   var mus = { on: false, step: 0, next: 0, timer: null, tune: null, gain: null };
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function music(on) {
     var want = on && !muted && !musicOff && !!island && !document.hidden;
     if (!want) { if (mus.timer) { clearInterval(mus.timer); mus.timer = null; } if (mus.gain) { try { mus.gain.gain.setTargetAtTime(0, AC.currentTime, 0.1); } catch (e) {} } return; }
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
-    var tune = TUNES[st.where && st.where !== 'o' && !(island.rooms && island.rooms[st.where]) ? 'deep' : 'sea'];
+    var tune = TUNES[st.battle ? 'battle' : st.where && st.where !== 'o' && !(island.rooms && island.rooms[st.where]) ? 'deep' : 'sea'];
     if (!mus.gain) { mus.gain = AC.createGain(); mus.gain.connect(AC.destination); }
     mus.gain.gain.setTargetAtTime(0.5, AC.currentTime, 0.2);
     if (mus.tune !== tune) { mus.tune = tune; mus.step = 0; mus.next = AC.currentTime + 0.1; }
@@ -122,20 +127,22 @@
     return {
       hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
       held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
+      potions: keep ? keep.potions || 0 : 0, fizz: FIZZ_MAX, battle: null,
       glass: keep ? keep.glass : 0, got: keep ? keep.got : {}, bag: keep ? keep.bag : [], done: keep ? keep.done : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
     };
   }
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
-  var LITE = params.get('lite') === '1';   // ?lite=1 forces the light version for very slow laptops
+  var LITE = params.get('lite') === '1';
+  var FIZZ_MAX = 3;   // ?lite=1 forces the light version for very slow laptops
   /* Progress inside an island is saved every few seconds and when the tab closes, so a student who closes the
      tab or reloads carries on where they were (same browser). Cleared islands keep their result code too. */
   function saveRun() {
     if (!island || !st.done || st.finished) return;
-    SAVE.run[island.id] = { xp: st.xp, glass: st.glass, got: st.got, bag: st.bag, done: st.done, met: st.met, read: st.read, talked: st.talked, readLeft: st.readLeft, beaten: st.beaten };
+    SAVE.run[island.id] = { xp: st.xp, glass: st.glass, got: st.got, bag: st.bag, done: st.done, met: st.met, read: st.read, talked: st.talked, readLeft: st.readLeft, beaten: st.beaten, potions: st.potions, fizz: st.fizz };
     persist();
   }
   function resumeRun(run) {
-    var s = fresh(run); s.beaten = run.beaten || {}; s.left = Math.max(0, allFog() - Object.keys(s.beaten).length); s.resumed = true; return s;
+    var s = fresh(run); s.beaten = run.beaten || {}; if (run.fizz != null) s.fizz = run.fizz; s.left = Math.max(0, allFog() - Object.keys(s.beaten).length); s.resumed = true; return s;
   }
   setInterval(saveRun, 4000);
   window.addEventListener('pagehide', saveRun);
@@ -217,6 +224,7 @@
         loot[key] = { at: at, bits: bits };
       }
       area.glass.forEach(function (g, i) { drop(W + ':g' + i, g, 0); });
+      area.potions.forEach(function (h, i) { drop(W + ':h' + i, h, 1, '♥'); });
       area.pieces.forEach(function (p, i) { if (p.at) drop(W + ':p' + i, p.at, 1, p.label); });   // pieces with no place are carried by a monster (fog drops)
 
       // characters: you, the crew, stations, stones, doors, fog
@@ -480,6 +488,7 @@
       else scene.tweens.add({ targets: l.bits, y: '-=18', alpha: 0, duration: 350, onComplete: function () { l.bits.forEach(function (b) { b.destroy(); }); } });
       sfx('pop');
       if (key.split(':')[1][0] === 'g') { st.glass++; say('Sea glass. You have ' + (SAVE.g + st.glass) + '.'); }
+      else if (key.split(':')[1][0] === 'h') { st.potions++; toast('Found a spark potion! Open your backpack (B) to use it. It heals ' + (SAVE.pal ? 'Fizz' : 'a heart') + '.'); }
       else {
         var p = here().pieces[+key.split(':')[1].slice(1)];
         if (st.bag.indexOf(p.id) < 0) st.bag.push(p.id);
@@ -516,6 +525,7 @@
   }
   function close() {
     if (st.timer) { clearInterval(st.timer); st.timer = null; }
+    if (st.battle) { st.battle = null; music(true); }
     $('#panel').hidden = true; st.modal = !island || !scene || !$('#talk').hidden; scene && scene.input.keyboard.resetKeys();
   }
   function nudge(who, text) { return '<div class="nudge">' + face(who, 'worried') + '<p><b>' + esc(crewName(who)) + ':</b> ' + esc(text) + '</p></div>'; }
@@ -599,10 +609,13 @@
     var els = st.bag ? st.bag.map(function (id) { var p = findPiece(id); return '<span class="chip piece-chip">' + esc(p.charge != null ? ion(p) : p.label) + ' · ' + esc(p.name) + '</span>'; }).join('') : '';
     open('<span class="tag">Backpack</span><h2>What you’re carrying</h2>' +
       '<p><b>Sea glass:</b> ' + (SAVE.g + (st.glass || 0)) + ' ◆</p>' +
+      '<p><b>Spark potions:</b> ' + (st.potions || 0) + (SAVE.pal ? ' · <b>Fizz</b> ' + hpBar(st.fizz, FIZZ_MAX, 'pal') : ' · <b>Hearts</b> ' + st.hearts + ' of ' + (V.hearts || 3)) + '</p>' +
+      (st.potions ? '<p><button class="btn small" id="drink">♥ Use a spark potion</button></p>' : '') +
       '<p><b>Elements and pieces found here:</b></p><div class="chips">' + (els || '<span class="muted">Nothing yet. Look for glowing orbs.</span>') + '</div>' +
       '<p><b>Things you’ve made</b> (they stay in your backpack across islands):</p><div class="chips">' + (SAVE.items.length ? SAVE.items.map(function (i) { return '<span class="chip made">' + esc(i) + '</span>'; }).join('') : '<span class="muted">Nothing yet. The forge and missions make things.</span>') + '</div>' +
       '<div class="row"><button class="btn" id="ok" data-close>Close</button></div>');
     $('#ok').onclick = close;
+    if ($('#drink')) $('#drink').onclick = function () { var m = drink(); bag(); toast(m); };
   }
 
   /* ---------- sea chart ---------- */
@@ -678,18 +691,77 @@
   }
 
   /* ---------- fog battles ---------- */
+  /* ---------- monster battles ----------
+     Turn by turn, like a classic monster RPG. A right answer knocks one bar off the monster (foe.hp, default 2, boss 3).
+     A wrong answer hurts Fizz if Fizz is with you; once Fizz is worn out (or if you have no Fizz) it costs a heart.
+     The first question is the monster's own; later turns borrow other questions from this island (and island.quiz).
+     Spark potions, found on the map, heal Fizz (or a heart) from the backpack or mid-battle. */
+  function hpBar(v, max) {
+    var f = Math.max(0, v) / max;
+    return '<span class="hp' + (f <= 0.34 ? ' low' : f <= 0.67 ? ' mid' : '') + '"><span class="bar"><i style="width:' + Math.round(f * 100) + '%"></i></span><b>' + Math.max(0, v) + '/' + max + '</b></span>';
+  }
+  function drink() {
+    if (!st.potions) return 'No spark potions. Look for the glowing ♥ orbs.';
+    if (SAVE.pal && st.fizz < FIZZ_MAX) { st.fizz = FIZZ_MAX; st.potions--; sfx('heal'); hud(); return 'Fizz drinks the spark potion and fizzes back to full power!'; }
+    if (st.hearts < (V.hearts || 3)) { st.hearts++; st.potions--; sfx('heal'); hud(); return 'You drink the spark potion. One heart back.'; }
+    return 'Everyone is at full health. Keep it for later.';
+  }
+  function battlePool(foe) {
+    var pool = [];
+    areas().forEach(function (a) { a[1].fog.forEach(function (f) { if (f !== foe && f.q) pool.push(f); }); });
+    return shuffle(pool.concat(island.quiz || []));
+  }
   function battle(id, foe, isBoss) {
     if (st.modal) return;
     ge.stopMovement(id); ge.stopMovement('hero'); faceTo(id);
-    var pic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img class="foe-pic" alt="" src="' + ART.portrait(foe.kind) + '">';
-    open('<div class="foe">' + pic + '<div><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + '</span><h2>' + esc(foe.name) + '</h2></div></div>' +
-      '<p class="q-text">' + esc(foe.q) + '</p>' + choicesHtml(foe.c) + '<div id="nudge"></div>');
-    say(foe.name + ' blocks your way. ' + foe.q);
-    wireChoices(foe, 'pip', function () {
-      var gain = isBoss ? 30 : 10; st.xp += gain;
-      say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' renown.');
-      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) loot(foe); }, calm ? 500 : 800);
-    });
+    var max = foe.hp || (isBoss ? 3 : 2);
+    var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    music(true);
+    var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
+    function render() {
+      var q = B.queue[B.turn % B.queue.length], pal = !!SAVE.pal;
+      var mePic = pal ? '<img alt="" class="hop" src="' + ART.portrait('fizz') + '">' : '<span style="font-size:48px;line-height:72px;width:72px;text-align:center" aria-hidden="true">♥</span>';
+      open('<div class="arena">' +
+        '<div class="side" id="foeSide">' + foePic + '<div class="who"><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + '</span><h2>' + esc(foe.name) + '</h2>' + hpBar(B.hp, B.max) + '</div></div>' +
+        '<div class="side me" id="meSide">' + mePic + '<div class="who"><span class="tag">' + (pal ? 'Your crewmate' : 'You') + '</span><h2>' + (pal ? 'Fizz' : 'Your hearts') + '</h2>' + (pal ? hpBar(st.fizz, FIZZ_MAX) : hpBar(st.hearts, V.hearts || 3)) + '</div></div>' +
+        '</div><p class="battle-log" id="blog" aria-live="polite">' + esc(B.log) + '</p>' +
+        '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
+        (st.potions ? '<div class="row"><button class="btn ghost small" id="bdrink">♥ Spark potion (' + st.potions + ')</button></div>' : ''));
+      say(B.log + ' ' + q.q);
+      if ($('#bdrink')) $('#bdrink').onclick = function () { B.log = drink(); render(); };
+      $$('.choice').forEach(function (b) {
+        b.onclick = function () {
+          if (+b.dataset.k === q.a) {
+            b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; });
+            B.hp--; sfx('hit');
+            var fs = $('#foeSide'); fs.classList.add('hit'); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
+            if (B.hp <= 0) {
+              var gain = isBoss ? 30 : 10; st.xp += gain;
+              $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' renown.';
+              say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' renown.'); sfx('win');
+              setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) loot(foe); }, calm ? 600 : 1100);
+            } else {
+              $('#blog').textContent = 'Correct! ' + foe.name + ' takes a hit.';
+              setTimeout(function () { B.turn++; B.log = foe.name + ' is still standing. Next question!'; render(); }, calm ? 600 : 1000);
+            }
+            return;
+          }
+          b.classList.add('wrong'); b.disabled = true;
+          var hint = q.hint || foe.hint, who = q.crew || foe.crew || 'pip';
+          if (SAVE.pal && st.fizz > 0) {
+            st.fizz--; sfx('ouch');
+            var ms = $('#meSide'); ms.classList.remove('hurt'); void ms.offsetWidth; ms.classList.add('hurt'); ms.querySelector('.hp').outerHTML = hpBar(st.fizz, FIZZ_MAX);
+            $('#blog').textContent = st.fizz > 0 ? 'Ouch! Fizz takes the hit.' : 'Fizz is worn out! Wrong answers now cost your hearts. A spark potion would help.';
+            $('#nudge').innerHTML = nudge(who, hint); say('Not quite. Fizz takes the hit. ' + hint);
+          } else {
+            var dead = loseHeart(b, who, hint);
+            if (!dead && $('#meSide') && !SAVE.pal) $('#meSide').querySelector('.hp').outerHTML = hpBar(st.hearts, V.hearts || 3);
+            if (!dead) $('#blog').textContent = 'Ouch! You lose a heart.';
+          }
+        };
+      });
+    }
+    render();
   }
 
   function defeat(id, isBoss) {

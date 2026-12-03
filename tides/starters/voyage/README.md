@@ -27,6 +27,10 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
   atom by atom (the charges must cancel; everything forged goes in the backpack); `spring` is a Hooke's law puzzle.
 - **Logbook stops** (stones with a book): a real-world task (process journal, a reading, an optional link), and a typed
   answer up to 600 characters that travels in the result code. A question stays open at least a minute.
+- **Battles:** turn by turn. Right answers knock bars off the monster (`hp`, default 2, boss 3); wrong ones hurt Fizz, then hearts.
+  Later turns borrow other questions from the island (plus `island.quiz`). Spark potions (`potions: [[x, y]]`) heal from the backpack or mid-battle.
+- **Saving:** progress inside an island saves every few seconds and resumes after a reload; on clearing, the result code is also sent to the Google Form.
+- **Radar and music:** edge arrows point to quests (gold) and monsters (red). Music is made on the spot (sea, mine, battle); the sound button cycles music → effects → off.
 - **Google Form (optional):** give the course a `form` (see `world.js`, "Google Form") and every stop answer and the
   feedback also land in that form as rows of name, island, question, answer. The game asks for the student's name once.
 - **Houses:** walk into houses through their door (`rooms` in the course). Rust Harbour has Old Saw's workshop and

@@ -123,3 +123,20 @@ html.calm .foe-pic.hop { animation: none; }
 #radar .rd-b { color: #ff3b8d; font-size: 28px; }
 html:not(.calm) #radar .rd-q { animation: rdpulse 1.2s ease-in-out infinite; }
 @keyframes rdpulse { 50% { opacity: .55; } }
+.arena { display: grid; gap: 10px; margin-bottom: 8px; }
+.side { display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.05); border-radius: 12px; padding: 8px 10px; }
+.side.me { flex-direction: row-reverse; text-align: right; }
+.side .who { flex: 1; min-width: 0; }
+.side .who h2 { margin: 2px 0 6px; font-size: 1.15em; }
+.side img, .side svg { width: 72px; height: 72px; flex: 0 0 auto; image-rendering: pixelated; }
+.hp { display: inline-flex; align-items: center; gap: 8px; width: 100%; max-width: 260px; }
+.hp .bar { flex: 1; height: 12px; border-radius: 6px; background: #2b2547; border: 2px solid #1a1630; overflow: hidden; }
+.hp .bar i { display: block; height: 100%; background: #4cd07d; transition: width .4s; }
+.hp.mid .bar i { background: #ffc845; } .hp.low .bar i { background: #ff6b5e; }
+.hp b { font-variant-numeric: tabular-nums; font-size: .85em; white-space: nowrap; }
+.side.me .hp { flex-direction: row-reverse; }
+.hit { animation: shake .3s; } .hurt { animation: shake .3s, flash .4s; }
+@keyframes flash { 50% { filter: brightness(1.8) saturate(.3); } }
+html.calm .hit, html.calm .hurt { animation: none; }
+.battle-log { min-height: 1.4em; font-weight: 700; margin: 4px 0; }
+html.projector .side { background: rgba(0,0,0,.04); }
