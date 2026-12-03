@@ -1,4 +1,4 @@
-/* Shell layout shared by every mini-game. Colours and fonts come from ../../art/tokens.css. */
+/* Shell layout shared by every mini-game. Colours and fonts come from ../art/tokens.css. */
 body { min-height: 100vh; min-height: 100dvh; }
 #app { max-width: 1100px; margin: 0 auto; padding: 56px 16px 32px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
