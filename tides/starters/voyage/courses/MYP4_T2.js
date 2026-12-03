@@ -33,7 +33,7 @@
    Teacher-code gates: ask the teacher. Make a new one on teacher.html (it makes the hash).
    Textbook pages are scanned-PDF page numbers and may be a page or two off the printed book. */
 window.VOYAGE = {
-  id: 'myp4-t2',
+  id: 'myp4-t2', grade: 4,
   course: 'MYP 4 Sciences',
   world: 'The Deep · Bonds, Structures and Systems',
   hearts: 3,
@@ -256,6 +256,90 @@ window.VOYAGE = {
         ]
       },
       boss: { name: 'The Rust Baron', at: [25, 9], inside: true, crew: 'oldsaw', q: 'A galvanized roof gets a deep scratch down to the iron. Why does the iron still not rust straight away?', c: ['Zinc is more reactive, so the zinc corrodes first instead of the iron', 'Zinc is less reactive, so it stops all reactions', 'The scratch fills with paint', 'Iron does not react with water'], a: 0, hint: 'Galvanizing: which metal corrodes first, and why?' }
+    },
+
+    {
+      // Lesson 4 (unit plan v4): classifying living things. Words from the grade 9 lesson 1–4 vocab list; no domain or cladistics yet (lessons 5–6).
+      id: 'L04', lessons: '4', name: 'Key Jungle', theme: 'jungle', map: 'reef', start: [15, 16],
+      brief: 'Taxonomy sorts living things into seven levels, from the biggest group to the smallest: kingdom, phylum, class, order, family, genus, species. A species is a group of organisms that can breed and have fertile offspring. Every species has a two-part binomial name, genus then species, like Panthera tigris: the genus starts with a capital, the species with a small letter, and the whole name is in italics (underlined when handwritten). A dichotomous key identifies an unknown organism with a series of two-choice questions.',
+      words: ['taxonomy', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species', 'binomial nomenclature', 'dichotomous key'],
+      pages: 'Sciences MYP 4 and 5 textbook, chapter 3, pages 65–68',
+      reading: { title: 'Naming and sorting living things', minSeconds: 45, paras: [
+        'There are millions of kinds of living things, and the same animal can have a different common name in every language. In Myanmar, English and Thai the tiger has three different names. Scientists need one name that everyone uses.',
+        'Taxonomy is the science of naming and grouping living things. It uses seven levels, from the biggest group to the smallest: kingdom, phylum, class, order, family, genus, species. A memory trick: King Philip Came Over For Good Soup.',
+        'A species is a group of organisms that can breed together and have fertile offspring. A genus is a group of closely related species. The tiger and the leopard are different species in the same genus, Panthera.',
+        'Binomial nomenclature gives every species a two-part name: genus first, then species. Panthera tigris (tiger). Panthera pardus (leopard). Elephas maximus (Asian elephant). The genus starts with a capital letter; the species name starts with a small letter. Printed, the name is in italics; handwritten, you underline it.',
+        'A dichotomous key identifies an organism you don’t know. Each step gives two choices (dichotomous means “cut in two”). Pick the one that matches, follow it to the next step, and keep going until you reach a name.'
+      ], tables: [
+        { caption: 'The tiger, classified', head: ['Level', 'Tiger'],
+          rows: [['Kingdom', 'Animalia'], ['Phylum', 'Chordata'], ['Class', 'Mammalia'], ['Order', 'Carnivora'], ['Family', 'Felidae'], ['Genus', 'Panthera'], ['Species', 'tigris']] }
+      ], source: 'Lesson 4 · Sciences MYP 4 and 5, chapter 3' },
+      palQ: { q: 'Fizz has just been discovered. It’s a new species! What two parts does its scientific name need?', c: ['Genus and species', 'Kingdom and phylum', 'Class and order', 'Family and kingdom'], a: 0, hint: 'Binomial: two names. Which two levels are the smallest?' },
+      people: [
+        { crew: 'kenji', at: [15, 13], facing: 'down', briefing: true,
+          lines: ['Welcome to Key Jungle. I’m surveying everything that lives here.', 'My field guide got soaked, and now half my animals have no names. I need your help sorting them out.', 'Read the logbook first. Then use the dichotomous key at the clearing to identify the mystery animals.'] },
+        { crew: 'pip', at: [6, 7], facing: 'right',
+          lines: ['The seven taxonomy cards blew all over the island. Some of the monsters grabbed them!', 'Put them on the ladder by the ferns, biggest group at the top.'] }
+      ],
+      pal: [22, 7],
+      props: [{ kind: 'palm', at: [11, 8] }, { kind: 'bush', at: [24, 4] }],
+      things: [
+        { id: 'guide', at: [18, 12], look: 'board', name: 'Soggy field guide',
+          lines: ['A page you can still read: “Panthera tigris. Tiger. Rare in Myanmar now.”', 'Underneath, in pencil: “Write it properly! Capital G for genus, small s for species, and underline it.”'] }
+      ],
+      glass: [[3, 6], [27, 5], [13, 3], [23, 15], [7, 15]],
+      potions: [[6, 13]],
+      pieces: [
+        { id: 'tK', label: 'K', name: 'Kingdom card', at: [5, 4] },
+        { id: 'tP', label: 'P', name: 'Phylum card', at: [25, 6] },
+        { id: 'tC', label: 'C', name: 'Class card' },
+        { id: 'tO', label: 'O', name: 'Order card' },
+        { id: 'tF', label: 'F', name: 'Family card' },
+        { id: 'tG', label: 'G', name: 'Genus card', at: [10, 14] },
+        { id: 'tS', label: 'S', name: 'Species card', at: [20, 14] }
+      ],
+      missions: [
+        { id: 'ladder', kind: 'assemble', at: [9, 12], station: 'beacon', crew: 'pip',
+          title: 'The taxonomy ladder', prompt: 'Put the seven cards in order, from the BIGGEST group to the smallest.',
+          need: ['tK', 'tP', 'tC', 'tO', 'tF', 'tG', 'tS'], ordered: true, orderHint: 'Biggest group on the left. King Philip Came Over For Good Soup.',
+          hint: 'King Philip Came Over For Good Soup. Press R to reopen the reading.',
+          then: { q: 'Which level holds the FEWEST kinds of organism?', c: ['Species', 'Kingdom', 'Class', 'Family'], a: 0, hint: 'The ladder gets narrower as you go down.' },
+          makes: 'Taxonomy ladder' },
+        { id: 'idkey', kind: 'key', at: [15, 7], station: 'forge', crew: 'kenji',
+          title: 'Key out the mystery animals',
+          key: { start: 'k1',
+            k1: [['Has feathers', '=Pavo muticus (green peafowl)'], ['Has no feathers', 'k2']],
+            k2: [['Body covered in scales, no legs', '=Python bivittatus (Burmese python)'], ['Body covered in hair or fur, four legs', 'k3']],
+            k3: [['Has a long trunk', '=Elephas maximus (Asian elephant)'], ['Has no trunk', 'k4']],
+            k4: [['Coat has dark stripes', '=Panthera tigris (tiger)'], ['Coat has dark spots', '=Panthera pardus (leopard)']] },
+          creatures: [
+            { name: 'Mystery animal A', desc: 'Orange fur with long dark stripes. Four legs, sharp claws, no trunk.', is: 'Panthera tigris (tiger)' },
+            { name: 'Mystery animal B', desc: 'A very long body covered in brown and cream scales. No legs at all.', is: 'Python bivittatus (Burmese python)' },
+            { name: 'Mystery animal C', desc: 'Pale yellow fur covered in dark spots shaped like little roses. Four legs, no trunk.', is: 'Panthera pardus (leopard)' },
+            { name: 'Mystery animal D', desc: 'Thick grey skin with a few coarse hairs, huge ears, four legs and a long trunk.', is: 'Elephas maximus (Asian elephant)' }
+          ],
+          hint: 'Read the description again. Which half of this step matches it exactly?',
+          then: { q: 'The tiger and the leopard share a genus. What does that tell you?', c: ['They are closely related species', 'They are the same species', 'They can have fertile offspring together', 'They are in different kingdoms'], a: 0, hint: 'A genus is a group of closely related species.' },
+          makes: 'Field guide, rewritten' }
+      ],
+      stops: [
+        { id: 'binomial', at: [4, 9], title: 'Logbook stop: write it properly', minSeconds: 30, minChars: 40,
+          task: 'The Asian elephant is genus Elephas, species maximus.',
+          ask: 'Write the Asian elephant’s binomial name, then give the two rules you followed for writing it.',
+          frame: 'The binomial name is ___. Rule 1: ___. Rule 2: ___' },
+        { id: 'relate', at: [24, 12], title: 'Logbook stop: how close?', minSeconds: 30, minChars: 40,
+          task: 'Use the reading and the tiger table.',
+          ask: 'Panthera tigris and Panthera pardus share six of the seven levels. Which one level is different, and why does that make them two separate species?',
+          frame: 'They differ only at ___. They are separate species because ___' }
+      ],
+      fog: [
+        { name: 'Rex Ranker', kind: 'raptor', drops: 'tC', at: [8, 6], crew: 'kenji', story: 'I like things in ORDER. Biggest at the top. Rawr.', q: 'Which is the biggest group in the seven-level system?', c: ['Kingdom', 'Species', 'Genus', 'Family'], a: 0, hint: 'King Philip came first.' },
+        { name: 'Phylum Phantom', kind: 'bat', drops: 'tO', at: [21, 9], crew: 'pip', story: 'Everyone forgets me. I’m right under the biggest group!', q: 'Which level comes straight after kingdom?', c: ['Phylum', 'Class', 'Order', 'Genus'], a: 0, hint: 'King PHILIP.' },
+        { name: 'Species Sprite', kind: 'mite', drops: 'tF', at: [12, 11], crew: 'kenji', story: 'Me and my kind can have babies, and our babies can have babies. That’s what makes us US.', q: 'A species is a group of organisms that…', c: ['can breed and have fertile offspring', 'live in the same place', 'look exactly alike', 'eat the same food'], a: 0, hint: 'Think about what their offspring can do.' },
+        { name: 'Format Fiend', kind: 'raptor', at: [18, 3], crew: 'kenji', story: 'I write scientific names however I like. Capitals everywhere!', q: 'Which binomial name is written correctly?', c: ['Panthera tigris', 'panthera Tigris', 'Panthera Tigris', 'tigris Panthera'], a: 0, hint: 'Genus first with a capital; species second, all small letters.' },
+        { name: 'Genus Gecko', kind: 'mite', at: [26, 10], crew: 'pip', story: 'My cousins and I share a first name. Different second names, though.', q: 'In a binomial name, the first word is the…', c: ['genus', 'species', 'family', 'kingdom'], a: 0, hint: 'Panthera tigris: which part do the tiger and leopard share?' }
+      ],
+      boss: { name: 'The Unnamed Beast', at: [15, 9], crew: 'kenji', q: 'Imagine scientists in Kachin find a new frog in the genus Hyla. Which name follows the rules?', c: ['Hyla kachinensis', 'hyla Kachinensis', 'Kachinensis hyla', 'Hyla Kachinensis'], a: 0, hint: 'Genus with a capital first, species all lower case.' }
     },
 
     {

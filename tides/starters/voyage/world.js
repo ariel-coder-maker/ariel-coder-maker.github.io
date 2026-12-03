@@ -10,6 +10,7 @@
    The course file (courses/NAME.js, chosen with ?course=NAME) holds all the content. */
 (function () {
   var V = window.VOYAGE, ART = window.VoyageArt, T = ART.T;
+  if (V && !V.form && window.VOYAGE_FORM) V.form = window.VOYAGE_FORM;   // one Google Form for every course (courses/_shared.js)
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   if (!V) { document.body.innerHTML = '<main style="padding:24px"><h1>Course not found</h1><p>Check the ?course= part of the link.</p></main>'; return; }
@@ -286,7 +287,8 @@
       // the fog itself: thick at the start, thinner with every creature beaten, gone when the island is clear
       var fogA = st.finished ? 0 : 0.1 + 0.22 * (st.left / Math.max(1, allFog()));
       this.fog = this.add.rectangle(0, 0, this.mapW, this.mapH, MAP.indoor ? 0x6a6390 : TH.fog || 0xa8a3c7, fogA).setOrigin(0).setDepth(1000);
-      if (TH.wash && !MAP.indoor) this.add.rectangle(0, 0, this.mapW, this.mapH, TH.wash[0], TH.wash[1]).setOrigin(0).setDepth(998);   // the theme's colour wash (underwater blue, jungle green…)
+      if (area.wash) this.add.rectangle(0, 0, this.mapW, this.mapH, area.wash[0], area.wash[1]).setOrigin(0).setDepth(998);   // area.wash: [0xrrggbb, alpha] for one room
+      else if (TH.wash && !MAP.indoor) this.add.rectangle(0, 0, this.mapW, this.mapH, TH.wash[0], TH.wash[1]).setOrigin(0).setDepth(998);   // the theme's colour wash (underwater blue, jungle green…)
       this.wisps = [];
       this.lite = LITE;
       if (!calm && !LITE && !st.finished) for (var k = 0; k < 7; k++) {
@@ -560,16 +562,19 @@
     open('<span class="tag">Reading · ' + esc(island.name) + '</span><h2>' + esc(R.title) + '</h2>' +
       '<div class="reading">' + R.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (R.tables || []).map(tableHtml).join('') + '</div>' +
       (R.source ? '<p class="muted small">' + esc(R.source) + '</p>' : '') +
-      '<p id="timer" class="muted" aria-live="polite"></p>' +
+      nameField() + '<p id="timer" class="muted" aria-live="polite"></p>' +
       '<div class="row"><button class="btn" id="readDone" disabled>' + (st.read ? (fromLog ? 'Back to quest log' : 'Close') : 'I’ve read it') + '</button></div>');
     function tick() {
       $('#timer').textContent = left > 0 ? 'Read carefully. The fog creatures ask about this. You can close it in ' + mmss(left) + '.' : 'You can open this again any time from the quest log (Q).';
-      $('#readDone').disabled = left > 0;
-      if (left <= 0) $('#readDone').setAttribute('data-close', '');
+      var noName = $('#who') && $('#who').value.trim().length < 2;   // the class nickname is asked once, here, so every answer is credited
+      $('#readDone').disabled = left > 0 || noName;
+      if (left <= 0 && !noName) $('#readDone').setAttribute('data-close', '');
     }
     tick();
+    if ($('#who')) $('#who').oninput = tick;
     if (left > 0) st.timer = setInterval(function () { left--; st.readLeft = left; tick(); if (left <= 0) { clearInterval(st.timer); st.timer = null; } }, 1000);
     $('#readDone').onclick = function () {
+      if ($('#who')) { SAVE.name = $('#who').value.trim().slice(0, 40); persist(); }
       var first = !st.read; st.read = true; close();
       if (first) { st.xp += 5; toast('Reading done. +5 renown. Check your quest log (Q).'); }
       hud(); checkBoss();
@@ -650,11 +655,12 @@
   function travel(to) {
     var from = st.where;
     st.where = to;
-    if (to === 'o') { var d = island.doors.filter(function (x) { return x.enter === from || (x.enter === true && from === 'i'); })[0]; st.spawn = d ? (d.out || [d.at[0], d.at[1] + 1]) : null; }
-    else st.spawn = null;
+    // arrive next to the door that leads back where you came from (island and dungeon, island and house, room to room by stairs)
+    var d = (areaOf(to).doors || []).filter(function (x) { return x.enter === from || (x.enter === true && from === 'i'); })[0];
+    st.spawn = d ? (d.out || [d.at[0], d.at[1] + 1]) : null;
     st.modal = true; $('#panel').hidden = true;
     if (calm) scene.scene.restart(); else { scene.cameras.main.fadeOut(300); scene.time.delayedCall(320, function () { scene.scene.restart(); }); }
-    say(to === 'o' ? 'Back outside.' : 'Going in.');
+    say(to === 'o' ? 'Back outside.' : areaOf(to).name ? 'Into ' + areaOf(to).name + '.' : 'Going in.');
     return from;
   }
 
@@ -717,7 +723,7 @@
     if (st.modal) return;
     ge.stopMovement(id); ge.stopMovement('hero'); faceTo(id);
     var max = foe.hp || (isBoss ? 3 : 2);
-    var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: foe.story || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
     music(true);
     var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
     function render() {
@@ -738,6 +744,7 @@
             B.hp--; sfx('hit');
             var fs = $('#foeSide'); fs.classList.add('hit'); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
             if (B.hp <= 0) {
+              toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
               var gain = isBoss ? 30 : 10; st.xp += gain;
               $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' renown.';
               say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' renown.'); sfx('win');
@@ -748,7 +755,7 @@
             }
             return;
           }
-          b.classList.add('wrong'); b.disabled = true;
+          b.classList.add('wrong'); b.disabled = true; B.wrong = (B.wrong || 0) + 1;
           var hint = q.hint || foe.hint, who = q.crew || foe.crew || 'pip';
           if (SAVE.pal && st.fizz > 0) {
             st.fizz--; sfx('ouch');
@@ -817,6 +824,8 @@
     if (st.done['m:' + m.id]) return missionDone(n, true);
     if (m.kind === 'spring') return springMission(n, m);
     if (m.kind === 'forge') return forgeMission(n, m);
+    if (m.kind === 'punnett') return punnettMission(n, m);
+    if (m.kind === 'key') return keyMission(n, m);
     return assemble(n, m);
   }
 
@@ -862,6 +871,84 @@
         open('<span class="tag">Mission · last step</span><h2>' + esc(m.title) + '</h2><p class="good">Yes, that works.</p><p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>');
         wireChoices(m.then, m.crew, function () { setTimeout(function () { missionDone(n); }, calm ? 300 : 700); });
       };
+    }
+    draw();
+  }
+
+  /* punnett: fill in a grid by tapping the boxes.
+       m.p1, m.p2   the parents' genotypes, e.g. 'Bb' and 'bb'
+       m.gametes    true = only fill in the gametes each parent can make (meiosis splits the pair)
+       m.given      box numbers (0-3) filled in already, as a worked example
+       m.key        { B: 'purple', b: 'white' } shown under the grid. m.then = a follow-up question */
+  function punnettMission(n, m) {
+    var A = m.p1.split(''), P = m.p2.split('');
+    var big = A.concat(P).filter(function (c) { return c === c.toUpperCase(); })[0] || A[0].toUpperCase(), small = big.toLowerCase();
+    var geno = function (a, b) { return a === b ? a + b : big + small; };
+    var answer = m.gametes ? A.concat(P) : [geno(A[0], P[0]), geno(A[1], P[0]), geno(A[0], P[1]), geno(A[1], P[1])];
+    var opts = m.gametes ? [big, small] : [big + big, big + small, small + small];
+    var given = m.given || [];
+    var fresh = function () { return answer.map(function (v, i) { return given.indexOf(i) >= 0 ? v : ''; }); };
+    var boxes = fresh();
+    function cell(i) {
+      var fixed = given.indexOf(i) >= 0;
+      return '<button class="pcell' + (fixed ? ' fixed' : '') + '" data-i="' + i + '"' + (fixed ? ' disabled' : '') + ' aria-label="Box ' + (i + 1) + ': ' + (boxes[i] || 'empty') + (fixed ? ', filled in for you' : '. Tap to change') + '">' + esc(boxes[i] || '?') + '</button>';
+    }
+    function draw() {
+      var grid = m.gametes
+        ? '<div class="pgam"><div><b>Parent 1 · ' + esc(m.p1) + '</b><div class="prow">' + cell(0) + cell(1) + '</div></div><div><b>Parent 2 · ' + esc(m.p2) + '</b><div class="prow">' + cell(2) + cell(3) + '</div></div></div>'
+        : '<table class="punnett"><tr><th></th><th>' + esc(A[0]) + '</th><th>' + esc(A[1]) + '</th></tr><tr><th>' + esc(P[0]) + '</th><td>' + cell(0) + '</td><td>' + cell(1) + '</td></tr><tr><th>' + esc(P[1]) + '</th><td>' + cell(2) + '</td><td>' + cell(3) + '</td></tr></table>' +
+          '<p class="muted small">Parent 1 (' + esc(m.p1) + ') across the top, parent 2 (' + esc(m.p2) + ') down the side.</p>';
+      open('<span class="tag">Mission</span><h2>' + esc(m.title) + '</h2><p class="q-text">' + esc(m.prompt) + '</p>' + grid +
+        (m.key ? '<p class="muted small">' + Object.keys(m.key).map(function (k) { return '<b>' + esc(k) + '</b> = ' + esc(m.key[k]); }).join(' · ') + '</p>' : '') +
+        '<p class="muted small">Tap a box to change it.</p><div id="nudge"></div>' +
+        '<div class="row"><button class="btn" id="check"' + (boxes.every(Boolean) ? '' : ' disabled') + '>Check</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
+      $$('.pcell').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; boxes[i] = opts[(opts.indexOf(boxes[i]) + 1) % opts.length]; sfx('pop'); draw(); var nb = $('.pcell[data-i="' + i + '"]'); if (nb) nb.focus(); }; });
+      $('#ok').onclick = close;
+      $('#check').onclick = function () {
+        var sorted = function (a) { return a.slice().sort().join(); };
+        var right = m.gametes ? sorted(boxes.slice(0, 2)) === sorted(A) && sorted(boxes.slice(2)) === sorted(P) : boxes.join() === answer.join();
+        if (!right) { boxes = fresh(); draw(); loseHeart($('#nudge'), m.crew, m.hint); return; }
+        toForm(m.title, (m.gametes ? 'gametes: ' : 'grid: ') + boxes.join(' '));
+        if (!m.then) return missionDone(n);
+        open('<span class="tag">Mission · last step</span><h2>' + esc(m.title) + '</h2><p class="good">Yes, that’s right: ' + esc(boxes.join(', ')) + '.</p><p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>');
+        wireChoices(m.then, m.crew, function () { setTimeout(function () { missionDone(n); }, calm ? 300 : 700); });
+      };
+    }
+    draw();
+  }
+
+  /* key: identify mystery organisms with a dichotomous key, one two-way choice at a time.
+       m.key        { start: 'k1', k1: [['Has feathers', '=Pavo muticus'], ['No feathers', 'k2']], k2: … }
+                    each step is two choices; a choice leads to another step id, or to an answer starting with '='
+       m.creatures  [{ name: 'Creature A', desc: 'what it looks like', is: 'Panthera tigris' }]
+       m.then       a follow-up question once every creature is identified */
+  function keyMission(n, m) {
+    var c = 0, at = m.key.start, trail = [];
+    function leads(node, target) { if (node.charAt(0) === '=') return node.slice(1) === target; return m.key[node].some(function (o) { return leads(o[1], target); }); }
+    function draw(note) {
+      var cr = m.creatures[c], opts = m.key[at], num = Object.keys(m.key).filter(function (k) { return k !== 'start'; }).indexOf(at) + 1;
+      open('<span class="tag">Mission · creature ' + (c + 1) + ' of ' + m.creatures.length + '</span><h2>' + esc(m.title) + '</h2>' +
+        '<div class="kcard"><b>' + esc(cr.name) + '</b><p>' + esc(cr.desc) + '</p></div>' +
+        (trail.length ? '<p class="muted small">So far: ' + trail.map(esc).join(' → ') + '</p>' : '') +
+        '<p class="q-text">Step ' + num + ' of the key. Which is true?</p><div class="choices">' +
+        opts.map(function (o, i) { return '<button class="choice kopt" data-i="' + i + '"' + (leads(o[1], cr.is) ? ' data-right="1"' : '') + '>' + num + (i ? 'b' : 'a') + '. ' + esc(o[0]) + '</button>'; }).join('') + '</div>' +
+        '<div id="nudge">' + (note || '') + '</div><div class="row"><button class="btn ghost" id="ok" data-close>Later</button></div>');
+      $('#ok').onclick = close;
+      $$('.kopt').forEach(function (b) {
+        b.onclick = function () {
+          var o = opts[+b.dataset.i];
+          if (!b.dataset.right) { b.classList.add('wrong'); b.disabled = true; loseHeart(b, m.crew, m.hint || 'Read the description again. Which half of the step matches it?'); return; }
+          trail.push(o[0]); sfx('pop');
+          if (o[1].charAt(0) !== '=') { at = o[1]; return draw(); }
+          toForm(m.title + ' · ' + cr.name, 'identified as ' + cr.is + ' via ' + trail.join(' → '));
+          var done = cr.name + ' is ' + cr.is + '.';
+          c++; at = m.key.start; trail = [];
+          if (c < m.creatures.length) return draw('<p class="good">Identified: ' + esc(done) + ' Next creature.</p>');
+          if (!m.then) return missionDone(n);
+          open('<span class="tag">Mission · last step</span><h2>' + esc(m.title) + '</h2><p class="good">All ' + m.creatures.length + ' identified. ' + esc(done) + '</p><p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>');
+          wireChoices(m.then, m.crew, function () { setTimeout(function () { missionDone(n); }, calm ? 300 : 700); });
+        };
+      });
     }
     draw();
   }
@@ -1034,10 +1121,10 @@
   function toForm(question, answer) {
     var F = V.form; if (!F || !F.action || !window.fetch) return;
     var body = new URLSearchParams();
-    body.append(F.name, SAVE.name || '?'); body.append(F.island, island ? island.name : ''); body.append(F.question, question); body.append(F.answer, answer);
+    body.append(F.name, SAVE.name || '?'); body.append(F.island, (V.grade ? 'MYP' + V.grade + ' · ' : '') + (island ? island.name + ' (lesson ' + island.lessons + ')' : '')); body.append(F.question, question); body.append(F.answer, answer);
     try { fetch(F.action, { method: 'POST', mode: 'no-cors', body: body }).catch(function () {}); } catch (e) {}
   }
-  function nameField() { return V.form && !SAVE.name ? '<label for="who"><b>Your name</b> (so your teacher knows whose answer this is)</label><input id="who" autocomplete="name" maxlength="40">' : ''; }
+  function nameField() { return V.form && !SAVE.name ? '<label for="who"><b>Your class nickname</b> (the nickname your teacher gave your class, so you get credit for this work)</label><input id="who" autocomplete="off" maxlength="40" placeholder="Class nickname">' : ''; }
 
   /* ---------- play-test feedback ---------- */
   function feedback() {

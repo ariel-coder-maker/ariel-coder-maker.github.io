@@ -12,6 +12,7 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 | `…&code=off` | Skips the teacher-code gates. Use this for homework |
 | `index.html?course=MYP1_T1` | Another course file from `courses/` |
 | `…&quick=1&unlock=all` | Teacher testing: timers wait 3 seconds, every island open |
+| `index.html?course=MYP2_T2&island=L04` | Lesson 4 islands: Shrink Lab for MYP 2 (`MYP2_T2`) and MYP 5 (`MYP5_T2`), Gut Tower (`MYP3_T2`), Key Jungle (`MYP4_T2`). On the site: `/tides/shrink-lab-2/`, `/tides/shrink-lab-5/`, `/tides/gut-tower/`, `/tides/key-jungle/` |
 | `teacher.html` | Paste the class's result codes: stars, typed answers, feedback, CSV. Also makes new gate codes |
 
 ## How it plays
@@ -24,19 +25,26 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 - **Markers:** gold **!** = something to do, ✎ = a logbook stone not done yet, ? = crew you haven't talked to, ♥ = the fizz.
 - **Collect:** sea glass (coins) and glowing orbs (mission pieces and elements) by walking over them.
 - **Missions:** `assemble` puts pieces in slots (ordered or not) then asks a follow-up; `forge` builds ionic compounds
-  atom by atom (the charges must cancel; everything forged goes in the backpack); `spring` is a Hooke's law puzzle.
+  atom by atom (the charges must cancel; everything forged goes in the backpack); `spring` is a Hooke's law puzzle;
+  `punnett` fills in a Punnett grid by tapping boxes (`p1`, `p2`, `given` boxes as a worked example, or `gametes: true` to fill
+  in just the gametes each parent makes); `key` walks mystery organisms (`creatures`) through a dichotomous key (`key`), one two-way step at a time.
 - **Logbook stops** (stones with a book): a real-world task (process journal, a reading, an optional link), and a typed
   answer up to 600 characters that travels in the result code. A question stays open at least a minute.
 - **Battles:** turn by turn. Right answers knock bars off the monster (`hp`, default 2, boss 3); wrong ones hurt Fizz, then hearts.
-  Later turns borrow other questions from the island (plus `island.quiz`). Spark potions (`potions: [[x, y]]`) heal from the backpack or mid-battle.
+  Later turns borrow other questions from the island (plus `island.quiz`). A monster's `story` is what it says when the battle opens
+  (Ana the Anaphase: "They pulled me away from my sister chromatid…"). Every monster beaten goes to the Google Form with how many wrong tries it took. Spark potions (`potions: [[x, y]]`) heal from the backpack or mid-battle.
 - **Saving:** progress inside an island saves every few seconds and resumes after a reload; on clearing, the result code is also sent to the Google Form.
 - **Radar and music:** edge arrows point to quests (gold) and monsters (red). Music is made on the spot (sea, mine, battle); the sound button cycles music → effects → off.
 - **Art and themes:** grass, paths, trees, roofs and house walls come from Kenney's Tiny Town (CC0, `kenney/`); `?skin=off` shows the drawn tiles.
   `island.theme` = `sea` (default), `reef` (underwater), `sky` (floating islands) or `jungle` (dinosaur island) restyles the ground, adds a colour wash,
-  and has its own monsters (`kind: 'jelly' | 'cloudling' | 'raptor'`). Preview any island in any theme with `&theme=reef`.
+  and has its own monsters (`kind: 'jelly' | 'cloudling' | 'raptor'`). Two indoor themes: `body` (flesh walls, finger-like folds,
+  monsters `food` and `organ`) and `cell` (cytoplasm, membrane, mitochondria, monsters `chromo` and `cellblob`). A room can have its own tint (`wash: [0x9be04a, 0.3]`). Preview any island in any theme with `&theme=reef`.
 - **Google Form (optional):** give the course a `form` (see `world.js`, "Google Form") and every stop answer and the
-  feedback also land in that form as rows of name, island, question, answer. The game asks for the student's name once.
-- **Houses:** walk into houses through their door (`rooms` in the course). Rust Harbour has Old Saw's workshop and
+  feedback also land in that form as rows of nickname, grade and island, question, answer. Courses without a `form` use the shared one in
+  `courses/_shared.js`. The reading asks for the student's **class nickname** before it can be closed, so every row is credited.
+- **Houses:** walk into houses through their door (`rooms` in the course). Rooms can lead to other rooms by stairs (a door with
+  `enter: 'otherRoom'`), and to the dungeon (`enter: true`); you arrive next to the door that leads back. The Gut Tower chains
+  mouth → stomach → helper organs → small intestine this way. Rust Harbour has Old Saw's workshop and
   Mira's cottage; Forge Island has Tavi's forge, where the forge station is.
 - **Monsters:** fog wisps, rust mites, zinc crabs and mine bats. Each drops sea glass; some carry an element you need (`drops`).
 - **Fizz:** a friendly spark creature waits on Rust Harbour. Say hi and it follows you to every island.
@@ -52,8 +60,9 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 | File | What it is | Edit it? |
 |---|---|---|
 | `courses/MYP4_T2.js` | Grade 9 Term 2: Element Atoll (L1–2), Rust Harbour (L3), Forge Island (L6–8), Spring Reef (L9–11). The schema is at the top | **Yes.** Teachers only touch course files |
+| `courses/MYP2_T2.js`, `MYP3_T2.js`, `MYP5_T2.js` | Lesson 4 islands: Shrink Lab (MYP 2 and MYP 5 share the map, each with its own words) and Gut Tower | Yes |
 | `courses/MYP1_T1.js` | The old one-island MYP 1 sample | Yes |
-| `maps/*.js` | Island templates as rows of letters (key in `harbour.js`). `cove.js` = Rust Harbour (mountain, huge tree, dock); `mine.js` = dungeon; `room.js` = inside a house | Copy one to make a new template |
+| `maps/*.js` | Island templates as rows of letters (key in `harbour.js`). `cove.js` = Rust Harbour (mountain, huge tree, dock); `mine.js` = dungeon; `room.js` = inside a house; `market.js` = open village for the Gut Tower head; `cell.js` = inside a cell; `gutroom.js` and `gut.js` = inside the body | Copy one to make a new template |
 | `art.js` | Code-drawn tiles, sprites, stations and doors. No image files, no licences | Only to change the look |
 | `world.js` | The engine | No |
 | `teacher.html` | Reads result codes | No |

@@ -1,0 +1,134 @@
+/* Tides of Inquiry voyage · MYP 5 Sciences (grade 10) · Term 2: Coded to Continue (inheritance and Earth's place in the Universe).
+   Open it with ?course=MYP5_T2. Same island parts as courses/MYP4_T2.js (the key is at the top of that file).
+
+   The Shrink Lab is shared with MYP 2 (courses/MYP2_T2.js): same maps and places, different words and harder questions.
+   Vocabulary comes from the grade 10 lessons 1–4 (school_data/exports/materials/MYP5_T2/vocab and the unit plan):
+   diploid, haploid, tetrad, chiasma, crossing over, cytokinesis, allele, dominant, recessive, Punnett grid. */
+window.VOYAGE = {
+  id: 'myp5-t2', grade: 5,
+  course: 'MYP 5 Sciences',
+  world: 'Coded to Continue · Inheritance',
+  hearts: 3,
+  playtest: true,
+  stopSeconds: 30,
+  feedback: [
+    { id: 'fun', q: 'How fun was this, from 1 (boring) to 5 (loved it)?', scale: 5 },
+    { id: 'best', q: 'What was the best part?' },
+    { id: 'worst', q: 'What was the most boring or annoying part?' },
+    { id: 'add', q: 'If you could add one thing to the game, what would it be?' }
+  ],
+
+  islands: [
+    {
+      id: 'L04', lessons: '4', name: 'the Shrink Lab', theme: 'cell', map: 'harbour', start: [15, 17],
+      brief: 'Mitosis: one diploid cell makes two identical diploid cells, for growth and repair. Meiosis: homologous pairs cross over and separate, then the chromatids separate, giving four different haploid gametes. Two gametes make a diploid zygote. A Punnett grid crosses the parents’ gametes to predict genotype and phenotype ratios; a small sample rarely matches the prediction exactly.',
+      words: ['diploid', 'haploid', 'tetrad', 'chiasma', 'crossing over', 'cytokinesis', 'allele', 'dominant', 'recessive', 'homozygous', 'heterozygous', 'genotype', 'phenotype', 'Punnett grid'],
+      pages: 'Sciences MYP 4 and 5 textbook, chapter 9, pages 238–251',
+      reading: { title: 'From one cell to the next generation', minSeconds: 60, paras: [
+        'Mitosis keeps the chromosome number. In interphase the DNA is copied, so each chromosome is two sister chromatids. In prophase the nuclear membrane breaks down and the chromosomes condense. In metaphase they line up singly on the equator. In anaphase spindle fibres pull the sister chromatids to opposite poles. Telophase builds two nuclei, and cytokinesis divides the cytoplasm. Result: two identical diploid (2n) cells, for growth and repair.',
+        'Meiosis halves it. In meiosis I the homologous chromosomes pair up side by side as a tetrad and swap sections at a chiasma: crossing over. Then the PAIRS are pulled apart, so the number halves. In meiosis II the sister chromatids are pulled apart. Result: four haploid (n) gametes, all genetically different.',
+        'Two haploid gametes join at fertilisation to make a diploid zygote. That is why a human sperm and egg carry 23 chromosomes each, not 46.',
+        'Alleles are versions of a gene. A dominant allele (P) is expressed with one copy; a recessive allele (p) only with two. PP and pp are homozygous; Pp is heterozygous. The genotype is the alleles; the phenotype is the trait you see.',
+        'A Punnett grid puts one parent’s gametes across the top and the other’s down the side. For Pp × Pp the grid gives PP, Pp, Pp, pp: a 1:2:1 genotype ratio and a 3:1 phenotype ratio.',
+        'A grid predicts probabilities, not exact counts. Toss a coin 10 times and you rarely get exactly 5 heads; with 1000 tosses you get close to half. Small families, like small samples, often miss the predicted ratio. And if one phenotype survives better, its allele becomes more common in the population each generation: its allele frequency rises.'
+      ], source: 'Lessons 3 and 4 · Sciences MYP 4 and 5, chapter 9' },
+      palQ: { q: 'Fizz wants to know: Fizz’s body cells are diploid. What does that mean?', c: ['Two sets of chromosomes (2n)', 'One set of chromosomes (n)', 'No chromosomes', 'Four sets of chromosomes'], a: 0, hint: 'Di- means two.' },
+      people: [
+        { crew: 'kenji', at: [15, 14], facing: 'down', briefing: true,
+          lines: ['Welcome to the Shrink Lab. I run the microscopes.', 'The phase monsters inside our sample cell have broken out of their phases. A couple of meiosis monsters got in too.', 'Read the logbook first. Then go into the lab, step onto the microscope stage, and shrink down.'] },
+        { crew: 'pip', at: [6, 9], facing: 'right',
+          lines: ['Each mitosis monster drops a phase card. The sorting door wants them in order.', 'The pea garden out the back is where the Punnett grids are. The gardener swears her plants follow the maths. Mostly.'] }
+      ],
+      pal: [8, 11],
+      props: [{ kind: 'microscope', at: [12, 4] }, { kind: 'bush', at: [26, 9] }, { kind: 'bush', at: [20, 13] }],
+      things: [
+        { id: 'gardensign', at: [19, 11], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Flower colour: P (purple) is dominant to p (white).', 'Scribbled underneath: “Last year 4 seeds from two purple parents gave 4 purple plants. Does that prove anything?”'] }
+      ],
+      glass: [[4, 8], [27, 11], [11, 14], [22, 14], [16, 3]],
+      potions: [[7, 13]],
+      missions: [
+        { id: 'cross', kind: 'punnett', at: [23, 10], station: 'forge', crew: 'kenji',
+          title: 'Cross two purple plants', p1: 'Pp', p2: 'Pp', key: { P: 'purple (dominant)', p: 'white (recessive)' },
+          prompt: 'Both parents are heterozygous purple plants (Pp). Build the Punnett grid.',
+          hint: 'Each box takes the allele above it and the allele beside it. Write the dominant allele first: Pp, not pP.',
+          then: { q: 'What phenotype ratio does this grid predict?', c: ['3 purple : 1 white', '1 purple : 1 white', '1 purple : 2 white', 'all purple'], a: 0, hint: 'Any box with at least one P is purple.' },
+          makes: 'Pp × Pp grid' },
+        { id: 'testcross', kind: 'punnett', at: [21, 12], station: 'beacon', crew: 'kenji',
+          title: 'The test cross', p1: 'Pp', p2: 'pp', key: { P: 'purple', p: 'white' },
+          prompt: 'A purple plant could be PP or Pp. Cross it with a white plant (pp). Here’s the grid if the purple parent is Pp.',
+          hint: 'Parent 2 can only give p. So every box has a p from the side.',
+          then: { q: 'The real offspring were about half white. What was the purple parent’s genotype?', c: ['Pp', 'PP', 'pp', 'You can’t tell from offspring'], a: 0, hint: 'A PP parent can only give P. Could white offspring appear then?' },
+          makes: 'Test cross grid' }
+      ],
+      stops: [
+        { id: 'ratios', at: [19, 9], title: 'Logbook stop: prediction vs reality', minSeconds: 30, minChars: 60,
+          task: 'Think about the coin practical and the garden sign.',
+          ask: 'Two Pp plants have only 4 offspring, and all 4 are purple. Does this disprove the 3:1 prediction? Explain using probability and sample size.',
+          frame: 'It does / does not disprove it, because ___. With a bigger sample ___' }
+      ],
+      fog: [
+        { name: 'Allele Imp', kind: 'chromo', at: [5, 12], crew: 'pip', story: 'One copy of me and I show. I don’t need backup.', q: 'An allele that is expressed with only one copy is…', c: ['dominant', 'recessive', 'homozygous', 'haploid'], a: 0, hint: 'It dominates.' },
+        { name: 'Frequency Phantom', kind: 'cellblob', at: [25, 8], crew: 'kenji', story: 'Every winter the white-furred hares survive and the brown ones don’t. Watch what happens to my numbers.', q: 'If one phenotype survives better each generation, what happens to its allele frequency?', c: ['It rises', 'It falls', 'It stays exactly the same', 'It drops to zero'], a: 0, hint: 'Survivors pass their alleles on.' }
+      ],
+      doors: [
+        { id: 'lab-door', at: [9, 5], out: [9, 6], enter: 'lab', look: 'none', name: 'the Shrink Lab' }
+      ],
+      rooms: {
+        lab: {
+          name: 'the Shrink Lab', map: 'room', start: [6, 8],
+          enterLine: 'That’s the shrink microscope. Stand in front of the stage and step on.', enterCrew: 'mira',
+          props: [{ kind: 'microscope', at: [6, 1] }, { kind: 'shelf', at: [1, 1] }, { kind: 'table', at: [10, 1] }, { kind: 'plant', at: [12, 4] }, { kind: 'table', at: [1, 5] }],
+          people: [
+            { crew: 'mira', at: [9, 5], facing: 'left',
+              lines: ['A human egg cell has 23 chromosomes. A skin cell has 46.', 'So which division made each one? Keep that in mind when you meet the monsters in there.'] }
+          ],
+          glass: [[2, 8], [12, 8]],
+          stops: [
+            { id: 'meiosis8', at: [11, 6], title: 'Logbook stop: 2n = 8', minSeconds: 30, minChars: 50,
+              task: 'A cell with 2n = 8 goes through meiosis.',
+              ask: 'How many chromosomes are in each gamete, and why are the four gametes not identical?',
+              frame: 'Each gamete has ___ chromosomes because ___. They differ because ___' }
+          ],
+          doors: [
+            { id: 'lab-exit', at: [6, 9], exit: true, look: 'doorway' },
+            { id: 'shrink', at: [6, 3], out: [6, 4], enter: true, look: 'none', name: 'the microscope stage' }
+          ]
+        }
+      },
+      inside: {
+        name: 'the inside of a cell', map: 'cell', start: [2, 18],
+        props: [{ kind: 'nucleus', at: [10, 6] }],
+        enterLine: 'We’re inside a diploid cell. The nucleus is that purple dome. Mitosis monsters first, then the meiosis pair at the bottom.', enterCrew: 'pip',
+        glass: [[8, 2], [27, 10], [2, 8], [20, 17]],
+        potions: [[27, 2]],
+        pieces: [
+          { id: 'I', label: 'I', name: 'interphase card' },
+          { id: 'P', label: 'P', name: 'prophase card' },
+          { id: 'M', label: 'M', name: 'metaphase card' },
+          { id: 'A', label: 'A', name: 'anaphase card' },
+          { id: 'T', label: 'T', name: 'telophase card' }
+        ],
+        missions: [
+          { id: 'order', kind: 'assemble', at: [5, 17], station: 'beacon', crew: 'pip',
+            title: 'The sorting door', prompt: 'Put the mitosis phase cards in order.',
+            need: ['I', 'P', 'M', 'A', 'T'], ordered: true, orderHint: 'First on the left.',
+            hint: 'Copy, condense, equator, poles, two nuclei. Press R to reopen the reading.',
+            then: { q: 'A 2n = 4 cell goes through mitosis. How many chromosomes are in each daughter cell?', c: ['4', '2', '8', '1'], a: 0, hint: 'Mitosis keeps the number the same.' },
+            makes: 'Mitosis model' }
+        ],
+        doors: [{ id: 'unshrink', at: [2, 19], out: [2, 18], enter: 'lab', look: 'ladder', name: 'the way back up the microscope' }],
+        fog: [
+          { name: 'Inny the Interphase', kind: 'chromo', drops: 'I', at: [4, 12], crew: 'mira', story: 'Everyone says I’m resting. I’ve replicated every DNA molecule in this nucleus. Long thin threads everywhere. Exhausting.', q: 'What happens in interphase, before mitosis begins?', c: ['The DNA is copied, making two sister chromatids per chromosome', 'The chromosomes line up on the equator', 'The cell divides into four', 'Crossing over happens'], a: 0, hint: 'The cell needs two of everything before it can split.' },
+          { name: 'Pro the Prophase', kind: 'chromo', drops: 'P', at: [5, 4], crew: 'mira', story: 'My nuclear membrane just fell apart around me. Finally condensed enough for you to see me.', q: 'Which of these happens in prophase?', c: ['The nuclear membrane breaks down and chromosomes condense', 'Sister chromatids reach the poles', 'Two nuclei form', 'The cytoplasm divides'], a: 0, hint: 'Pro = before. Getting ready.' },
+          { name: 'Meta the Metaphase', kind: 'chromo', drops: 'M', at: [16, 4], crew: 'pip', story: 'On the equator. Single file. Spindle fibres, grab a centromere each and hold.', q: 'In mitosis metaphase, the chromosomes line up…', c: ['singly on the equator', 'in homologous pairs on the equator', 'at the poles', 'inside the nucleus'], a: 0, hint: 'Pairs line up together only in meiosis I.' },
+          { name: 'Ana the Anaphase', kind: 'chromo', drops: 'A', at: [25, 8], crew: 'pip', story: 'The spindle fibres pulled me from my sister chromatid at the centromere. Identical twins, torn to opposite poles.', q: 'What is separated in anaphase of mitosis?', c: ['Sister chromatids', 'Homologous pairs', 'Gametes', 'Nuclei'], a: 0, hint: 'Ana’s story says who she was pulled away from.' },
+          { name: 'Telo the Telophase', kind: 'chromo', drops: 'T', at: [24, 13], crew: 'mira', story: 'Two nuclear membranes, rebuilt from scratch. Two homes. Somebody has to do it.', q: 'What happens in telophase?', c: ['Two nuclei form, one at each pole', 'The DNA is copied', 'Chromosomes condense', 'Crossing over'], a: 0, hint: 'Tel- means end.' },
+          { name: 'Kinesis', kind: 'cellblob', at: [15, 16], crew: 'kenji', hp: 3, story: 'Telophase builds the nuclei and takes the credit. I do the real work: I split the whole cytoplasm in two.', q: 'What is cytokinesis?', c: ['Division of the cytoplasm into two cells', 'Copying of DNA', 'Pairing of homologous chromosomes', 'Joining of two gametes'], a: 0, hint: 'Cyto = cell. Kinesis = movement.' },
+          { name: 'The Crossover Twins', kind: 'chromo', at: [21, 16], crew: 'mira', story: 'We lay side by side as a tetrad and swapped tips at a chiasma. Now we argue about whose DNA is whose.', q: 'Why does crossing over matter?', c: ['It mixes alleles between homologous chromosomes, so every gamete is different', 'It doubles the chromosome number', 'It repairs damaged DNA', 'It only happens in mitosis'], a: 0, hint: 'Brothers and sisters are not identical. Why?' },
+          { name: 'Hal the Haploid', kind: 'chromo', at: [9, 16], crew: 'kenji', story: 'I used to be part of a diploid cell. Now I’m haploid: one set. Half of what I was. Don’t laugh.', q: 'Why must gametes be haploid?', c: ['So that two gametes make a diploid zygote, not double the number', 'So they can divide by mitosis', 'Because they have no DNA', 'So that they are identical'], a: 0, hint: 'Sperm 46 + egg 46 = 92? Why not?' }
+        ]
+      },
+      boss: { name: 'The Pea Baron', at: [15, 11], crew: 'kenji', q: 'Two purple pea plants have about 1 white offspring in every 4. What are the parents’ genotypes?', c: ['Pp and Pp', 'PP and pp', 'PP and Pp', 'pp and pp'], a: 0, hint: 'White needs pp, so both parents must carry p.' }
+    }
+  ]
+};

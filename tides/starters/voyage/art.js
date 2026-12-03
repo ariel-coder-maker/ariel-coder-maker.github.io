@@ -151,6 +151,34 @@ window.VoyageArt = (function () {
       x.fillStyle = '#e8ecf6'; x.fillRect(cx - 12, oy + 17 + bob, 24, 6);
       x.fillStyle = '#ffc845'; x.beginPath(); x.moveTo(cx + 2, oy + 24); x.lineTo(cx - 2, oy + 29); x.lineTo(cx + 1, oy + 29); x.lineTo(cx - 1, oy + 33); x.lineTo(cx + 4, oy + 27); x.lineTo(cx + 1, oy + 27); x.closePath(); if (frame !== 1) x.fill();
       if (dir !== 'up') { eye(cx - 4, oy + 17 + bob, 2.4); eye(cx + 4, oy + 17 + bob, 2.4); x.strokeStyle = INK; x.beginPath(); x.moveTo(cx - 7, oy + 13 + bob); x.lineTo(cx - 2, oy + 15 + bob); x.moveTo(cx + 7, oy + 13 + bob); x.lineTo(cx + 2, oy + 15 + bob); x.stroke(); }
+    } else if (kind === 'chromo') {   // cell: an X-shaped chromosome (two sister chromatids joined at the centromere)
+      var wig = frame === 1 ? 0 : (frame - 1) * 1.5;
+      x.lineCap = 'round'; x.strokeStyle = INK; x.lineWidth = 9;
+      x.beginPath(); x.moveTo(cx - 9 - wig, oy + 6 + bob); x.lineTo(cx + 9 - wig, oy + 28); x.moveTo(cx + 9 + wig, oy + 6 + bob); x.lineTo(cx - 9 + wig, oy + 28); x.stroke();
+      x.lineWidth = 6; x.strokeStyle = '#9b6cff'; x.beginPath(); x.moveTo(cx - 9 - wig, oy + 6 + bob); x.lineTo(cx + 9 - wig, oy + 28); x.stroke();
+      x.strokeStyle = '#ff7ab8'; x.beginPath(); x.moveTo(cx + 9 + wig, oy + 6 + bob); x.lineTo(cx - 9 + wig, oy + 28); x.stroke();
+      x.lineCap = 'butt'; x.lineWidth = 1.5; x.fillStyle = '#ffc845'; x.beginPath(); x.arc(cx, oy + 17 + bob / 2, 3, 0, 7); x.fill(); x.stroke();
+      if (dir !== 'up') { eye(cx - 6, oy + 11 + bob, 2.4); eye(cx + 6, oy + 11 + bob, 2.4); }
+    } else if (kind === 'cellblob') {   // cell: a whole cell, pinching in two
+      var pinch = frame === 1 ? 0 : 1.5;
+      x.fillStyle = '#9fe0b0'; x.beginPath(); x.ellipse(cx - 6, oy + 18 + bob, 9, 10 - pinch, 0, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.ellipse(cx + 6, oy + 18 + bob, 9, 10 - pinch, 0, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#9fe0b0'; x.fillRect(cx - 6, oy + 11 + bob, 12, 14);
+      x.fillStyle = '#5a3f9a'; x.beginPath(); x.arc(cx - 7, oy + 20 + bob, 3, 0, 7); x.fill(); x.beginPath(); x.arc(cx + 7, oy + 20 + bob, 3, 0, 7); x.fill();
+      if (dir !== 'up') { eye(cx - 4, oy + 13 + bob, 2.4); eye(cx + 4, oy + 13 + bob, 2.4); }
+    } else if (kind === 'food') {   // body: a lump of half-chewed food
+      x.fillStyle = '#c99a5b'; x.beginPath(); x.moveTo(cx - 11, oy + 26); x.quadraticCurveTo(cx - 13, oy + 10 + bob, cx - 3, oy + 8 + bob); x.quadraticCurveTo(cx + 4, oy + 4 + bob, cx + 10, oy + 11 + bob); x.quadraticCurveTo(cx + 14, oy + 20, cx + 10, oy + 26); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#a8763a'; [[-5, 20], [4, 22], [6, 14], [-7, 13]].forEach(function (d) { x.beginPath(); x.arc(cx + d[0], oy + d[1] + bob, 1.8, 0, 7); x.fill(); });
+      x.fillStyle = '#f6eedd'; x.fillRect(cx - 2, oy + 22 + bob, 3, 2);
+      if (dir !== 'up') { eye(cx - 4, oy + 14 + bob, 2.4); eye(cx + 4, oy + 14 + bob, 2.4); }
+    } else if (kind === 'organ') {   // body: a grumpy organ (liver red-brown)
+      x.fillStyle = '#9a3b3b'; x.beginPath(); x.moveTo(cx - 12, oy + 14 + bob); x.quadraticCurveTo(cx - 6, oy + 5 + bob, cx + 8, oy + 7 + bob); x.quadraticCurveTo(cx + 14, oy + 10 + bob, cx + 11, oy + 18 + bob); x.quadraticCurveTo(cx + 2, oy + 28, cx - 10, oy + 24); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,.3)'; x.beginPath(); x.ellipse(cx - 3, oy + 11 + bob, 4, 2, -0.3, 0, 7); x.fill();
+      if (dir !== 'up') { eye(cx - 4, oy + 16 + bob, 2.4); eye(cx + 4, oy + 15 + bob, 2.4); x.beginPath(); x.moveTo(cx - 7, oy + 11 + bob); x.lineTo(cx - 2, oy + 13 + bob); x.moveTo(cx + 7, oy + 10 + bob); x.lineTo(cx + 2, oy + 12 + bob); x.stroke(); }
+    } else if (kind === 'electron') {   // sky: a spare electron, fizzing with negative charge
+      x.fillStyle = 'rgba(111,195,255,.35)'; x.beginPath(); x.arc(cx, oy + 17 + bob, 13, 0, 7); x.fill();
+      x.fillStyle = '#6fc3ff'; x.beginPath(); x.arc(cx, oy + 17 + bob, 9, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = '#ffffff'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - 3, oy + 22 + bob); x.lineTo(cx + 3, oy + 22 + bob); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5;
+      if (dir !== 'up') { eye(cx - 3, oy + 15 + bob, 2.2); eye(cx + 3, oy + 15 + bob, 2.2); }
     } else if (kind === 'raptor') {   // jungle: a small, snappy dinosaur
       var step = frame === 1 ? 0 : (frame - 1) * 2, face = dir === 'left' ? -1 : 1;
       x.fillStyle = '#4f9a3c'; x.beginPath(); x.moveTo(cx - face * 6, oy + 18 + bob); x.lineTo(cx - face * 15, oy + 13 + bob); x.lineTo(cx - face * 6, oy + 22 + bob); x.closePath(); x.fill(); x.stroke();
@@ -177,7 +205,7 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron'];
   /* ---------- island themes ----------
      island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
      jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)
@@ -186,7 +214,9 @@ window.VoyageArt = (function () {
     sea: { bg: '#1b5f8c' },
     reef: { bg: '#0d3b66', wash: [0x1a6fa0, 0.16], fog: 0x58b8c8, monsters: ['jelly', 'crab'] },
     sky: { bg: '#8fd3ff', wash: [0xfff2d8, 0.08], fog: 0xf4e6ff, monsters: ['cloudling', 'bat'] },
-    jungle: { bg: '#2f6b5a', wash: [0x1f5a2a, 0.12], fog: 0x9ac79a, monsters: ['raptor', 'mite'] }
+    jungle: { bg: '#2f6b5a', wash: [0x1f5a2a, 0.12], fog: 0x9ac79a, monsters: ['raptor', 'mite'] },
+    body: { bg: '#1b5f8c', fog: 0xffc2d1, monsters: ['food', 'organ'] },   // inside a body: pink walls and floors indoors, the normal island outside
+    cell: { bg: '#1b5f8c', fog: 0xbfe9ff, monsters: ['chromo', 'cellblob'] }   // shrunk inside a cell: cytoplasm floor, membrane walls, mitochondria
   };
   function themeTile(x, i, theme) {
     var o = i * T, fill = function (c) { x.fillStyle = c; x.fillRect(o, 0, T, T); };
@@ -210,6 +240,22 @@ window.VoyageArt = (function () {
         case 0: fill('#8fd3ff'); cloud(10, 10, 0.8); cloud(24, 24, 0.6); return true;
         case 1: fill('#bfe8ff'); cloud(16, 18, 1); return true;
         case 2: fill('#f4f8ff'); dots(x, o, '#d6e6f8', 10, 31); return true;
+      }
+    } else if (theme === 'body') {   // indoor tiles only: : floor, W wall, K organ lump, Y glowing wall, * villi
+      switch (i) {
+        case 14: fill('#e8939f'); dots(x, o, '#d77786', 8, 17); dots(x, o, '#f4b3bd', 6, 5); return true;
+        case 15: fill('#7a2433'); x.fillStyle = '#93303f'; rr(x, null, o + 2, 3, 13, 10, 5); x.fill(); rr(x, null, o + 17, 9, 13, 10, 5); x.fill(); rr(x, null, o + 5, 20, 14, 9, 5); x.fill(); return true;
+        case 16: fill('#e8939f'); rr(x, '#a8324a', o + 3, 5, 26, 22, 10); x.strokeStyle = INK; x.lineWidth = 2; x.stroke(); blob(12, 12, 3, '#c95a6c'); return true;
+        case 17: fill('#7a2433'); x.fillStyle = 'rgba(255,200,120,.35)'; x.beginPath(); x.arc(o + 16, 14, 13, 0, 7); x.fill(); blob(16, 14, 5, '#ffd27a'); return true;
+        case 18: fill('#e8939f'); [[6, 0], [16, 1], [26, 0]].forEach(function (v) { rr(x, '#f7c0c8', o + v[0] - 4, 6 + v[1], 8, 26, 4); x.strokeStyle = '#c95a6c'; x.lineWidth = 1.5; x.stroke(); x.strokeStyle = '#d33a4a'; x.beginPath(); x.moveTo(o + v[0], 30); x.lineTo(o + v[0], 12 + v[1]); x.stroke(); }); return true;
+      }
+    } else if (theme === 'cell') {   // indoor tiles only: : cytoplasm, W membrane, K ribosome cluster, Y membrane pore, * mitochondrion
+      switch (i) {
+        case 14: fill('#bfe3f2'); dots(x, o, '#9fd0e6', 7, 13); dots(x, o, '#e4f6ff', 5, 3); return true;
+        case 15: fill('#2f8a8a'); x.fillStyle = '#4fb3a8'; for (var m = 0; m < 4; m++) { x.beginPath(); x.arc(o + 4 + m * 8, 6, 3.5, 0, 7); x.fill(); x.beginPath(); x.arc(o + 4 + m * 8, 26, 3.5, 0, 7); x.fill(); } x.strokeStyle = '#1f5f60'; x.lineWidth = 1.5; for (var m2 = 0; m2 < 4; m2++) { x.beginPath(); x.moveTo(o + 4 + m2 * 8, 10); x.lineTo(o + 4 + m2 * 8, 22); x.stroke(); } return true;
+        case 16: fill('#bfe3f2'); x.strokeStyle = '#7a6fc0'; x.lineWidth = 3; x.beginPath(); x.moveTo(o + 3, 10); x.quadraticCurveTo(o + 16, 2, o + 29, 10); x.moveTo(o + 3, 18); x.quadraticCurveTo(o + 16, 10, o + 29, 18); x.moveTo(o + 3, 26); x.quadraticCurveTo(o + 16, 18, o + 29, 26); x.stroke(); [[8, 7], [20, 6], [12, 15], [24, 14], [7, 23], [19, 22]].forEach(function (d) { blob(d[0], d[1], 2, '#3a2f80'); }); return true;
+        case 17: fill('#2f8a8a'); blob(16, 16, 7, '#bfe3f2'); x.strokeStyle = '#ffd27a'; x.lineWidth = 2; x.beginPath(); x.arc(o + 16, 16, 9, 0, 7); x.stroke(); return true;
+        case 18: fill('#bfe3f2'); rr(x, '#ff9a52', o + 3, 8, 26, 16, 8); x.strokeStyle = INK; x.lineWidth = 1.5; x.stroke(); x.strokeStyle = '#c45a1a'; x.beginPath(); x.moveTo(o + 7, 16); for (var f = 0; f < 5; f++) x.lineTo(o + 9 + f * 4, f % 2 ? 11 : 21); x.lineTo(o + 26, 16); x.stroke(); return true;
       }
     } else if (theme === 'jungle') {
       var fern = function (cx, cy, c) { x.strokeStyle = c; x.lineWidth = 2; for (var k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(o + cx, cy); x.quadraticCurveTo(o + cx + k * 5, cy - 10, o + cx + k * 8, cy - 4 - Math.abs(k) * 2); x.stroke(); } };
@@ -264,7 +310,10 @@ window.VoyageArt = (function () {
     hill:     { w: 4, h: 2, block: 'all' },
     awning:   { w: 3, h: 1, block: [] },
     bush:     { w: 1, h: 1, block: 'all' },
-    lantern:  { w: 1, h: 1, block: [] }
+    lantern:  { w: 1, h: 1, block: [] },
+    head:     { w: 7, h: 6, block: 'all' },   // the Gut Tower: a giant head, mouth door at [3, 5] of the prop
+    microscope: { w: 2, h: 3, block: 'all' },
+    nucleus:  { w: 10, h: 8, block: 'all' }   // inside the cell: the nucleus, over the Y/W block in maps/cell.js
   };
   function prop(kind) {
     var P = PROPS[kind], c = cv(P.w * T, P.h * T), x = c.getContext('2d'), W = P.w * T, H = P.h * T;
@@ -352,6 +401,38 @@ window.VoyageArt = (function () {
         x.strokeRect(0, 2, W, 14); for (var sc = 0; sc < 6; sc++) { x.fillStyle = sc % 2 ? '#f6eedd' : '#1fb5a8'; x.beginPath(); x.arc(sc * 16 + 8, 16, 8, 0, Math.PI); x.fill(); x.stroke(); } break;
       case 'bush':
         shadow(16, 28, 12, 3); blob(10, 20, 8, '#2f7d4a'); blob(22, 20, 8, '#2f7d4a'); blob(16, 14, 9, '#3f9a5c'); blob(12, 12, 2, '#ff6f61'); blob(21, 17, 2, '#ff6f61'); break;
+      case 'head': {
+        shadow(W / 2, H - 4, W / 2 - 10, 7);
+        x.fillStyle = '#d9a273'; x.beginPath(); x.ellipse(W / 2, 100, 104, 92, 0, 0, 7); x.fill(); x.stroke();   // face
+        blob(14, 104, 14, '#d9a273'); blob(W - 14, 104, 14, '#d9a273');   // ears
+        x.fillStyle = '#2a1d1a'; x.beginPath(); x.moveTo(14, 90); x.quadraticCurveTo(10, 4, W / 2, 6); x.quadraticCurveTo(W - 10, 4, W - 14, 90); x.quadraticCurveTo(W - 40, 40, W / 2, 46); x.quadraticCurveTo(40, 40, 14, 90); x.fill(); x.stroke();   // hair
+        [[78, 92], [146, 92]].forEach(function (e) { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(e[0], e[1], 18, 13, 0, 0, 7); x.fill(); x.stroke(); blob(e[0] + 3, e[1] + 2, 7, '#3b2417'); blob(e[0] + 5, e[1] - 1, 2, '#fff'); });
+        x.strokeStyle = '#a8714a'; x.lineWidth = 3; x.beginPath(); x.moveTo(112, 98); x.quadraticCurveTo(104, 120, 116, 124); x.stroke(); x.strokeStyle = INK; x.lineWidth = 2;
+        x.fillStyle = '#e88a8a'; blob(60, 128, 9, 'rgba(232,120,120,.45)'); blob(164, 128, 9, 'rgba(232,120,120,.45)');
+        x.fillStyle = '#5a1020'; x.beginPath(); x.moveTo(84, H); x.lineTo(84, 160); x.quadraticCurveTo(112, 138, 140, 160); x.lineTo(140, H); x.closePath(); x.fill(); x.stroke();   // open mouth = the door
+        x.fillStyle = '#fff'; [90, 102, 114, 126].forEach(function (t) { x.fillRect(t, 153 - (t === 102 || t === 114 ? 3 : 0), 9, 7); });
+        x.fillStyle = '#e8939f'; x.beginPath(); x.ellipse(112, H - 6, 18, 8, 0, Math.PI, 0); x.fill();   // tongue
+        break;
+      }
+      case 'nucleus': {
+        x.fillStyle = '#bfe3f2'; x.fillRect(0, 0, W, H);
+        x.fillStyle = '#c9b6ff'; x.beginPath(); x.ellipse(W / 2, H / 2, W / 2 - 6, H / 2 - 6, 0, 0, 7); x.fill();
+        x.setLineDash([10, 6]); x.lineWidth = 4; x.strokeStyle = '#6a52c0'; x.stroke(); x.setLineDash([]); x.lineWidth = 2; x.strokeStyle = INK;
+        [[60, 70], [250, 60], [90, 180], [230, 190]].forEach(function (d) { blob(d[0], d[1], 7, '#8f7ad8'); });   // nuclear pores
+        x.strokeStyle = '#7a5fd0'; x.lineWidth = 3;
+        for (var q = 0; q < 7; q++) { var sx = 70 + q * 28, sy = 90 + (q % 3) * 26; x.beginPath(); x.moveTo(sx, sy); x.bezierCurveTo(sx + 20, sy - 24, sx - 10, sy + 30, sx + 24, sy + 40); x.stroke(); }
+        blob(W / 2 + 20, H / 2 + 6, 22, '#8f6fe0'); x.lineWidth = 2; x.strokeStyle = INK; x.beginPath(); x.arc(W / 2 + 20, H / 2 + 6, 22, 0, 7); x.stroke();   // nucleolus
+        x.fillStyle = '#2b2547'; x.font = 'bold 20px sans-serif'; x.textAlign = 'center'; x.fillText('NUCLEUS', W / 2, 44);
+        break;
+      }
+      case 'microscope':
+        shadow(32, H - 6, 26, 5);
+        rr(x, '#3a3550', 6, H - 18, 52, 12, 4); x.stroke();
+        x.fillStyle = '#eef1f8'; x.fillRect(36, 28, 10, H - 46); x.strokeRect(36, 28, 10, H - 46);
+        rr(x, '#cfd6e6', 10, 52, 34, 8, 2); x.stroke();
+        x.save(); x.translate(26, 30); x.rotate(-0.35); rr(x, '#eef1f8', -6, -26, 14, 44, 4); x.stroke(); rr(x, '#3a3550', -4, -32, 10, 8, 2); x.stroke(); rr(x, '#ffc845', -3, 16, 8, 8, 2); x.stroke(); x.restore();
+        blob(20, 48, 6, 'rgba(111,208,216,.6)');
+        break;
       case 'lantern':
         x.fillStyle = '#5a3820'; x.fillRect(15, 0, 2, 8); rr(x, '#ff6f61', 9, 8, 14, 14, 6); x.stroke(); x.fillStyle = 'rgba(255,200,69,.4)'; x.beginPath(); x.arc(16, 15, 13, 0, 7); x.fill(); break;
     }

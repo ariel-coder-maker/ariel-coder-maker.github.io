@@ -140,3 +140,16 @@ html:not(.calm) #radar .rd-q { animation: rdpulse 1.2s ease-in-out infinite; }
 html.calm .hit, html.calm .hurt { animation: none; }
 .battle-log { min-height: 1.4em; font-weight: 700; margin: 4px 0; }
 html.projector .side { background: rgba(0,0,0,.04); }
+
+.punnett { border-collapse: separate; border-spacing: 6px; margin: 8px auto; }
+.punnett th { font-size: 1.3em; min-width: 40px; color: #ffc845; }
+.pcell { width: 72px; height: 60px; font-size: 1.4em; font-weight: 700; border-radius: 10px; border: 2px solid #4a4370; background: rgba(255,255,255,.08); color: inherit; cursor: pointer; }
+.pcell.fixed { opacity: .75; border-style: dashed; cursor: default; }
+.pcell:focus-visible { outline: 3px solid #ffc845; }
+.pgam { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 8px 0; }
+.pgam .prow { display: flex; gap: 6px; margin-top: 6px; }
+html.projector .pcell { border-color: #b9b4c8; background: #fff; }
+html.projector .punnett th { color: #8a5a00; }
+.kcard { background: rgba(255,255,255,.06); border-left: 4px solid #4cd07d; border-radius: 10px; padding: 8px 12px; margin: 6px 0 10px; }
+.kcard p { margin: 4px 0 0; }
+html.projector .kcard { background: rgba(0,0,0,.04); }
