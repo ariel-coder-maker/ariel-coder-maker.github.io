@@ -20,7 +20,7 @@ window.VOYAGE = {
 
   islands: [
     {
-      id: 'L04', lessons: '4', name: 'the Shrink Lab', theme: 'cell', map: 'harbour', start: [15, 17],
+      id: 'L04', lessons: '4', uses: { 3: 'review', 4: 'learning' }, name: 'the Shrink Lab', theme: 'cell', map: 'harbour', start: [15, 17],
       brief: 'Mitosis makes two daughter cells with the same chromosomes as the parent cell: for growth and repair. Meiosis makes gametes (sperm and egg) with half the chromosomes, and every gamete is different. A Punnett square uses the gametes of two parents to predict the alleles their offspring could have.',
       words: ['mitosis', 'sister chromatid', 'centromere', 'meiosis', 'gamete', 'homozygous', 'heterozygous', 'genetic variation', 'Punnett square'],
       pages: 'Sciences textbook, chapter 3, pages 80–87',
@@ -28,7 +28,7 @@ window.VOYAGE = {
         'You began as ONE cell. Now you have about 30 trillion. They came from cell division.',
         'Mitosis first. In interphase the cell copies its DNA, so each chromosome becomes two sister chromatids joined at the centromere. Then come four phases: prophase (the chromosomes get short and thick), metaphase (they line up across the middle), anaphase (centrioles pull the sister chromatids to opposite ends) and telophase (two nuclei form and the cell pinches in two).',
         'The result of mitosis: two daughter cells with the SAME chromosomes as the parent cell. That is how you grow and how a cut heals.',
-        'Meiosis is different. It makes gametes: sperm and egg cells. Each gamete gets only HALF the chromosomes, one from each pair. A human body cell has 46 chromosomes; a gamete has 23. When a sperm and an egg join, the new cell has 46 again.',
+        'Meiosis is different. It makes gametes: sperm and egg cells. Each gamete gets only HALF the chromosomes, one from each pair. One cell going through meiosis makes four gametes. A human body cell has 46 chromosomes; a gamete has 23. When a sperm and an egg join, the new cell has 46 again.',
         'Every gamete is different, because each one gets a different mix of the chromosomes. That is genetic variation, and it is why brothers and sisters are not identical.',
         'Each gene comes in versions called alleles, like B and b. Two of the same (BB or bb) is homozygous. Two different (Bb) is heterozygous. A Punnett square puts one parent’s gametes across the top and the other parent’s down the side, then fills in the boxes to show which alleles the offspring could have.'
       ], source: 'Lessons 3 and 4 · Sciences textbook, chapter 3' },
@@ -47,13 +47,13 @@ window.VOYAGE = {
       glass: [[4, 8], [27, 11], [11, 14], [22, 14], [16, 3]],
       potions: [[7, 13]],
       missions: [
-        { id: 'gametes', kind: 'punnett', gametes: true, at: [21, 12], station: 'beacon', crew: 'kenji',
+        { id: 'gametes', kind: 'punnett', gametes: true, at: [21, 12], station: 'beacon', crew: 'kenji', requires: 'Mitosis flowchart', locked: ['The garden comes after the cell. Sort the phase cards inside the cell first.'],
           title: 'Fill the gamete baskets', p1: 'Bb', p2: 'bb',
           prompt: 'Meiosis splits each pair, so every gamete gets just ONE allele of this gene. Fill in the two gametes each parent plant can make.',
           hint: 'Parent 1 is Bb. Split the pair: one gamete gets B, the other gets b.',
           then: { q: 'Parent 2 is bb. Which word describes it?', c: ['homozygous', 'heterozygous', 'a gamete', 'a phenotype'], a: 0, hint: 'Two of the SAME allele.' },
           makes: 'Gamete baskets' },
-        { id: 'square', kind: 'punnett', at: [23, 10], station: 'forge', crew: 'kenji',
+        { id: 'square', kind: 'punnett', at: [23, 10], station: 'forge', crew: 'kenji', requires: 'Mitosis flowchart', locked: ['The garden comes after the cell. Sort the phase cards inside the cell first.'],
           title: 'Your first Punnett square', p1: 'Bb', p2: 'Bb', given: [0, 3],
           prompt: 'Two Bb pea plants. Their gametes are across the top and down the side. Two boxes are done for you; fill in the other two.',
           hint: 'Each box gets the allele above it AND the allele beside it. B with b is written Bb.',
@@ -67,11 +67,12 @@ window.VOYAGE = {
           frame: 'Mitosis produces ___ cells, but meiosis produces ___ cells.' }
       ],
       fog: [
-        { name: 'Gamete Gnat', kind: 'chromo', at: [5, 12], crew: 'pip', story: 'I’m a gamete. Half the chromosomes, twice the attitude.', q: 'A human body cell has 46 chromosomes. How many does a human gamete have?', c: ['23', '46', '92', '12'], a: 0, hint: 'Meiosis gives each gamete half.' },
-        { name: 'Sibling Sprite', kind: 'cellblob', at: [25, 8], crew: 'kenji', story: 'My brother and I have the same parents. So why does he look nothing like me?', q: 'Why are brothers and sisters not identical?', c: ['Each one came from different gametes with a different mix of chromosomes', 'They have different numbers of chromosomes', 'Mitosis made them', 'Only one of them has DNA'], a: 0, hint: 'Every gamete is different. Why?' }
+        { name: 'Gamete Gnat', kind: 'chromo', at: [5, 12], crew: 'pip', tier: 2, intro: ["I’m the Gamete Gnat. A gamete! Half the chromosomes, twice the attitude.", "Meiosis made me. I’m not like the other cells around here."], more: [{q:  "Which cells are gametes?", c:  ["Sperm and egg cells", "Skin and muscle cells", "Blood cells", "All body cells"], a:  0, hint:  "The cells that join to make a baby."}, {q:  "A sperm (23 chromosomes) joins an egg (23 chromosomes). How many does the new cell have?", c:  ["46", "23", "92", "69"], a:  0, hint:  "Add them up."}], q: 'A human body cell has 46 chromosomes. How many does a human gamete have?', c: ['23', '46', '92', '12'], a: 0, hint: 'Meiosis gives each gamete half.' },
+        { name: 'Zygo the Two-Faced', kind: 'chromo', at: [13, 12], crew: 'kenji', tier: 3, intro: ["I’m Zygo. One face is B, the other face is b. Some days I’m BB, some days bb.", "I’m the toughest monster on this island. Show me you know your alleles."], q: 'A pea plant has the alleles Bb. It is…', c: ['heterozygous', 'homozygous', 'a gamete', 'a chromosome'], a: 0, hint: 'Two DIFFERENT alleles.', more: [{q:  "Which of these is homozygous?", c:  ["BB", "Bb", "bB", "B"], a:  0, hint:  "Two of the SAME allele."}, {q:  "What does a Punnett square show?", c:  ["Which alleles the offspring could have", "How fast a cell divides", "How many chromosomes a cell has", "The phases of mitosis"], a:  0, hint:  "It predicts the offspring."}, {q:  "In a Punnett square, where do the parents’ gametes go?", c:  ["One parent across the top, the other down the side", "Both in the middle boxes", "Both across the top", "Nowhere: you only write the offspring"], a:  0, hint:  "Rows and columns."}] },
+        { name: 'Sibling Sprite', kind: 'cellblob', at: [25, 8], crew: 'kenji', tier: 2, intro: ["I’m the Sibling Sprite. My brother and I have the same parents.", "So why does he look nothing like me? Help me work it out."], more: [{q:  "Every gamete from the same parent is a little different. This is called…", c:  ["genetic variation", "mitosis", "a Punnett square", "interphase"], a:  0, hint:  "It makes brothers and sisters different."}, {q:  "How many alleles of each gene does a gamete carry?", c:  ["One", "Two", "Four", "None"], a:  0, hint:  "Meiosis splits each pair."}], q: 'Why are brothers and sisters not identical?', c: ['Each one came from different gametes with a different mix of chromosomes', 'They have different numbers of chromosomes', 'Mitosis made them', 'Only one of them has DNA'], a: 0, hint: 'Every gamete is different. Why?' }
       ],
       doors: [
-        { id: 'lab-door', at: [9, 5], out: [9, 6], enter: 'lab', look: 'none', name: 'the Shrink Lab' }
+        { id: 'lab-door', at: [9, 5], out: [9, 6], enter: 'lab', look: 'none', name: 'the Shrink Lab', after: true, crew: 'kenji', locked: 'Lab rules: clear the monsters out here first.' }
       ],
       rooms: {
         lab: {
@@ -91,7 +92,7 @@ window.VOYAGE = {
           ],
           doors: [
             { id: 'lab-exit', at: [6, 9], exit: true, look: 'doorway' },
-            { id: 'shrink', at: [6, 3], out: [6, 4], enter: true, look: 'none', name: 'the microscope stage' }
+            { id: 'shrink', at: [6, 3], out: [6, 4], enter: true, look: 'none', name: 'the microscope stage', after: true, crew: 'mira', locked: 'The shrink beam only works once the lab work is done.' }
           ]
         }
       },
@@ -118,14 +119,14 @@ window.VOYAGE = {
         ],
         doors: [{ id: 'unshrink', at: [2, 19], out: [2, 18], enter: 'lab', look: 'ladder', name: 'the way back up the microscope' }],
         fog: [
-          { name: 'Inny the Interphase', kind: 'chromo', drops: 'I', at: [4, 12], crew: 'mira', story: 'Everyone thinks I’m resting. I’m NOT. I’ve been copying every chromosome in this nucleus all day!', q: 'What happens to the DNA in interphase?', c: ['It is copied', 'It is split into gametes', 'It leaves the cell', 'It is destroyed'], a: 0, hint: 'Before a cell can split in two, it needs two of everything.' },
-          { name: 'Pro the Prophase', kind: 'chromo', drops: 'P', at: [5, 4], crew: 'mira', story: 'Look at me! Short and thick at last. Two copies of me, joined in the middle.', q: 'The two identical copies of a copied chromosome are called…', c: ['sister chromatids', 'gametes', 'alleles', 'daughter cells'], a: 0, hint: 'Sisters: identical, and joined at the centromere.' },
-          { name: 'Meta the Metaphase', kind: 'chromo', drops: 'M', at: [16, 4], crew: 'pip', story: 'Line UP! Across the middle! Everybody! Single file!', q: 'In which phase do the chromosomes line up across the middle of the cell?', c: ['Metaphase', 'Prophase', 'Anaphase', 'Telophase'], a: 0, hint: 'M for middle.' },
-          { name: 'Ana the Anaphase', kind: 'chromo', drops: 'A', at: [25, 8], crew: 'pip', story: 'They pulled me away from my sister chromatid. We were exactly the same, and now she’s at the other end of the cell. I miss her.', q: 'In anaphase, what pulls the sister chromatids to opposite ends of the cell?', c: ['The centrioles at each end', 'The nucleus', 'The gametes', 'Nothing: they float apart'], a: 0, hint: 'Something sits at each end of the cell and pulls.' },
-          { name: 'Telo the Telophase', kind: 'chromo', drops: 'T', at: [24, 13], crew: 'mira', story: 'Two new nuclei. Two new homes. Then this whole cell pinches in two. Somebody has to do it.', q: 'What forms in telophase?', c: ['Two nuclei, then two daughter cells', 'Four gametes', 'One giant nucleus', 'A new chromosome'], a: 0, hint: 'The cell is almost finished: one becomes two.' }
+          { name: 'Inny the Interphase', kind: 'chromo', drops: 'I', at: [4, 12], crew: 'mira', tier: 1, intro: ["I’m Inny, the Interphase. Everyone thinks I’m resting.", "I’m NOT. I’ve been copying every chromosome in this nucleus all day!"], more: [{q:  "Why does a cell copy its DNA before it divides?", c:  ["So each new cell gets a full set of chromosomes", "So the cell can grow a tail", "So the DNA can leave the cell", "So it can make gametes"], a:  0, hint:  "Two new cells need two full sets."}], q: 'What happens to the DNA in interphase?', c: ['It is copied', 'It is split into gametes', 'It leaves the cell', 'It is destroyed'], a: 0, hint: 'Before a cell can split in two, it needs two of everything.' },
+          { name: 'Pro the Prophase', kind: 'chromo', drops: 'P', at: [5, 4], crew: 'mira', tier: 1, intro: ["I’m Pro, the Prophase. Look at me: short and thick at last!", "Two copies of me, joined in the middle. That’s the first phase of mitosis."], more: [{q:  "What happens to the chromosomes in prophase?", c:  ["They get short and thick", "They line up across the middle", "They are pulled apart", "Two nuclei form around them"], a:  0, hint:  "Pro is the first phase. They get ready."}], q: 'The two identical copies of a copied chromosome are called…', c: ['sister chromatids', 'gametes', 'alleles', 'daughter cells'], a: 0, hint: 'Sisters: identical, and joined at the centromere.' },
+          { name: 'Meta the Metaphase', kind: 'chromo', drops: 'M', at: [16, 4], crew: 'pip', tier: 1, intro: ["Meta here, the Metaphase. Line UP! Across the middle! Everybody!", "I keep the chromosomes in a neat line, ready to be pulled apart."], more: [{q:  "Which phase comes straight after metaphase?", c:  ["Anaphase", "Prophase", "Telophase", "Interphase"], a:  0, hint:  "P, M, A, T."}], q: 'In which phase do the chromosomes line up across the middle of the cell?', c: ['Metaphase', 'Prophase', 'Anaphase', 'Telophase'], a: 0, hint: 'M for middle.' },
+          { name: 'Ana the Anaphase', kind: 'chromo', drops: 'A', at: [25, 8], crew: 'pip', tier: 1, intro: ["I’m Ana, the Anaphase.", "They pulled me away from my sister chromatid. We were exactly the same, and now she’s at the other end of the cell.", "I miss her."], more: [{q:  "After anaphase, what does each end of the cell have?", c:  ["The same set of chromosomes as the other end", "Half as many chromosomes as the other end", "No chromosomes", "All the chromosomes"], a:  0, hint:  "Sister chromatids are identical."}], q: 'In anaphase, what pulls the sister chromatids to opposite ends of the cell?', c: ['The centrioles at each end', 'The nucleus', 'The gametes', 'Nothing: they float apart'], a: 0, hint: 'Something sits at each end of the cell and pulls.' },
+          { name: 'Telo the Telophase', kind: 'chromo', drops: 'T', at: [24, 13], crew: 'mira', tier: 1, intro: ["I’m Telo, the Telophase. Two new nuclei. Two new homes.", "Then this whole cell pinches in two. Somebody has to do it."], more: [{q:  "Which two jobs does mitosis do in your body?", c:  ["Growth and repair", "Making sperm and eggs", "Digesting food", "Carrying oxygen"], a:  0, hint:  "How does a cut heal?"}], q: 'What forms in telophase?', c: ['Two nuclei, then two daughter cells', 'Four gametes', 'One giant nucleus', 'A new chromosome'], a: 0, hint: 'The cell is almost finished: one becomes two.' }
         ]
       },
-      boss: { name: 'The Half-Set Hydra', at: [15, 11], crew: 'kenji', q: 'Which kind of cell division makes gametes, each with half the chromosomes and each one different?', c: ['Meiosis', 'Mitosis', 'Interphase', 'Binary fission'], a: 0, hint: 'Mitosis copies. The other one halves and mixes.' }
+      boss: { name: 'The Half-Set Hydra', at: [15, 11], crew: 'kenji', q: 'Which kind of cell division makes gametes, each with half the chromosomes and each one different?', c: ['Meiosis', 'Mitosis', 'Interphase', 'Binary fission'], a: 0, hint: 'Mitosis copies. The other one halves and mixes.', intro: ["I am the Half-Set Hydra. Cut one head and I split into half-sets!", "Every gamete in this garden answers to me. Prove you know the difference between the two divisions."], more: [{q:  "One cell goes through meiosis. How many gametes does it make, and are they the same?", c:  ["Four, and all different", "Two, and identical", "Four, and identical", "One, the same as the parent"], a:  0, hint:  "Meiosis halves and mixes."}, {q:  "Two Bb parents. In a Punnett square, how many of the 4 boxes are bb?", c:  ["1 of 4", "2 of 4", "3 of 4", "0 of 4"], a:  0, hint:  "Only one box gets b from both parents."}, {q:  "Why does a gamete have only half the chromosomes?", c:  ["So the cell made when sperm and egg join has the full number again", "So it can swim faster", "Because it lost the other half", "So it can do mitosis"], a:  0, hint:  "23 + 23 = ?"}, {q:  "Which kind of cell division heals a cut on your knee?", c:  ["Mitosis", "Meiosis", "Fertilisation", "A Punnett square"], a:  0, hint:  "New cells, same as the old ones."}] }
     }
   ]
 };

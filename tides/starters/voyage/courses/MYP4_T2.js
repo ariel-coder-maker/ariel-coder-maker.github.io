@@ -290,13 +290,13 @@ window.VOYAGE = {
       glass: [[3, 6], [27, 5], [13, 3], [23, 15], [7, 15]],
       potions: [[6, 13]],
       pieces: [
-        { id: 'tK', label: 'K', name: 'Kingdom card', at: [5, 4] },
-        { id: 'tP', label: 'P', name: 'Phylum card', at: [25, 6] },
+        { id: 'tK', label: 'K', name: 'Kingdom card' },
+        { id: 'tP', label: 'P', name: 'Phylum card' },
         { id: 'tC', label: 'C', name: 'Class card' },
         { id: 'tO', label: 'O', name: 'Order card' },
         { id: 'tF', label: 'F', name: 'Family card' },
-        { id: 'tG', label: 'G', name: 'Genus card', at: [10, 14] },
-        { id: 'tS', label: 'S', name: 'Species card', at: [20, 14] }
+        { id: 'tG', label: 'G', name: 'Genus card' },
+        { id: 'tS', label: 'S', name: 'Species card' }
       ],
       missions: [
         { id: 'ladder', kind: 'assemble', at: [9, 12], station: 'beacon', crew: 'pip',
@@ -305,7 +305,7 @@ window.VOYAGE = {
           hint: 'King Philip Came Over For Good Soup. Press R to reopen the reading.',
           then: { q: 'Which level holds the FEWEST kinds of organism?', c: ['Species', 'Kingdom', 'Class', 'Family'], a: 0, hint: 'The ladder gets narrower as you go down.' },
           makes: 'Taxonomy ladder' },
-        { id: 'idkey', kind: 'key', at: [15, 7], station: 'forge', crew: 'kenji',
+        { id: 'idkey', kind: 'key', at: [15, 7], station: 'forge', crew: 'kenji', requires: 'Taxonomy ladder', locked: ['Build the taxonomy ladder first. You can’t key anything out without knowing the levels.'],
           title: 'Key out the mystery animals',
           key: { start: 'k1',
             k1: [['Has feathers', '=Pavo muticus (green peafowl)'], ['Has no feathers', 'k2']],
@@ -333,13 +333,57 @@ window.VOYAGE = {
           frame: 'They differ only at ___. They are separate species because ___' }
       ],
       fog: [
-        { name: 'Rex Ranker', kind: 'raptor', drops: 'tC', at: [8, 6], crew: 'kenji', story: 'I like things in ORDER. Biggest at the top. Rawr.', q: 'Which is the biggest group in the seven-level system?', c: ['Kingdom', 'Species', 'Genus', 'Family'], a: 0, hint: 'King Philip came first.' },
-        { name: 'Phylum Phantom', kind: 'bat', drops: 'tO', at: [21, 9], crew: 'pip', story: 'Everyone forgets me. I’m right under the biggest group!', q: 'Which level comes straight after kingdom?', c: ['Phylum', 'Class', 'Order', 'Genus'], a: 0, hint: 'King PHILIP.' },
-        { name: 'Species Sprite', kind: 'mite', drops: 'tF', at: [12, 11], crew: 'kenji', story: 'Me and my kind can have babies, and our babies can have babies. That’s what makes us US.', q: 'A species is a group of organisms that…', c: ['can breed and have fertile offspring', 'live in the same place', 'look exactly alike', 'eat the same food'], a: 0, hint: 'Think about what their offspring can do.' },
-        { name: 'Format Fiend', kind: 'raptor', at: [18, 3], crew: 'kenji', story: 'I write scientific names however I like. Capitals everywhere!', q: 'Which binomial name is written correctly?', c: ['Panthera tigris', 'panthera Tigris', 'Panthera Tigris', 'tigris Panthera'], a: 0, hint: 'Genus first with a capital; species second, all small letters.' },
-        { name: 'Genus Gecko', kind: 'mite', at: [26, 10], crew: 'pip', story: 'My cousins and I share a first name. Different second names, though.', q: 'In a binomial name, the first word is the…', c: ['genus', 'species', 'family', 'kingdom'], a: 0, hint: 'Panthera tigris: which part do the tiger and leopard share?' }
+        { name: 'Rex Ranker', kind: 'raptor', drops: ['tK', 'tC'], at: [8, 6], tier: 1, crew: 'kenji',
+          intro: ['RAWR. I’m Rex Ranker. I like things in ORDER.', 'Biggest group at the top, smallest at the bottom. I grabbed two of your ladder cards to keep them tidy.'],
+          q: 'Which is the biggest group in the seven-level system?', c: ['Kingdom', 'Species', 'Genus', 'Family'], a: 0, hint: 'King Philip came first.',
+          more: [
+            { q: 'Which level comes straight before species?', c: ['Genus', 'Family', 'Order', 'Class'], a: 0, hint: '…For Good Soup.' }
+          ] },
+        { name: 'Phylum Phantom', kind: 'bat', drops: ['tP', 'tO'], at: [21, 9], tier: 1, crew: 'pip',
+          intro: ['Whooo… Everyone forgets me. I’m the Phylum Phantom.', 'I live right under the biggest group, and nobody remembers my name.'],
+          q: 'Which level comes straight after kingdom?', c: ['Phylum', 'Class', 'Order', 'Genus'], a: 0, hint: 'King PHILIP.',
+          more: [
+            { q: 'Which level sits between class and family?', c: ['Order', 'Genus', 'Phylum', 'Species'], a: 0, hint: '…Came Over For…' }
+          ] },
+        { name: 'Species Sprite', kind: 'mite', drops: 'tS', at: [12, 11], tier: 2, crew: 'kenji',
+          intro: ['I’m the Species Sprite. Me and my kind can have babies, and our babies can have babies.', 'That’s what makes us one species. Get it right three times and you can have my card.'],
+          q: 'A species is a group of organisms that…', c: ['can breed and have fertile offspring', 'live in the same place', 'look exactly alike', 'eat the same food'], a: 0, hint: 'Think about what their offspring can do.',
+          more: [
+            { q: 'A horse and a donkey can have a baby (a mule), but mules can’t have babies. Are horses and donkeys one species?', c: ['No, because their offspring are not fertile', 'Yes, because they had a baby', 'Yes, because they look alike', 'No, because they live in different places'], a: 0, hint: 'Fertile means the offspring can have offspring too.' },
+            { q: 'A tiny chihuahua and a huge Great Dane can breed and have fertile puppies. What does that tell you?', c: ['They are the same species', 'They are different kingdoms', 'They are different species', 'They are different genera but the same family'], a: 0, hint: 'Looks don’t decide it. Breeding does.' }
+          ] },
+        { name: 'Format Fiend', kind: 'raptor', drops: 'tF', at: [18, 3], tier: 2, crew: 'kenji',
+          intro: ['I’m the Format Fiend! I write scientific names however I like.', 'Capitals everywhere! No italics! Who needs rules?'],
+          q: 'Which binomial name is written correctly?', c: ['Panthera tigris', 'panthera Tigris', 'Panthera Tigris', 'tigris Panthera'], a: 0, hint: 'Genus first with a capital; species second, all small letters.',
+          more: [
+            { q: 'You write a scientific name by hand. What do you do to it?', c: ['Underline it', 'Write it all in capitals', 'Put it in brackets', 'Nothing special'], a: 0, hint: 'You can’t write in italics with a pencil.' },
+            { q: 'In a printed book, scientific names are written in…', c: ['italics', 'bold capitals', 'a different colour', 'quotation marks'], a: 0, hint: 'Slanted letters.' }
+          ] },
+        { name: 'Genus Gecko', kind: 'mite', drops: 'tG', at: [26, 10], tier: 2, crew: 'pip',
+          intro: ['My cousins and I share a first name. Different second names, though.', 'That first name is our genus. I’m keeping the genus card.'],
+          q: 'In a binomial name, the first word is the…', c: ['genus', 'species', 'family', 'kingdom'], a: 0, hint: 'Panthera tigris: which part do the tiger and leopard share?',
+          more: [
+            { q: 'Elephas maximus is the Asian elephant. Which word is the species name?', c: ['maximus', 'Elephas', 'Asian', 'elephant'], a: 0, hint: 'The second word, small letter.' },
+            { q: 'Why do scientists use binomial names instead of common names?', c: ['Everyone in every language uses the same name', 'They are shorter', 'They describe the colour', 'Common names are rude'], a: 0, hint: 'Remember the tiger’s three different names.' }
+          ] },
+        { name: 'The Key Keeper', kind: 'raptor', at: [13, 14], tier: 3, crew: 'kenji',
+          intro: ['I am the Key Keeper. I guard the dichotomous key at the clearing.', 'Every key I make splits in two, again and again, until only one name is left.', 'I’m the toughest beast in this jungle. Four questions. Go.'],
+          q: 'Each step of a dichotomous key gives you…', c: ['two choices', 'one answer', 'a list of ten names', 'a picture to colour'], a: 0, hint: 'Di- means two.',
+          more: [
+            { q: 'The word “dichotomous” means…', c: ['cut in two', 'very old', 'many colours', 'living together'], a: 0, hint: 'It’s in the reading.' },
+            { q: 'Which is the best question for one step of a key?', c: ['Has feathers or has no feathers?', 'Is it pretty or ugly?', 'Is it my favourite?', 'Is it big or small-ish?'], a: 0, hint: 'Pick something anyone can see and agree on.' },
+            { q: 'A key step says: six legs → insect; eight legs → spider. Your animal has eight legs. It is…', c: ['a spider', 'an insect', 'neither', 'both'], a: 0, hint: 'Follow the half that matches.' }
+          ] }
       ],
-      boss: { name: 'The Unnamed Beast', at: [15, 9], crew: 'kenji', q: 'Imagine scientists in Kachin find a new frog in the genus Hyla. Which name follows the rules?', c: ['Hyla kachinensis', 'hyla Kachinensis', 'Kachinensis hyla', 'Hyla Kachinensis'], a: 0, hint: 'Genus with a capital first, species all lower case.' }
+      boss: { name: 'The Unnamed Beast', at: [15, 9], crew: 'kenji',
+        intro: ['Nobody knows what I am. No name. No kingdom. No genus.', 'Classify me, scientist, or stay lost in this jungle forever.'],
+        q: 'Imagine scientists in Kachin find a new frog in the genus Hyla. Which name follows the rules?', c: ['Hyla kachinensis', 'hyla Kachinensis', 'Kachinensis hyla', 'Hyla Kachinensis'], a: 0, hint: 'Genus with a capital first, species all lower case.',
+        more: [
+          { q: 'Which list is in order from the biggest group to the smallest?', c: ['Kingdom, phylum, class, order, family, genus, species', 'Kingdom, class, phylum, family, order, species, genus', 'Species, genus, family, order, class, phylum, kingdom', 'Phylum, kingdom, class, order, genus, family, species'], a: 0, hint: 'King Philip Came Over For Good Soup.' },
+          { q: 'Two animals are in the same family. Which levels must they also share?', c: ['Kingdom, phylum, class and order', 'Only genus and species', 'Nothing else', 'Genus only'], a: 0, hint: 'A family sits inside every level above it.' },
+          { q: 'Which is NOT a rule for writing binomial names?', c: ['The species name starts with a capital letter', 'The genus comes first', 'The name is in italics when printed', 'The name is underlined when handwritten'], a: 0, hint: 'Which letter is small?' },
+          { q: 'What is taxonomy?', c: ['The science of naming and grouping living things', 'The study of taxes', 'Counting how many animals live somewhere', 'Drawing animals'], a: 0, hint: 'The first line of the reading.' }
+        ] }
     },
 
     {
