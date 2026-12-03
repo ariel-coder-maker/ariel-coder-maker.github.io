@@ -8,6 +8,9 @@
    Sprite sheets: 3 columns (left foot, standing, right foot) × 4 rows (down, left, right, up). */
 window.VoyageArt = (function () {
   var T = 32, INK = '#1a1630';
+  /* Kenney Tiny Town (CC0, kenney/tiny-town.png, 12 tiles across) for grass, paths, trees, roofs and house walls.
+     Water, sand, docks, dungeons, props, people and monsters stay our own drawings. Numbers = tile index in the sheet. */
+  var SKIN = null, SKINMAP = { 3: [0], 10: [0, 2], 22: [1], 4: [25], 8: [0, 16], 23: [43], 7: [53], 6: [84], 11: [85], 20: [73], 21: [84] };
   var KEYS = { '~': 0, '-': 1, '.': 2, ',': 3, '=': 4, '#': 5, 'H': 6, 'R': 7, 'T': 8, 'o': 9, 'F': 10, 'D': 11, 'B': 12, 'L': 13, ':': 14, 'W': 15, 'K': 16, 'Y': 17, '*': 18, '_': 19, 'V': 20, 'U': 21, 'g': 22, 'S': 23 };
   var BLOCK = [0, 1, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18, 20, 21];
 
@@ -133,6 +136,29 @@ window.VoyageArt = (function () {
       x.fillStyle = '#6e5c94'; x.beginPath(); x.arc(cx, oy + 16 + bob, 7, 0, 7); x.fill(); x.stroke();
       x.beginPath(); x.moveTo(cx - 5, oy + 11 + bob); x.lineTo(cx - 4, oy + 5 + bob); x.lineTo(cx - 1, oy + 10 + bob); x.moveTo(cx + 5, oy + 11 + bob); x.lineTo(cx + 4, oy + 5 + bob); x.lineTo(cx + 1, oy + 10 + bob); x.fill(); x.stroke();
       if (dir !== 'up') { x.fillStyle = '#ffc845'; x.fillRect(cx - 4, oy + 14 + bob, 3, 3); x.fillRect(cx + 1, oy + 14 + bob, 3, 3); }
+    } else if (kind === 'jelly') {   // reef: a grumpy jellyfish
+      var sway = frame === 1 ? 0 : (frame - 1) * 2;
+      x.strokeStyle = '#d77fb0'; x.lineWidth = 2;
+      [-6, -2, 2, 6].forEach(function (d, n) { x.beginPath(); x.moveTo(cx + d, oy + 18 + bob); x.quadraticCurveTo(cx + d + (n % 2 ? sway : -sway), oy + 23, cx + d, oy + 29); x.stroke(); });
+      x.strokeStyle = INK; x.lineWidth = 1.5;
+      x.fillStyle = 'rgba(255,150,200,.9)'; x.beginPath(); x.moveTo(cx - 11, oy + 18 + bob); x.quadraticCurveTo(cx - 11, oy + 4 + bob, cx, oy + 4 + bob); x.quadraticCurveTo(cx + 11, oy + 4 + bob, cx + 11, oy + 18 + bob); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(cx - 4, oy + 9 + bob, 3, 2, -0.5, 0, 7); x.fill();
+      if (dir !== 'up') { eye(cx - 4, oy + 13 + bob, 2.4); eye(cx + 4, oy + 13 + bob, 2.4); }
+    } else if (kind === 'cloudling') {   // sky: a storm cloud with a temper
+      x.fillStyle = '#e8ecf6'; [[0, 18, 9], [-8, 20, 6], [8, 20, 6], [-3, 12, 6], [5, 13, 5]].forEach(function (b) { x.beginPath(); x.arc(cx + b[0], oy + b[1] + bob, b[2], 0, 7); x.fill(); x.stroke(); });
+      x.fillStyle = '#e8ecf6'; x.fillRect(cx - 12, oy + 17 + bob, 24, 6);
+      x.fillStyle = '#ffc845'; x.beginPath(); x.moveTo(cx + 2, oy + 24); x.lineTo(cx - 2, oy + 29); x.lineTo(cx + 1, oy + 29); x.lineTo(cx - 1, oy + 33); x.lineTo(cx + 4, oy + 27); x.lineTo(cx + 1, oy + 27); x.closePath(); if (frame !== 1) x.fill();
+      if (dir !== 'up') { eye(cx - 4, oy + 17 + bob, 2.4); eye(cx + 4, oy + 17 + bob, 2.4); x.strokeStyle = INK; x.beginPath(); x.moveTo(cx - 7, oy + 13 + bob); x.lineTo(cx - 2, oy + 15 + bob); x.moveTo(cx + 7, oy + 13 + bob); x.lineTo(cx + 2, oy + 15 + bob); x.stroke(); }
+    } else if (kind === 'raptor') {   // jungle: a small, snappy dinosaur
+      var step = frame === 1 ? 0 : (frame - 1) * 2, face = dir === 'left' ? -1 : 1;
+      x.fillStyle = '#4f9a3c'; x.beginPath(); x.moveTo(cx - face * 6, oy + 18 + bob); x.lineTo(cx - face * 15, oy + 13 + bob); x.lineTo(cx - face * 6, oy + 22 + bob); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = '#2f5a22'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(cx - 3, oy + 23); x.lineTo(cx - 4 + step, oy + 29); x.moveTo(cx + 3, oy + 23); x.lineTo(cx + 4 - step, oy + 29); x.stroke();
+      x.strokeStyle = INK; x.lineWidth = 1.5;
+      x.fillStyle = '#5fb84a'; x.beginPath(); x.ellipse(cx, oy + 19 + bob, 8, 6, 0, 0, 7); x.fill(); x.stroke();
+      x.beginPath(); x.ellipse(cx + face * 7, oy + 11 + bob, 6, 5, 0, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#f6eedd'; x.fillRect(cx + face * 9 - 1, oy + 14 + bob, 2, 2); x.fillRect(cx + face * 11 - 1, oy + 13 + bob, 2, 2);
+      x.fillStyle = '#ffc845'; [[-2, 14], [1, 13], [4, 15]].forEach(function (s) { x.beginPath(); x.moveTo(cx + s[0] - 2, oy + s[1] + bob); x.lineTo(cx + s[0], oy + s[1] - 4 + bob); x.lineTo(cx + s[0] + 2, oy + s[1] + bob); x.fill(); });
+      if (dir !== 'up') eye(cx + face * 8, oy + 9 + bob, 2.4);
     } else {   // fizz: round, fluffy, a little spark on top
       var hop = frame === 1 ? 0 : -2;
       x.fillStyle = '#f2c14e'; x.beginPath(); x.moveTo(cx, oy + 4 + hop); x.lineTo(cx + 4, oy + 9 + hop); x.lineTo(cx + 1, oy + 9 + hop); x.lineTo(cx + 3, oy + 13 + hop); x.lineTo(cx - 3, oy + 8 + hop); x.lineTo(cx, oy + 8 + hop); x.closePath(); x.fill(); x.stroke();
@@ -149,7 +175,55 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor'];
+  /* ---------- island themes ----------
+     island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
+     jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)
+     and a colour wash (THEMES[name].wash) that world.js lays over the map. */
+  var THEMES = {
+    sea: { bg: '#1b5f8c' },
+    reef: { bg: '#0d3b66', wash: [0x1a6fa0, 0.16], fog: 0x58b8c8, monsters: ['jelly', 'crab'] },
+    sky: { bg: '#8fd3ff', wash: [0xfff2d8, 0.08], fog: 0xf4e6ff, monsters: ['cloudling', 'bat'] },
+    jungle: { bg: '#2f6b5a', wash: [0x1f5a2a, 0.12], fog: 0x9ac79a, monsters: ['raptor', 'mite'] }
+  };
+  function themeTile(x, i, theme) {
+    var o = i * T, fill = function (c) { x.fillStyle = c; x.fillRect(o, 0, T, T); };
+    var blob = function (cx, cy, r, c) { x.fillStyle = c; x.beginPath(); x.arc(o + cx, cy, r, 0, 7); x.fill(); };
+    var seabed = function () { fill('#3f8f8a'); dots(x, o, '#57a9a1', 9, i * 7 + 5); dots(x, o, '#2f7570', 5, i * 3 + 1); };
+    if (theme === 'reef') {
+      switch (i) {
+        case 0: fill('#0d3b66'); [[7, 9, 2], [22, 20, 3], [14, 26, 1.5]].forEach(function (b) { x.strokeStyle = '#4f9fd0'; x.lineWidth = 1.2; x.beginPath(); x.arc(o + b[0], b[1], b[2], 0, 7); x.stroke(); }); return true;
+        case 1: fill('#167a8b'); x.strokeStyle = '#4fc0c8'; x.lineWidth = 2; x.beginPath(); x.moveTo(o + 5, 14); x.quadraticCurveTo(o + 11, 10, o + 17, 14); x.stroke(); return true;
+        case 2: fill('#d8c9a0'); dots(x, o, '#c2b183', 8, 11); blob(24, 24, 2, '#f2a3b3'); return true;
+        case 3: seabed(); return true;
+        case 4: fill('#e3d6ac'); dots(x, o, '#cfc08f', 8, 23); return true;
+        case 8: seabed(); x.strokeStyle = '#2fbf71'; x.lineWidth = 3; [8, 16, 24].forEach(function (k, n) { x.beginPath(); x.moveTo(o + k, 31); x.quadraticCurveTo(o + k + (n % 2 ? 5 : -5), 18, o + k, 4 + n * 3); x.stroke(); }); x.strokeStyle = INK; x.lineWidth = 1; return true;
+        case 10: seabed(); [[9, 20, 5, '#ff7a8a'], [21, 12, 4, '#ffb347'], [22, 24, 3, '#c77dff']].forEach(function (c) { blob(c[0], c[1], c[2], c[3]); blob(c[0] - 2, c[1] - 3, c[2] * 0.6, c[3]); }); return true;
+        case 22: seabed(); x.strokeStyle = '#3ad08a'; x.lineWidth = 2; [[5, 28], [12, 30], [19, 27], [26, 29]].forEach(function (b) { x.beginPath(); x.moveTo(o + b[0], b[1]); x.quadraticCurveTo(o + b[0] + 3, b[1] - 8, o + b[0] - 1, b[1] - 15); x.stroke(); }); return true;
+        case 23: seabed(); [[4, 4, 9, 7], [17, 6, 10, 8], [7, 18, 11, 8], [20, 20, 8, 7]].forEach(function (c) { rr(x, '#c8c2d8', o + c[0], c[1], c[2], c[3], 3); }); return true;
+      }
+    } else if (theme === 'sky') {
+      var cloud = function (cx, cy, s) { [[0, 0, 7], [-7, 3, 5], [7, 3, 5], [3, -4, 5]].forEach(function (b) { blob(cx + b[0] * s, cy + b[1] * s, b[2] * s, '#ffffff'); }); };
+      switch (i) {
+        case 0: fill('#8fd3ff'); cloud(10, 10, 0.8); cloud(24, 24, 0.6); return true;
+        case 1: fill('#bfe8ff'); cloud(16, 18, 1); return true;
+        case 2: fill('#f4f8ff'); dots(x, o, '#d6e6f8', 10, 31); return true;
+      }
+    } else if (theme === 'jungle') {
+      var fern = function (cx, cy, c) { x.strokeStyle = c; x.lineWidth = 2; for (var k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(o + cx, cy); x.quadraticCurveTo(o + cx + k * 5, cy - 10, o + cx + k * 8, cy - 4 - Math.abs(k) * 2); x.stroke(); } };
+      switch (i) {
+        case 0: fill('#2f6b5a'); x.strokeStyle = '#3f8a6e'; x.lineWidth = 2; x.beginPath(); x.moveTo(o + 4, 12); x.quadraticCurveTo(o + 10, 8, o + 16, 12); x.stroke(); blob(24, 24, 4, '#4f9a5c'); return true;
+        case 1: fill('#4a8f6a'); return true;
+        case 2: fill('#cdb07a'); dots(x, o, '#b89a60', 9, 13); return true;
+        case 4: fill('#8a6a45'); dots(x, o, '#735638', 10, 3); dots(x, o, '#a07e55', 5, 29); return true;
+        case 22: x.fillStyle = 'rgba(20,70,25,.25)'; x.fillRect(o, 0, T, T); fern(16, 28, '#2f8a3c'); return true;
+        case 8: x.fillStyle = 'rgba(20,70,25,.25)'; x.fillRect(o, 0, T, T); x.fillStyle = '#6b4226'; x.fillRect(o + 14, 14, 5, 17); fern(16, 16, '#2f7d3a'); fern(16, 12, '#3f9a4c'); return true;
+        case 3: case 10: case 23: x.fillStyle = 'rgba(20,70,25,.2)'; x.fillRect(o, 0, T, T); return true;   // darker, wetter grass over the pack's tile
+      }
+    }
+    return false;
+  }
+
   var LOOKS = {
     hero:   { skin: '#d9a273', hair: '#2a1d1a', body: '#1fb5a8', legs: '#18294a', extra: 'cap', c1: '#ffc845' },
     pip:    { skin: '#8d5a3b', hair: '#3b2417', body: '#a8a3c7', legs: '#2b3a6b', extra: 'scarf', c1: '#1fb5a8' },
@@ -367,7 +441,18 @@ window.VoyageArt = (function () {
       x.fillStyle = '#ffe08a'; x.beginPath(); x.arc(48, 16, 11, 0, 7); x.fill(); x.stroke();
       return c;
     },
-    tileset: function () { var c = cv(T * 24, T), x = c.getContext('2d'); for (var i = 0; i < 24; i++) tile(x, i); return c; },
+    THEMES: THEMES,
+    tileset: function (theme) {
+      var c = cv(T * 24, T), x = c.getContext('2d');
+      for (var i = 0; i < 24; i++) {
+        tile(x, i);
+        var k = SKIN && SKINMAP[i];   // a pixel-art pack tile replaces the drawn one (16 px tiles, drawn at 2x)
+        if (k) { x.clearRect(i * T, 0, T, T); x.imageSmoothingEnabled = false; k.forEach(function (n) { x.drawImage(SKIN, (n % 12) * 16, Math.floor(n / 12) * 16, 16, 16, i * T, 0, T, T); }); }
+        if (theme && theme !== 'sea') { x.save(); x.beginPath(); x.rect(i * T, 0, T, T); x.clip(); themeTile(x, i, theme); x.restore(); }
+      }
+      return c;
+    },
+    useSkin: function (img) { SKIN = img; },
     prop: prop, PROPS: PROPS, CRITTERS: CRITTERS,
     /* one standing frame, big, as an image for the battle panel */
     portrait: function (name) { var c = cv(T, T), x = c.getContext('2d'); if (CRITTERS.indexOf(name) >= 0) critter(x, 0, 0, 1, 'down', name); else wisp(x, 0, 0, 1, LOOKS[name] || LOOKS.fog); return c.toDataURL(); },

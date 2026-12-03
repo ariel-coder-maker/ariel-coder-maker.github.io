@@ -179,7 +179,8 @@
       var area = here(), MAP = window.MAPS[area.map], W = st.where;
       st.cool = {};   // character ids (fog0, d1…) are reused in each area, so cooldowns from the last area don't carry over
       var tex = this.textures;
-      if (!tex.exists('tiles')) tex.addCanvas('tiles', ART.tileset());
+      var theme = params.get('theme') || island.theme || 'sea', TH = ART.THEMES[theme] || ART.THEMES.sea;   // island.theme: sea, reef, sky, jungle
+      if (!tex.exists('tiles-' + theme)) tex.addCanvas('tiles-' + theme, ART.tileset(theme));
       ['hero', 'pip', 'oldsaw', 'mira', 'tavi', 'kenji', 'fog', 'boss'].concat(ART.CRITTERS).forEach(function (k) {
         if (tex.exists(k)) return;
         var t = tex.addCanvas(k, ART.sheet(k));
@@ -197,7 +198,7 @@
         data.push(row.split('').slice(0, MAP.width).map(function (ch) { return ART.KEYS[ch] != null ? ART.KEYS[ch] : 0; }));
       }
       var map = this.make.tilemap({ data: data, tileWidth: T, tileHeight: T });
-      var ts = map.addTilesetImage('tiles', 'tiles', T, T, 0, 0);
+      var ts = map.addTilesetImage('tiles-' + theme, 'tiles-' + theme, T, T, 0, 0);
       var layer = map.createLayer(0, ts, 0, 0);
       layer.forEachTile(function (t) { t.properties = { ge_collide: ART.BLOCK.indexOf(t.index) >= 0 }; });
       this.mapW = MAP.width * T; this.mapH = MAP.height * T;
@@ -284,7 +285,8 @@
       this.night = MAP.indoor || LITE ? null : this.add.rectangle(0, 0, this.mapW, this.mapH, 0x0b1a3a, 0).setOrigin(0).setDepth(999);
       // the fog itself: thick at the start, thinner with every creature beaten, gone when the island is clear
       var fogA = st.finished ? 0 : 0.1 + 0.22 * (st.left / Math.max(1, allFog()));
-      this.fog = this.add.rectangle(0, 0, this.mapW, this.mapH, MAP.indoor ? 0x6a6390 : 0xa8a3c7, fogA).setOrigin(0).setDepth(1000);
+      this.fog = this.add.rectangle(0, 0, this.mapW, this.mapH, MAP.indoor ? 0x6a6390 : TH.fog || 0xa8a3c7, fogA).setOrigin(0).setDepth(1000);
+      if (TH.wash && !MAP.indoor) this.add.rectangle(0, 0, this.mapW, this.mapH, TH.wash[0], TH.wash[1]).setOrigin(0).setDepth(998);   // the theme's colour wash (underwater blue, jungle green…)
       this.wisps = [];
       this.lite = LITE;
       if (!calm && !LITE && !st.finished) for (var k = 0; k < 7; k++) {
@@ -294,7 +296,7 @@
       }
 
       var cam = this.cameras.main;
-      if (MAP.indoor) cam.setBackgroundColor('#1a1630');
+      if (MAP.indoor) cam.setBackgroundColor('#1a1630'); else cam.setBackgroundColor(TH.bg);
       fitZoom();
       this.scale.on('resize', fitZoom);
       if (!calm) cam.fadeIn(350);
@@ -1181,6 +1183,9 @@
     if (target >= 0 && SAVE.d[V.islands[target].id] && !SAVE.run[V.islands[target].id]) welcomeBack(target);
     else if (target >= 0) go(target); else chart();
   };
-  if (document.fonts && document.fonts.load) document.fonts.load('700 16px Readable').then(begin, begin); else begin();
+  // the pixel-art pack loads first (if it fails, the drawn tiles are used), then the fonts, then the game
+  var go2 = function () { if (document.fonts && document.fonts.load) document.fonts.load('700 16px Readable').then(begin, begin); else begin(); };
+  if (params.get('skin') === 'off') go2();
+  else { var skin = new Image(); skin.onload = function () { ART.useSkin(skin); go2(); }; skin.onerror = go2; skin.src = 'kenney/tiny-town.png'; }
   window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash };   // handy for testing
 })();

@@ -24,3 +24,9 @@ Everything you see in the games right now is drawn in code (`crew.js`, `../start
 No image files yet.
 
 When the Ninja Adventure pack (CC0) or Kenney's Pirate Pack (CC0) goes in, add a line here for each file.
+
+## Pixel art packs (`starters/voyage/kenney/`)
+
+| File | Creator | Source | Licence |
+|---|---|---|---|
+| `tiny-town.png` (Tiny Town 1.1, `tilemap_packed.png`) | Kenney | kenney.nl/assets/tiny-town, downloaded 2026-12-03 | CC0 1.0 (`starters/voyage/kenney/LICENSE-tiny-town.txt`). Credit not required; we credit anyway. |
