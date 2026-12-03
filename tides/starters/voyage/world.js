@@ -902,7 +902,7 @@
           return '<fieldset class="fb"><legend>' + esc(f.q) + '</legend><div class="scale">' + r + '</div></fieldset>';
         }
         return '<label class="fb" for="fb-' + esc(f.id) + '"><b>' + esc(f.q) + '</b></label><textarea id="fb-' + esc(f.id) + '" rows="2" maxlength="280">' + esc(v) + '</textarea>';
-      }).join('') +
+      }).join('') + nameField() +
       '<div class="row"><button class="btn" id="send">Save my feedback</button><button class="btn ghost" id="ok" data-close>Not now</button></div><div id="codeHere"></div>');
     $('#ok').onclick = close;
     $('#send').onclick = function () {
@@ -910,6 +910,7 @@
         if (f.scale) { var c = document.querySelector('input[name="' + f.id + '"]:checked'); if (c) SAVE.fb[f.id] = +c.value; }
         else { var t = $('#fb-' + f.id); if (t && t.value.trim()) SAVE.fb[f.id] = t.value.trim().slice(0, 280); }
       });
+      if ($('#who') && $('#who').value.trim()) SAVE.name = $('#who').value.trim().slice(0, 40);
       persist();
       (V.feedback || []).forEach(function (f) { if (SAVE.fb[f.id] != null) toForm('Feedback: ' + f.q, String(SAVE.fb[f.id])); });
       $('#send').textContent = 'Saved. Thank you!';

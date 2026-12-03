@@ -38,6 +38,10 @@ window.VOYAGE = {
   hearts: 3,
   playtest: true,          // shows the "Tell us" feedback button and the feedback form at the end
   stopSeconds: 30,         // a logbook question can't be closed for this long the first time
+  form: {                  // every logbook answer and feedback answer also goes to Dillon's Google Form (responses → Sheet)
+    action: 'https://docs.google.com/forms/d/e/1FAIpQLSd_SaHu7l4icSvlXFA25tIXgCjWF7UFuvPB2t2X0ACKUPYr7A/formResponse',
+    name: 'entry.2023315431', island: 'entry.2037069862', question: 'entry.1010587273', answer: 'entry.1417172827'
+  },
 
   feedback: [
     { id: 'fun', q: 'How fun was this, from 1 (boring) to 5 (loved it)?', scale: 5 },
