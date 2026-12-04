@@ -162,3 +162,10 @@ form.fb .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:44px;align-items:center}
 .about-head{display:grid;grid-template-columns:160px minmax(0,1fr);gap:32px;align-items:center;margin-bottom:10px}
 @media(max-width:760px){.hero-grid{grid-template-columns:1fr;gap:20px}.hero-grid .portrait{width:150px;order:-1}.about-head{grid-template-columns:1fr;gap:16px}.about-head .portrait{width:120px}}
+/* Programs page */
+.prog.noimg{grid-template-columns:1fr}
+.prog .status{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-bottom:8px;background:var(--chip);color:var(--heading)}
+.prog .status.live{background:var(--teal);color:#fff}
+.prog .status.free{background:var(--yellow);color:#003C4B}
+.prog .status.hold{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.prog ul{margin:6px 0 10px 20px;padding:0}.prog ul li{margin:3px 0}
