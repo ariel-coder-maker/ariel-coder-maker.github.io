@@ -40,7 +40,7 @@
         '<div class="row1"><label for="' + id + '-email" class="sr">Your email</label>' +
         '<input id="' + id + '-email" type="email" name="email_address" placeholder="you@school.org" autocomplete="email" required>' +
         '<button type="submit">Sign me up</button></div>' +
-        '<p class="err" hidden></p>' +
+        '<p class="err" role="alert" tabindex="-1" hidden></p>' +
         '<p class="small">Sent through Kit. You\'ll only hear from me when something new is up, and you can unsubscribe from any email.</p>' +
       '</form>';
 
@@ -49,7 +49,7 @@
         topics = f.querySelectorAll('[data-topic]'),
         err = f.querySelector('.err');
     function each(fn){ Array.prototype.forEach.call(topics, fn); }
-    function show(msg){ err.textContent = msg; err.hidden = false; }
+    function show(msg){ err.textContent = msg; err.hidden = false; err.focus(); }
     all.addEventListener('change', function(){ each(function(c){ c.checked = all.checked; }); });
     each(function(c){ c.addEventListener('change', function(){
       all.checked = Array.prototype.every.call(topics, function(x){ return x.checked; });
