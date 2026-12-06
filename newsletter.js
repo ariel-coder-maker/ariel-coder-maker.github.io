@@ -1,12 +1,12 @@
 /* Newsletter signup (Kit, kit.com). Draws the signup box into any element with class "signup".
-   Fill in the four IDs from Kit once and every signup box on the site starts working.
+   Kit form 10292427 and its three topic tags are filled in below, so every signup box on the site starts working.
    FORM_ID: the number in the form's embed code (app.kit.com/forms/FORM_ID/subscriptions).
    TAGS: the tag ID Kit gives each topic. TAG_FIELD: the checkbox name Kit's embed code uses. */
 (function(){
   var KIT = {
-    FORM_ID: '',
+    FORM_ID: '10292427',
     TAG_FIELD: 'tags[]',
-    TAGS: { apps: '', blog: '', games: '' }
+    TAGS: { apps: '26963764', blog: '26963769', games: '26963771' }
   };
   var TOPICS = [
     { key: 'apps',  label: 'New apps and tools' },
@@ -17,11 +17,17 @@
   var boxes = document.querySelectorAll('.signup');
   if (!boxes.length) return;
 
-  // Kit sends people back here after they confirm, if the form's redirect is set to newsletter.html?subscribed=1
+  // Kit sends people here right after they submit (form redirect: newsletter.html?subscribed=1)
   var justJoined = /[?&]subscribed=1/.test(location.search);
+  // ...and here again once they've clicked the confirm link (newsletter.html?confirmed=1)
+  var confirmed = /[?&]confirmed=1/.test(location.search);
 
   Array.prototype.forEach.call(boxes, function(box, n){
     var id = 'nl' + n;
+    if (confirmed) {
+      box.innerHTML = '<div class="done"><h3>You\'re on the list</h3><p>Thanks for signing up. The next email will be about whatever you ticked.</p></div>';
+      return;
+    }
     if (justJoined) {
       box.innerHTML = '<div class="done"><h3>Nearly there</h3><p>Check your inbox for a confirmation email from me and click the link in it. Updates start once you\'ve clicked it.</p></div>';
       return;
