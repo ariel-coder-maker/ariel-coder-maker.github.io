@@ -39,6 +39,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .band.page-top{padding-top:36px}
 .band.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:52px 46px;border-bottom:4px solid var(--yellow)}
 .band.hero h1{max-width:22ch}
+.h1-name{display:block;font-size:.5em;letter-spacing:0;color:var(--heading);opacity:.75;margin-bottom:8px}
 .band.hero .lead{color:var(--hero-sub)}
 .band.hero .kicker{color:var(--teal-2)}
 .kicker a{color:inherit}
