@@ -22,7 +22,7 @@
   <div class="kicker">What I've built, free to take</div>
   <h1>Downloads</h1>
   <p class="lead">Every one of these started as a problem in my own classroom. A couple are in daily use, some are still being play-tested by my students, and one is on hold. Each one has a free bare version you can download, point your AI tool at, and make about your school and your questions.</p>
-  <p><a class="btn dark" href="#downloads">How the downloads work</a></p>
+  
 
   <article class="game prog" id="curriculum-builder">
     <div><img src="img/curriculum-builder.jpg" alt="The Curriculum Builder home screen: one card per class showing how far its unit plan has got" loading="lazy"></div>
@@ -38,37 +38,41 @@
       <li>A history. Every version of every unit is kept, which turned out to be handy for showing how the grades line up.</li>
     </ul>
     <p class="small">It runs on a $20-a-month AI plan, with a cheap pay-as-you-go API for the weeks I run out.</p>
+    <h3>Make your own</h3><ol class="howto"><li>Download the starter and unzip it.</li><li>Open the folder in Claude Code, Codex, Cursor or Gemini CLI and type <code>setup</code>.</li><li>Answer its questions about your school one at a time: calendar, criteria, standards, resources. Allow about 30 minutes for one course.</li><li>Ask for one lesson for a class you teach this week. When it misses, fix the stored school info, not the prompt.</li></ol>
     <div class="ver"><b>Bare version: the School AI starter</b><a class="btn dark" href="https://github.com/ariel-coder-maker/school-ai-starter/archive/refs/heads/main.zip">Download</a><a class="btn" href="https://github.com/ariel-coder-maker/school-ai-starter" target="_blank" rel="noopener">On GitHub</a><a class="btn" href="consulting.html">Set it up with me</a></div>
     </div>
   </article>
 
   <article class="game prog" id="tides">
-    <div><img src="tides/cover.jpg" alt="Tides of Inquiry" loading="lazy"></div>
+    <div><figure class="clip"><video src="clips/tides_battle.mp4" poster="clips/tides_battle.jpg" muted loop playsinline controls preload="none"></video><figcaption>A battle: the monster asks about its own topic</figcaption></figure><figure class="clip"><video src="clips/tides_reading_and_fizz.mp4" poster="clips/tides_reading_and_fizz.jpg" muted loop playsinline controls preload="none"></video><figcaption>The reading you can't skip, then meeting Fizz</figcaption></figure></div>
     <div><span class="status test">Play-test</span><h2>Tides of Inquiry</h2>
     <p><b>An island-hopping science RPG. Each island is one lesson.</b></p>
     <div class="facts"><span>Students</span><span>MYP 1–5</span><span>About 25 minutes an island</span><span>No login</span></div>
     <p>You can't skip the reading. Monsters and puzzle stones tell you "I can't read this yet" until you've talked to the crewmate who gives the briefing. After that it's battles against misconceptions, logbook questions answered in your own words, and a forge where you craft ionic compounds to get further. Answers go straight to the teacher's form.</p>
     <p>My Grade 9 class is the test crew. They gave me feedback on day one (autosave, music, better battles) and most of it was in the game that night. Now they want multiplayer. I'm not promising anything.</p>
+    <h3>Make your own</h3><ol class="howto"><li>Download and unzip it.</li><li>Open the folder in your AI tool with your lesson material and follow <code>ADD_QUESTIONS.md</code>. It fills in the reading, the monsters and the logbook questions, one island per lesson.</li><li>Want a different look? <code>CHANGE_THE_ART.md</code> has the prompts for themes, colours and characters.</li><li>Read every question before students do, then put it online with <code>HOST_IT.md</code>.</li></ol>
     <div class="ver"><b>Bare version: engine and art, your questions</b><a class="btn dark" href="https://github.com/ariel-coder-maker/classroom-game-kit/archive/refs/heads/main.zip">Download</a><a class="btn" href="tides/">Play mine</a></div>
     </div>
   </article>
 
   <article class="game prog" id="outbreak">
-    <div><img src="outbreak/assets/MYP5/room-01-biomechanics.jpg" alt="Outbreak Lab Escape" loading="lazy"></div>
+    <div><figure class="clip"><video src="clips/escape_room.mp4" poster="clips/escape_room.jpg" muted loop playsinline controls preload="none"></video><figcaption>Room 1: find the objects, answer, get the code letters</figcaption></figure></div>
     <div><span class="status live">Ready to play</span><h2>Outbreak Lab Escape</h2>
     <p><b>A zombie-lab escape room for end-of-term review.</b></p>
     <div class="facts"><span>Teams of 3–6</span><span>MYP 1–5</span><span>About 40 minutes</span></div>
     <p>The lab's sealed and the infection is spreading. Every lock is a question from the class's own Lesson 1–16 worksheets, and from minute seven a player turns into a zombie every minute. I don't teach MYP 1, so I can't write "remember Tuesday's lab" for those kids; their hints nudge and point to a textbook page instead.</p>
+    <h3>Make your own</h3><ol class="howto"><li>Download and unzip it.</li><li>Open the folder in your AI tool with your term's worksheets and follow <code>ADD_QUESTIONS.md</code>. It writes the questions and the door codes.</li><li>Want your own room pictures? <code>CHANGE_THE_ART.md</code> explains how to swap them.</li><li>Check every answer, play it once yourself, then host it free with <code>HOST_IT.md</code>.</li></ol>
     <div class="ver"><b>Bare version: rooms and art, your questions</b><a class="btn dark" href="https://github.com/ariel-coder-maker/classroom-game-kit/archive/refs/heads/main.zip">Download</a><a class="btn" href="games.html#game-outbreak">Play mine</a></div>
     </div>
   </article>
 
   <article class="game prog" id="minigames">
-    <div><img src="minigames/cover.jpg" alt="Mini-game library" loading="lazy"></div>
+    <div><figure class="clip"><video src="clips/minigames_quiz_board.mp4" poster="clips/minigames_quiz_board.jpg" muted loop playsinline controls preload="none"></video><figcaption>The quiz board on a projector, four crews</figcaption></figure></div>
     <div><span class="status test">Growing</span><h2>Mini-game library</h2>
     <p><b>Five-minute games for a starter or the end of a lesson.</b></p>
     <div class="facts"><span>MYP 1 and MYP 4 so far</span><span>Projector or laptops</span></div>
     <p>Four small games that all read the same question bank: a quiz board for the projector, memory pairs for key words, a falling sort, and a put-it-in-order game. I write a unit's questions once and every game can use them.</p>
+    <h3>Make your own</h3><ol class="howto"><li>Download and unzip it.</li><li>Open the folder in your AI tool with your unit and follow <code>ADD_QUESTIONS.md</code>. One question bank feeds all four games.</li><li><code>CHANGE_THE_ART.md</code> covers the colours and look.</li><li>Read the questions, host it with <code>HOST_IT.md</code>, and add <code>?lessons=1-4</code> to the link to play only what you've taught.</li></ol>
     <div class="ver"><b>Bare version: four games, your question bank</b><a class="btn dark" href="https://github.com/ariel-coder-maker/classroom-game-kit/archive/refs/heads/main.zip">Download</a><a class="btn" href="minigames/">Play mine</a></div>
     </div>
   </article>
@@ -82,15 +86,7 @@
   </article>
 
 
-  <h2 id="downloads" class="dl-head">How the downloads work</h2>
-  <p>Every download is free and bare: the program and its art, with none of my school's content or my class's questions in it. You don't need to know any code.</p>
-  <ol class="steps">
-    <li>Download the ZIP and unzip it.</li>
-    <li>Open the folder in the AI tool you already use (Claude, ChatGPT, Codex, Gemini) and give it your worksheet, unit or school documents.</li>
-    <li>Use the prompts inside to add your questions, or to swap the art for your own. Each download explains how, step by step.</li>
-    <li>Read everything it made before students see it. AI writes confident wrong answers.</li>
-    <li>Put it online free with GitHub Pages. The guide inside takes about ten minutes.</li>
-  </ol>
+  <p id="downloads" class="small dl-note">Every download is free and bare: the program and its art, with none of my school's content or my class's questions. You don't need to know any code. Read everything your AI makes before a student sees it; it writes confident wrong answers.</p>
   <p class="lead">Stuck, or want one set up for your school? Write to me at <a href="mailto:hello@arieldahan.com">hello@arieldahan.com</a>.</p>
 </div></section>
 <section class="band alt"><div class="wrap">
