@@ -1,5 +1,5 @@
 /* Falling sort: Old Saw's galley. Ingredients drop from the shelf; steer each into the right pot.
-   Built on Phaser 4 (../../lib/phaser-4.0.0.min.js). Reads BANK.groups, or BANK.statements for true/false mode.
+   Built on Phaser 4 (../lib/phaser-4.0.0.min.js). Reads BANK.groups, or BANK.statements for true/false mode.
    Controls: ← → or A D to steer, ↓ or Space to drop fast, or tap a pot. Swipe left/right on phones.
    Calm mode (reduced motion or ?calm=1): cards wait at the top until you choose a pot. */
 (function () {
