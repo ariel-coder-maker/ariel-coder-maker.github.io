@@ -158,6 +158,7 @@ form.fb .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
 /* portrait: round, ringed */
 .brand{display:flex;align-items:center;gap:10px}
 .avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--yellow);object-fit:cover;flex:none}
+.logo{width:40px;height:40px;flex:none;display:block}
 .portrait{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;align-self:center;justify-self:center;object-fit:cover;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 4px var(--yellow),0 12px 28px rgba(0,60,75,.16)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:44px;align-items:center}
 .about-head{display:grid;grid-template-columns:160px minmax(0,1fr);gap:32px;align-items:center;margin-bottom:10px}
@@ -169,3 +170,10 @@ form.fb .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
 .prog .status.free{background:var(--yellow);color:#003C4B}
 .prog .status.hold{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .prog ul{margin:6px 0 10px 20px;padding:0}.prog ul li{margin:3px 0}
+.dl-head{margin-top:36px}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:14px 0 24px}
+.dl{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--surface);min-width:0}
+.dl .status{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-bottom:8px;background:var(--chip);color:var(--heading)}
+.dl .status.free{background:var(--yellow);color:#003C4B}
+.dl h3{margin:0 0 6px}.dl ul{margin:6px 0 10px 20px;padding:0}.dl li{margin:4px 0}
+.dl .ver{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:10px}.dl .ver .btn{margin:0}
