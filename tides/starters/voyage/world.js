@@ -807,7 +807,7 @@
               var grow = SAVE.pal ? fizzGain(gain) : '';
               $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' XP.' + grow;
               say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win');
-              setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) loot(foe); }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1100));
+              setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1100));
             } else {
               $('#blog').textContent = 'Correct! ' + foe.name + ' takes a hit.';
               setTimeout(function () { B.turn++; B.log = foe.name + ' is still standing. Next question!'; render(); }, calm ? 600 : 1000);
@@ -838,7 +838,7 @@
     var gone = function () { if (ge.hasCharacter(id)) ge.removeCharacter(id); if (s) s.destroy(); };
     if (calm || !s) gone(); else scene.tweens.add({ targets: s, alpha: 0, scale: 1.6, duration: 300, onComplete: gone });
     if (isBoss) return cleared();
-    st.beaten[st.where + id.slice(3)] = true; saveRun();   // autosave the moment a monster is beaten
+    st.beaten[st.where + id.slice(3)] = true;
     st.left--;
     scene.tweens.add({ targets: scene.fog, alpha: 0.1 + 0.22 * (st.left / Math.max(1, allFog())), duration: 600 });
     hud();
