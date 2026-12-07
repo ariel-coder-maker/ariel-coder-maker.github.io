@@ -125,7 +125,7 @@
   function here() { return areaOf(st.where); }
   function bossArea() { return island.boss.inside && island.inside ? 'i' : 'o'; }
   function allFog() { var n = 0; areas().forEach(function (a) { n += a[1].fog.length; }); return n; }
-  // Progress on an island (elements, missions, stops, doors, glass, reading) survives running out of hearts; only the fog comes back.
+  // Progress on an island (elements, missions, stops, doors, glass, reading, beaten monsters) survives running out of hearts.
   function fresh(keep) {
     return {
       hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
@@ -838,7 +838,7 @@
     var gone = function () { if (ge.hasCharacter(id)) ge.removeCharacter(id); if (s) s.destroy(); };
     if (calm || !s) gone(); else scene.tweens.add({ targets: s, alpha: 0, scale: 1.6, duration: 300, onComplete: gone });
     if (isBoss) return cleared();
-    st.beaten[st.where + id.slice(3)] = true;
+    st.beaten[st.where + id.slice(3)] = true; saveRun();   // autosave the moment a monster is beaten
     st.left--;
     scene.tweens.add({ targets: scene.fog, alpha: 0.1 + 0.22 * (st.left / Math.max(1, allFog())), duration: 600 });
     hud();
@@ -892,7 +892,7 @@
   function missionDone(n, already) {
     var m = here().missions[n];
     if (!already) {
-      st.done['m:' + m.id] = true; st.xp += 20; sfx('win');
+      st.done['m:' + m.id] = true; st.xp += 20; sfx('win'); saveRun();
       if (m.makes && !hasItem(m.makes)) SAVE.items.push(m.makes);
       persist();
       scene.sprites['m' + n].setFrame(1);
@@ -1226,9 +1226,12 @@
     say(t); setTimeout(function () { d.remove(); }, 4000);
   }
 
+  /* Out of hearts: nothing is lost. Every monster you beat stays beaten, everything collected and made is kept,
+     hearts and Fizz are full again, and you start again at the pier (Dillon, 7 Dec 2026). */
   function lost() {
-    open('<span class="tag">Out of hearts</span><h2>The fog pushed you back to the Lantern</h2><p>You keep your elements, sea glass, the things you made, and finished missions. The fog creatures come back, though. Have another look at the reading, then try again.</p>' +
-      '<div class="row"><button class="btn" id="again">Try again</button>' + (island.reading ? '<button class="btn ghost" id="rd">Reading</button>' : '') + '</div>');
+    st.battle = null; saveRun();
+    open('<span class="tag">Out of hearts</span><h2>Back to the pier</h2><p>Nothing is lost. Every monster you beat stays beaten, and you keep your elements, sea glass, the things you made and your finished missions. Your hearts' + (SAVE.pal ? ' and Fizz are' : ' are') + ' full again.</p><p>Have another look at the reading, then carry on where you left off.</p>' +
+      '<div class="row"><button class="btn" id="again">Back to the pier</button>' + (island.reading ? '<button class="btn ghost" id="rd">Reading</button>' : '') + '</div>');
     $('#again').onclick = function () { restart(true); };
     if ($('#rd')) $('#rd').onclick = function () { reading(); $('#readDone').onclick = function () { restart(true); }; };
   }
@@ -1266,7 +1269,12 @@
     }, calm ? 300 : 1400);
   }
 
-  function restart(keep) { var k = keep ? st : null; if (!keep && island) { delete SAVE.run[island.id]; persist(); } $('#panel').hidden = true; st = fresh(k); scene.scene.restart(); }
+  // restart(true) = back to the pier after running out of hearts: monsters stay beaten. restart(false) = play the island again from scratch.
+  function restart(keep) {
+    var k = keep ? st : null; if (!keep && island) { delete SAVE.run[island.id]; persist(); }
+    $('#panel').hidden = true; st = keep ? resumeRun({ xp: k.xp, glass: k.glass, got: k.got, bag: k.bag, done: k.done, met: k.met, read: k.read, talked: k.talked, readLeft: k.readLeft, beaten: k.beaten, potions: k.potions }) : fresh();
+    st.resumed = false; saveRun(); scene.scene.restart();
+  }
 
   /* ---------- page wiring ---------- */
   var mode = params.get('mode') || (function () { try { return localStorage.getItem('tides:mode'); } catch (e) { return null; } })();
