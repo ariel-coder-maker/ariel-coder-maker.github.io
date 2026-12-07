@@ -1,8 +1,8 @@
 /* Cloudflare Web Analytics: page views and visitor counts, no cookies, nothing personal stored.
-   Paste the site token from Cloudflare (Analytics & Logs > Web Analytics > arieldahan.com > Manage site)
-   between the quotes below. Every page loads this one file, so the token only goes in here. */
+   Site token from Cloudflare (Web Analytics > arieldahan.com > Manage site, JS snippet mode)
+   Every page loads this one file, so the token only lives here. */
 (function(){
-  var TOKEN = '';
+  var TOKEN = '217fb912193f4deaaa29494bc1469f06';
   if (!TOKEN || location.hostname !== 'arieldahan.com') return; // skip previews and local copies
   var s = document.createElement('script');
   s.defer = true;
