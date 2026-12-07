@@ -171,6 +171,7 @@ form.nl .small{margin:10px 0 0}
 /* portrait: round, ringed */
 .brand{display:flex;align-items:center;gap:10px}
 .avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--yellow);object-fit:cover;flex:none}
+.logo{width:40px;height:40px;flex:none;display:block}
 .portrait{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;align-self:center;justify-self:center;object-fit:cover;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 4px var(--yellow),0 12px 28px rgba(0,60,75,.16)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:44px;align-items:center}
 .about-head{display:grid;grid-template-columns:160px minmax(0,1fr);gap:32px;align-items:center;margin-bottom:10px}
