@@ -107,7 +107,7 @@ ul,ol{margin:0 0 10px 22px}li{margin-bottom:5px}
 .wrap .hero{background:var(--hero-bg);border:1px solid var(--hi-line);border-radius:14px;padding:30px 26px;margin-bottom:22px}
 .wrap .hero p{color:var(--hero-sub)}.wrap .hero .kicker{color:var(--teal-2)}
 .clip{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.clip video{width:100%;max-width:300px;aspect-ratio:9/16;border-radius:12px;background:var(--teal);display:block}
+.clip video{width:100%;aspect-ratio:16/9;object-fit:cover;max-width:300px;aspect-ratio:9/16;border-radius:12px;background:var(--teal);display:block}
 .clip p{flex:1;min-width:200px;margin:0}
 
 /* forms */
@@ -191,6 +191,6 @@ form.nl .small{margin:10px 0 0}
 .dl h3{margin:0 0 6px}.dl ul{margin:6px 0 10px 20px;padding:0}.dl li{margin:4px 0}
 .dl .ver{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:10px}.dl .ver .btn{margin:0}
 .steps{margin-bottom:24px}
-.clip{margin:0 0 12px}.clip video{width:100%;border-radius:8px;display:block;background:#0b1f2a}.clip figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.clip{margin:0 0 12px}.clip video{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#0b1f2a}.clip figcaption{font-size:13px;color:var(--muted);margin-top:4px}
 .howto{margin:6px 0 12px 20px;padding:0}.howto li{margin:4px 0}
 .dl-note{margin-top:20px}
