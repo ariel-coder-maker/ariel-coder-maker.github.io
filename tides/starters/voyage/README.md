@@ -61,7 +61,8 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 - **Teacher-code gate:** the dungeon entrance stays locked until the teacher gives the class the code.
 - **Dungeon:** an indoor map of three rooms. Lock doors open with something in the backpack. The boss waits in the last room.
 - **Boss:** appears when the reading, every mission and stop, and all the fog (outside and in) are done.
-- Running out of hearts sends you back to the pier with full hearts. Nothing is lost: beaten monsters stay beaten, and everything collected and made is kept. Progress autosaves every few seconds and whenever a monster is beaten or a mission done, so a reload carries on too.
+- Running out of hearts sends you back to the pier (or to the entrance of the dungeon or house you were in) with full hearts. Nothing is lost: beaten monsters stay beaten, and everything collected and made is kept. Progress autosaves every few seconds and whenever a monster is beaten or a mission done, so a reload carries on too, in the same room.
+- **Save code:** 💾 Save code (quest log or sea chart) gives a code that holds the whole course save. On another computer, open the sea chart, choose Load a save code and paste it. Nothing is overwritten: stars, items and answers merge.
 - Q quest log (with "My result code"), B backpack, M sea chart, R reading, P projector mode. Day and night drift by outdoors.
 - `?calm=1`, or the computer's reduced-motion setting, turns off drifting fog, fades and wobbles.
 

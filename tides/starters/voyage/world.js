@@ -112,6 +112,45 @@
     var b = $('#copy'); if (!b) return;
     b.onclick = function () { var c = $('#code'); c.select(); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(null, function () { document.execCommand('copy'); }); b.textContent = 'Copied'; };
   }
+  /* Save code (CS1): the whole save for this course, so a student can carry on on another device or browser.
+     Paste it into "Load a save code" on the sea chart. It merges: the best stars, every item and answer, the latest island runs. */
+  function makeSaveCode() {
+    saveRun();
+    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, s: SAVE })));
+    return 'CS1-' + body + '-' + hash('cs|' + body);
+  }
+  function loadSaveCode(code) {
+    var m = /^CS1-([A-Za-z0-9+/=]+)-([0-9a-z]+)$/.exec(String(code).replace(/\s+/g, ''));
+    if (!m || hash('cs|' + m[1]) !== m[2]) return 'That isn’t a whole save code. Copy all of it, from CS1- to the end.';
+    var data; try { data = JSON.parse(decodeURIComponent(atob(m[1]))); } catch (e) { return 'That code is damaged. Copy it again.'; }
+    if (data.c !== V.id) return 'That code is for a different course.';
+    var S = data.s || {};
+    Object.keys(S.d || {}).forEach(function (k) { SAVE.d[k] = Math.max(SAVE.d[k] || 0, S.d[k]); });
+    ['x', 'g', 'fxp'].forEach(function (k) { SAVE[k] = Math.max(SAVE[k] || 0, S[k] || 0); });
+    (S.items || []).forEach(function (i) { if (SAVE.items.indexOf(i) < 0) SAVE.items.push(i); });
+    ['notes', 'fb', 'run'].forEach(function (k) { SAVE[k] = SAVE[k] || {}; for (var j in (S[k] || {})) SAVE[k][j] = S[k][j]; });
+    if (S.pal) SAVE.pal = S.pal; if (S.name && !SAVE.name) SAVE.name = S.name;
+    persist();
+    // the island open right now picks up the loaded run at once, so the next autosave can't overwrite it
+    if (island && SAVE.run[island.id] && scene) { st = resumeRun(SAVE.run[island.id]); scene.scene.restart(); }
+    return '';
+  }
+  function saveCodeBox() {
+    return '<p class="muted small">Your save code. Paste it somewhere safe (your process journal or an email to yourself). On another computer, open the sea chart and choose “Load a save code”.</p>' +
+      '<div class="code"><input id="scode" readonly value="' + makeSaveCode() + '"><button class="btn ghost" id="scopy">Copy</button></div>';
+  }
+  function wireSaveCopy() {
+    var b = $('#scopy'); if (!b) return;
+    b.onclick = function () { var c = $('#scode'); c.select(); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(null, function () { document.execCommand('copy'); }); b.textContent = 'Copied'; };
+  }
+  function loadBox() {
+    $('#codeHere').innerHTML = '<label class="muted" for="lcode">Paste your save code</label><div class="code"><input id="lcode" placeholder="CS1-…"><button class="btn" id="lgo">Load</button></div><p id="lmsg" class="bad" aria-live="polite"></p>';
+    $('#lgo').onclick = function () {
+      var err = loadSaveCode($('#lcode').value);
+      if (err) { $('#lmsg').textContent = err; return; }
+      toast('Save loaded. Pick an island to carry on.'); chart();
+    };
+  }
   function unlocked(i) { return unlockAll || i === 0 || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }
   function hasItem(name) { return SAVE.items.indexOf(name) >= 0; }
   // x.requires: a monster, logbook stop or mission that waits for something made earlier (lesson 3 review first, then lesson 4)
@@ -129,9 +168,9 @@
   function fresh(keep) {
     return {
       hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
-      held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
+      held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked || {} : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
       potions: keep ? keep.potions || 0 : 0, fizz: fizzMax(), battle: null,
-      glass: keep ? keep.glass : 0, got: keep ? keep.got : {}, bag: keep ? keep.bag : [], done: keep ? keep.done : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
+      glass: keep ? keep.glass : 0, got: keep ? keep.got || {} : {}, bag: keep ? keep.bag || [] : [], done: keep ? keep.done || {} : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
     };
   }
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
@@ -150,11 +189,12 @@
      tab or reloads carries on where they were (same browser). Cleared islands keep their result code too. */
   function saveRun() {
     if (!island || !st.done || st.finished) return;
-    SAVE.run[island.id] = { xp: st.xp, glass: st.glass, got: st.got, bag: st.bag, done: st.done, met: st.met, read: st.read, talked: st.talked, readLeft: st.readLeft, beaten: st.beaten, potions: st.potions, fizz: st.fizz };
+    SAVE.run[island.id] = { xp: st.xp, glass: st.glass, got: st.got, bag: st.bag, done: st.done, met: st.met, read: st.read, talked: st.talked, readLeft: st.readLeft, beaten: st.beaten, potions: st.potions, fizz: st.fizz, where: st.where };
     persist();
   }
   function resumeRun(run) {
-    var s = fresh(run); s.beaten = run.beaten || {}; if (run.fizz != null) s.fizz = run.fizz; s.left = Math.max(0, allFog() - Object.keys(s.beaten).length); s.resumed = true; return s;
+    var s = fresh(run); s.beaten = run.beaten || {}; if (run.fizz != null) s.fizz = run.fizz; s.left = Math.max(0, allFog() - Object.keys(s.beaten).length); if (run.where && (run.where === 'o' || (run.where === 'i' ? island.inside : (island.rooms || {})[run.where]))) s.where = run.where;   // room checkpoint: carry on in the dungeon or house you were in
+    s.resumed = true; return s;
   }
   setInterval(saveRun, 4000);
   window.addEventListener('pagehide', saveRun);
@@ -625,8 +665,9 @@
       '<div class="chips">' + island.words.map(function (w) { return '<span class="chip">' + esc(w) + '</span>'; }).join('') + '</div>' +
       '<p class="muted">Look in: ' + esc(island.pages) + '</p>' +
       '<div class="row"><button class="btn" id="ok" data-close>Got it</button>' + (island.reading && st.read ? '<button class="btn ghost" id="toRead">📄 Reading</button>' : '') +
-      '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button></div><div id="codeHere"></div>');
+      '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button></div><div id="codeHere"></div>');
     $('#ok').onclick = close; $('#toBag').onclick = bag; $('#toChart').onclick = chart;
+    $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = '<p class="muted small">This code holds your answers so far. Hand it in even if you haven’t finished.</p>' + codeBox(); wireCopy(); };
     if ($('#toRead')) $('#toRead').onclick = function () { reading(true); };
   }
@@ -657,10 +698,12 @@
       '<p>Renown <b class="mono">' + SAVE.x + '</b> · Sea glass <b class="mono">' + SAVE.g + '</b> ◆ · Made <b class="mono">' + SAVE.items.length + '</b></p>' +
       (all ? '<p class="good">Every island cleared. Copy your result code for your teacher.</p>' : '') +
       '<div class="row">' + (island ? '<button class="btn" id="ok" data-close>Back to ' + esc(island.name) + '</button>' : '') +
-      '<button class="btn ghost" id="myCode">My result code</button>' + (V.playtest ? '<button class="btn ghost" id="tell2">💬 Tell us</button>' : '') + '</div><div id="codeHere"></div>');
+      '<button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button><button class="btn ghost" id="myLoad">Load a save code</button>' + (V.playtest ? '<button class="btn ghost" id="tell2">💬 Tell us</button>' : '') + '</div><div id="codeHere"></div>');
     $$('.isle-card').forEach(function (b) { b.onclick = function () { go(+b.dataset.n); }; });
     if ($('#ok')) $('#ok').onclick = close;
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = codeBox(); wireCopy(); };
+    $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
+    $('#myLoad').onclick = loadBox;
     if ($('#tell2')) $('#tell2').onclick = feedback;
   }
 
@@ -1230,8 +1273,8 @@
      hearts and Fizz are full again, and you start again at the pier (Dillon, 7 Dec 2026). */
   function lost() {
     st.battle = null; saveRun();
-    open('<span class="tag">Out of hearts</span><h2>Back to the pier</h2><p>Nothing is lost. Every monster you beat stays beaten, and you keep your elements, sea glass, the things you made and your finished missions. Your hearts' + (SAVE.pal ? ' and Fizz are' : ' are') + ' full again.</p><p>Have another look at the reading, then carry on where you left off.</p>' +
-      '<div class="row"><button class="btn" id="again">Back to the pier</button>' + (island.reading ? '<button class="btn ghost" id="rd">Reading</button>' : '') + '</div>');
+    open('<span class="tag">Out of hearts</span><h2>' + (st.where === 'o' ? 'Back to the pier' : 'Back to the entrance') + '</h2><p>Nothing is lost. Every monster you beat stays beaten, and you keep your elements, sea glass, the things you made and your finished missions. Your hearts' + (SAVE.pal ? ' and Fizz are' : ' are') + ' full again.</p><p>Have another look at the reading, then carry on where you left off.</p>' +
+      '<div class="row"><button class="btn" id="again">' + (st.where === 'o' ? 'Back to the pier' : 'Back to the entrance') + '</button>' + (island.reading ? '<button class="btn ghost" id="rd">Reading</button>' : '') + '</div>');
     $('#again').onclick = function () { restart(true); };
     if ($('#rd')) $('#rd').onclick = function () { reading(); $('#readDone').onclick = function () { restart(true); }; };
   }
@@ -1272,7 +1315,7 @@
   // restart(true) = back to the pier after running out of hearts: monsters stay beaten. restart(false) = play the island again from scratch.
   function restart(keep) {
     var k = keep ? st : null; if (!keep && island) { delete SAVE.run[island.id]; persist(); }
-    $('#panel').hidden = true; st = keep ? resumeRun({ xp: k.xp, glass: k.glass, got: k.got, bag: k.bag, done: k.done, met: k.met, read: k.read, talked: k.talked, readLeft: k.readLeft, beaten: k.beaten, potions: k.potions }) : fresh();
+    $('#panel').hidden = true; st = keep ? resumeRun({ xp: k.xp, glass: k.glass, got: k.got, bag: k.bag, done: k.done, met: k.met, read: k.read, talked: k.talked, readLeft: k.readLeft, beaten: k.beaten, potions: k.potions, where: k.where }) : fresh();
     st.resumed = false; saveRun(); scene.scene.restart();
   }
 
@@ -1354,5 +1397,5 @@
     var skin = new Image(); skin.onload = function () { ART.useSkin(skin); one(); }; skin.onerror = one; skin.src = 'kenney/tiny-town.png';
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
-  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash };   // handy for testing
+  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode };   // handy for testing
 })();
