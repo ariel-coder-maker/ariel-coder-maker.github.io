@@ -284,7 +284,7 @@
     b.onclick = function () { var c = $('#scode'); c.select(); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(null, function () { document.execCommand('copy'); }); b.textContent = 'Copied'; };
   }
   function loadBox() {
-    $('#codeHere').innerHTML = '<label class="muted" for="lcode">Paste your save code</label><div class="code"><input id="lcode" placeholder="CS1-…"><button class="btn" id="lgo">Load</button></div><p id="lmsg" class="bad" aria-live="polite"></p>';
+    $('#codeHere').innerHTML = '<label class="muted" for="lcode">Paste your save code</label><div class="code"><input id="lcode" name="savecode" type="text" autocomplete="off" spellcheck="false" placeholder="CS1-…"><button class="btn" id="lgo">Load</button></div><p id="lmsg" class="bad" aria-live="polite"></p>';
     $('#lgo').onclick = function () {
       var err = loadSaveCode($('#lcode').value);
       if (err) { $('#lmsg').textContent = err; return; }
@@ -958,7 +958,7 @@
   }
   function codeGate(n, d) {
     open('<span class="tag">Teacher code</span><h2>' + esc(d.name) + ' is locked</h2><p>' + esc(d.prompt || 'Your teacher will give you the code when the class is ready to go on.') + '</p>' +
-      '<label for="gateIn"><b>Code</b></label><div class="code"><input id="gateIn" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="gateGo">Open</button></div>' +
+      '<label for="gateIn"><b>Code</b></label><div class="code"><input id="gateIn" name="gatepass" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="20"><button class="btn" id="gateGo">Open</button></div>' +
       '<p id="gateMsg" class="muted" aria-live="polite"></p><div class="row"><button class="btn ghost" id="ok" data-close>Later</button></div>');
     $('#gateIn').focus();
     $('#ok').onclick = close;
@@ -1574,7 +1574,7 @@
     body.append(F.name, SAVE.name || '?'); body.append(F.island, (V.grade ? 'MYP' + V.grade + ' · ' : '') + (island ? island.name + ' (lesson ' + island.lessons + ')' : '')); body.append(F.question, question); body.append(F.answer, answer);
     try { fetch(F.action, { method: 'POST', mode: 'no-cors', body: body }).catch(function () {}); } catch (e) {}
   }
-  function nameField() { return V.form && !SAVE.name ? '<label for="who"><b>Your class nickname</b> (the nickname your teacher gave your class, so you get credit for this work)</label><input id="who" autocomplete="off" maxlength="40" placeholder="Class nickname">' : ''; }
+  function nameField() { return V.form && !SAVE.name ? '<label for="who"><b>Your class nickname</b> (the nickname your teacher gave your class, so your teacher can see this work)</label><input id="who" name="crewname" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Class nickname">' : ''; }
 
   /* ---------- play-test feedback ---------- */
   function feedback() {
