@@ -139,6 +139,24 @@ html:not(.calm) #radar .rd-q { animation: rdpulse 1.2s ease-in-out infinite; }
 @keyframes flash { 50% { filter: brightness(1.8) saturate(.3); } }
 html.calm .hit, html.calm .hurt { animation: none; }
 .side { position: relative; }
+.arena { position: relative; }
+.side img, .side svg { width: 88px; height: 88px; }
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 5; }
+.fx .p { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+.fx .spark { width: 8px; height: 8px; border-radius: 50%; }
+.fx .spark.star { width: 12px; height: 12px; border-radius: 2px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.fx .ring { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; }
+.fx .streak { height: 4px; margin-top: -2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,243,107,0), #fff36b 60%, #fff); box-shadow: 0 0 10px #ffc845; }
+.fx .beam { height: 22px; margin-top: -11px; border-radius: 11px; background: linear-gradient(90deg, rgba(169,139,255,.2), #c7b4ff 30%, #fff 50%, #c7b4ff 70%, rgba(169,139,255,.6)); box-shadow: 0 0 18px 6px rgba(169,139,255,.7); }
+.fx .slash { width: 7px; height: 70px; border-radius: 3px; background: linear-gradient(#fff, #ff6b5e); box-shadow: 0 0 8px #ff6b5e; }
+.fx .ghost { width: 88px; height: 88px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #7fd8ff) brightness(1.4); }
+.fx .label { font: 900 26px var(--font-body); color: #fff; -webkit-text-stroke: 1.5px #1a1630; white-space: nowrap; text-shadow: 0 2px 0 #1a1630; }
+.fx .label.bad { color: #ff6b5e; } .fx .label.good { color: #4cd07d; } .fx .label.miss { color: #d9d4f2; font-size: 20px; }
+.fx .label.crit { color: #ffc845; font-size: 32px; } .fx .label.gold { color: #ffc845; font-size: 30px; letter-spacing: 1px; }
+.fx .label.small { font-size: 22px; }
+.fx .screen { inset: -8px; border-radius: 14px; mix-blend-mode: screen; }
+.fx .ring { border-width: 4px; }
+.fx .streak { height: 6px; margin-top: -3px; }
 .moves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 2px; }
 .move { font: 600 14px var(--font-body); color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 8px 6px; min-height: 44px; cursor: pointer; }
 .move.on { border-color: #ffc845; background: rgba(255,200,69,.15); }

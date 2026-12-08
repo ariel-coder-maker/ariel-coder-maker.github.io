@@ -16,7 +16,7 @@
   if (!V) { document.body.innerHTML = '<main style="padding:24px"><h1>Course not found</h1><p>Check the ?course= part of the link.</p></main>'; return; }
 
   var params = new URLSearchParams(location.search);
-  var calm = params.get('calm') === '1' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var calm = params.get('calm') === '1';   // only when asked for: Windows "animation effects off" used to switch every battle effect off
   var quick = params.get('quick') === '1';            // teacher testing: timers wait 3 seconds instead of 30–60
   var unlockAll = params.get('unlock') === 'all';     // teacher testing: every island open on the sea chart
   var noCode = params.get('code') === 'off';          // homework links: skip the teacher-code gates
@@ -1029,6 +1029,113 @@
      (evasion %). Faster than the monster: a chance to strike twice. Monster health is set so a battle still takes
      about the same number of right answers as before (foeHp), whatever your level. If your crewmate is knocked
      out you lose a heart and it gets back up with half its health. Without a crewmate the old heart battle runs. */
+
+  /* ---------- battle effects (Dillon, 8 Dec 2026) ----------
+     Light DOM particles over the arena, moved with the Web Animations API: no canvas, no images, cheap on old laptops.
+     Each attack kind has its own look: power = lunge + explosion, speed = streaks, magic = beam, charge = rings in.
+     The monster lunges and slashes back; misses fly past; dodges leave an afterimage; knock-outs fall over;
+     beaten monsters flash white and burst; level-ups rise in gold. ?calm=1 switches all of it off. */
+  var FX = (function () {
+    function arena() { return $('.arena'); }
+    function layer() { var a = arena(); if (!a) return null; var l = a.querySelector('.fx'); if (!l) { l = document.createElement('div'); l.className = 'fx'; a.appendChild(l); } return l; }
+    function spr(who) { return $(who === 'me' ? '#meSide img, #meSide > span' : '#foeSide img, #foeSide > svg'); }
+    function at(who) { var a = arena(), s = spr(who); if (!a || !s) return null; var A = a.getBoundingClientRect(), r = s.getBoundingClientRect(); return { x: r.left - A.left + r.width / 2, y: r.top - A.top + r.height / 2 }; }
+    function dot(cls, p, css) { var l = layer(); if (!l) return null; var d = document.createElement('i'); d.className = 'p ' + cls; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; if (css) for (var k in css) d.style[k] = css[k]; l.appendChild(d); return d; }
+    function go(el, frames, ms, delay) { if (!el) return; var a = el.animate(frames, { duration: ms, delay: delay || 0, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }); a.onfinish = function () { if (el.classList.contains('p')) el.remove(); }; return a; }
+    function burst(p, color, n, dist, size) {
+      for (var i = 0; i < n; i++) {
+        var ang = Math.random() * Math.PI * 2, r = (dist || 50) * (0.5 + Math.random() * 0.7), s = (size || 8) * (0.6 + Math.random() * 0.8);
+        var d = dot('spark', p, { background: color, width: s + 'px', height: s + 'px', boxShadow: '0 0 8px ' + color });
+        go(d, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(ang) * r + 'px), calc(-50% + ' + Math.sin(ang) * r + 'px)) scale(.2)', opacity: 0 }], 450 + Math.random() * 250);
+      }
+    }
+    function ring(p, color, from, to, ms, delay) {
+      var d = dot('ring', p, { borderColor: color, boxShadow: '0 0 12px ' + color });
+      go(d, [{ transform: 'translate(-50%,-50%) scale(' + from + ')', opacity: 0.95 }, { transform: 'translate(-50%,-50%) scale(' + to + ')', opacity: 0 }], ms || 450, delay);
+    }
+    function flash(who, color) { var s = spr(who); if (s) go(s, [{ filter: 'none' }, { filter: 'brightness(2.6) drop-shadow(0 0 10px ' + (color || '#fff') + ')' }, { filter: 'none' }], 260); }
+    function shake(el, px) { if (el) go(el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + -px + 'px,' + px / 2 + 'px)' }, { transform: 'translate(' + px + 'px,' + -px / 2 + 'px)' }, { transform: 'translate(' + -px / 2 + 'px,0)' }, { transform: 'translate(0,0)' }], 320); }
+    function lunge(who, toward, ms) {
+      var s = spr(who), a = at(who), b = at(toward); if (!s || !a || !b) return;
+      var dx = (b.x - a.x) * 0.35, dy = (b.y - a.y) * 0.35;
+      go(s, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + -dx * 0.15 + 'px,' + -dy * 0.15 + 'px) scale(.92)', offset: 0.3 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)', offset: 0.6 }, { transform: 'translate(0,0) scale(1)' }], ms || 420);
+    }
+    function label(p, text, cls) {
+      var d = dot('label ' + (cls || ''), p); if (!d) return; d.textContent = text;
+      go(d, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-70%) scale(1.3)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-90%) scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 0 }], 1100);
+    }
+    function screen(color, a) { var l = layer(); if (!l) return; var d = document.createElement('i'); d.className = 'p screen'; d.style.background = color; l.appendChild(d); go(d, [{ opacity: a || 0.5 }, { opacity: 0 }], 380); }
+    function hitOn(who, dmg, color, big) {
+      var p = at(who); if (!p) return;
+      flash(who, color); shake($(who === 'me' ? '#meSide' : '#foeSide'), big ? 9 : 5);
+      if (dmg != null) label({ x: p.x, y: p.y + 6 }, '-' + dmg, who === 'me' ? 'bad' : big ? 'crit' : '');
+    }
+    var on = !calm;
+    return {
+      power: function (dmg) { if (!on) return; lunge('me', 'foe', 420); var p = at('foe'); setTimeout(function () { if (!p) return; screen('#fff3b0', 0.45); burst(p, '#ffc845', 22, 110, 14); burst(p, '#ff6b5e', 12, 70, 11); ring(p, '#fff3b0', 0.3, 3.4, 500); ring(p, '#ffc845', 0.2, 2.4, 500, 80); hitOn('foe', dmg, '#ffc845', true); shake(arena(), 6); }, 230); },
+      speed: function (dmg) {
+        if (!on) return; var a = at('me'), b = at('foe'); if (!a || !b) return;
+        var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, len = Math.hypot(b.x - a.x, b.y - a.y);
+        for (var i = 0; i < 3; i++) {
+          var off = (i - 1) * 14, d = dot('streak', { x: a.x + off, y: a.y }, { width: len + 'px', transform: 'rotate(' + ang + 'deg) scaleX(0)' });
+          go(d, [{ transform: 'rotate(' + ang + 'deg) scaleX(0)', opacity: 1, transformOrigin: '0 50%' }, { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 1, transformOrigin: '0 50%', offset: 0.5 }, { transform: 'rotate(' + ang + 'deg) scaleX(1) translateX(' + len * 0.3 + 'px)', opacity: 0, transformOrigin: '0 50%' }], 280, i * 70);
+        }
+        setTimeout(function () { burst(b, '#fff36b', 14, 70, 9); ring(b, '#fff36b', 0.3, 2, 300); hitOn('foe', dmg, '#fff36b'); }, 200);
+      },
+      magic: function (dmg) {
+        if (!on) return; var a = at('me'), b = at('foe'); if (!a || !b) return;
+        var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, len = Math.hypot(b.x - a.x, b.y - a.y);
+        ring(a, '#a98bff', 0.4, 1.8, 350);
+        var d = dot('beam', a, { width: len + 'px', transform: 'rotate(' + ang + 'deg) scaleX(0)' });
+        go(d, [{ transform: 'rotate(' + ang + 'deg) scaleX(0)', opacity: 1, transformOrigin: '0 50%' }, { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 1, transformOrigin: '0 50%', offset: 0.35 }, { transform: 'rotate(' + ang + 'deg) scaleX(1) scaleY(.2)', opacity: 0, transformOrigin: '0 50%' }], 900, 150);
+        for (var i = 0; i < 6; i++) { var t = Math.random(); var s = dot('spark star', { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, { background: '#d9ccff', boxShadow: '0 0 10px #a98bff' }); go(s, [{ transform: 'translate(-50%,-50%) scale(0) rotate(0deg)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.4) rotate(90deg)', opacity: 1, offset: 0.4 }, { transform: 'translate(-50%,-50%) scale(0) rotate(180deg)', opacity: 0 }], 600, 200 + i * 40); }
+        setTimeout(function () { screen('#a98bff', 0.35); ring(b, '#a98bff', 0.4, 3, 550); burst(b, '#c7b4ff', 18, 90, 11); hitOn('foe', dmg, '#a98bff'); }, 330);
+      },
+      charge: function () {
+        if (!on) return; var a = at('me'); if (!a) return;
+        for (var i = 0; i < 4; i++) ring(a, '#ffc845', 3.4, 0.5, 460, i * 130);
+        for (var j = 0; j < 10; j++) { var ang = Math.random() * Math.PI * 2, r = 60 + Math.random() * 20; var s = dot('spark', { x: a.x + Math.cos(ang) * r, y: a.y + Math.sin(ang) * r }, { background: '#ffe27a', boxShadow: '0 0 8px #ffc845' }); go(s, [{ transform: 'translate(-50%,-50%)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: 0.2 }, { transform: 'translate(calc(-50% + ' + -Math.cos(ang) * r + 'px), calc(-50% + ' + -Math.sin(ang) * r + 'px))', opacity: 0 }], 520, j * 30); }
+        setTimeout(function () { flash('me', '#ffc845'); }, 480);
+      },
+      heal: function (n) { if (!on) return; var a = at('me'); if (!a) return; for (var i = 0; i < 8; i++) { var s = dot('label good small', { x: a.x - 30 + Math.random() * 60, y: a.y + 10 }); s.textContent = '+'; go(s, [{ transform: 'translate(-50%,0)', opacity: 0 }, { transform: 'translate(-50%,-20px)', opacity: 1, offset: 0.3 }, { transform: 'translate(-50%,-60px)', opacity: 0 }], 800, i * 60); } flash('me', '#4cd07d'); if (n) label({ x: a.x - 80, y: a.y }, '+' + n, 'good'); },
+      miss: function () {
+        if (!on) return; var a = at('me'), b = at('foe'); if (!a || !b) return;
+        var s = dot('spark', a, { background: '#c9c3e6', width: '12px', height: '12px' });
+        go(s, [{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (b.x - a.x + 90) + 'px), calc(-50% + ' + (b.y - a.y - 20) + 'px))', opacity: 0 }], 450);
+        var f = spr('foe'); if (f) go(f, [{ transform: 'translateX(0)' }, { transform: 'translateX(-16px)' }, { transform: 'translateX(0)' }], 350, 150);
+        setTimeout(function () { label({ x: b.x, y: b.y + 6 }, 'MISS', 'miss'); }, 250);
+      },
+      foeHit: function (dmg, guard) {
+        if (!on) return; lunge('foe', 'me', 380); var p = at('me'); if (!p) return;
+        setTimeout(function () {
+          for (var i = 0; i < 3; i++) { var d = dot('slash', { x: p.x - 18 + i * 14, y: p.y }); go(d, [{ transform: 'translate(-50%,-50%) rotate(35deg) scaleY(0)', opacity: 1 }, { transform: 'translate(-50%,-50%) rotate(35deg) scaleY(1)', opacity: 1, offset: 0.5 }, { transform: 'translate(-50%,-50%) rotate(35deg) scaleY(1)', opacity: 0 }], 360, i * 50); }
+          if (guard) ring(p, '#ffc845', 1.6, 1.2, 350);
+          screen('#ff6b5e', 0.3); hitOn('me', dmg, '#ff6b5e'); burst(p, '#ff6b5e', 10, 60, 9);
+        }, 200);
+      },
+      dodge: function () {
+        if (!on) return; lunge('foe', 'me', 380); var s = spr('me'), p = at('me'); if (!s || !p) return;
+        var ghost = s.cloneNode(true); ghost.className = 'p ghost'; ghost.style.left = p.x + 'px'; ghost.style.top = p.y + 'px'; layer().appendChild(ghost);
+        go(ghost, [{ transform: 'translate(-50%,-50%)', opacity: 0.6 }, { transform: 'translate(-50%,-50%)', opacity: 0 }], 500, 150);
+        go(s, [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(36px)', opacity: 0.5, offset: 0.35 }, { transform: 'translateX(0)', opacity: 1 }], 520, 150);
+        setTimeout(function () { label({ x: p.x - 80, y: p.y }, 'DODGE', 'miss'); }, 250);
+      },
+      faint: function () { if (!on) return; var s = spr('me'); if (s) go(s, [{ transform: 'rotate(0) translateY(0)', filter: 'none' }, { transform: 'rotate(80deg) translateY(10px)', filter: 'grayscale(1) brightness(.6)', offset: 0.5 }, { transform: 'rotate(80deg) translateY(10px)', filter: 'grayscale(1) brightness(.6)', offset: 0.8 }, { transform: 'rotate(0) translateY(0)', filter: 'none' }], 1400); },
+      defeat: function () {
+        if (!on) return; var s = spr('foe'), p = at('foe'); if (!s || !p) return;
+        go(s, [{ filter: 'none', transform: 'scale(1)', opacity: 1 }, { filter: 'brightness(4)', transform: 'scale(1.15)', opacity: 1, offset: 0.3 }, { filter: 'brightness(4)', transform: 'scale(0)', opacity: 0 }], 600);
+        setTimeout(function () { screen('#ffffff', 0.5); burst(p, '#ffffff', 24, 120, 13); burst(p, '#ffc845', 14, 90, 10); ring(p, '#ffffff', 0.3, 4, 600); }, 250);
+      },
+      levelUp: function () {
+        if (!on) return; var p = at('me'); if (!p) return;
+        label({ x: p.x - 110, y: p.y }, 'LEVEL UP!', 'gold');
+        ring(p, '#ffc845', 0.4, 2.8, 600); ring(p, '#fff3b0', 0.4, 2.2, 600, 150);
+        for (var i = 0; i < 14; i++) { var s = dot('spark', { x: p.x - 40 + Math.random() * 80, y: p.y + 20 }, { background: '#ffe27a', boxShadow: '0 0 8px #ffc845' }); go(s, [{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,' + (-60 - Math.random() * 40) + 'px)', opacity: 0 }], 900, i * 40); }
+        flash('me', '#ffc845');
+      },
+      hit: function () { if (!on) return; var p = at('foe'); if (!p) return; burst(p, '#ffc845', 10, 50, 8); hitOn('foe', null, '#ffc845'); }
+    };
+  })();
   function foeStats(foe, isBoss) {
     var me = statsOf('fizz'), f = isBoss ? 1 : [0, 0.7, 0.8, 0.9][Math.min(3, foe.tier || 1)];
     var L = Math.max(1, Math.round(me.lvl * f)), mult = isBoss ? 0.95 : 1, o = { lvl: L };
@@ -1050,7 +1157,7 @@
     var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
     function bars() {
       if ($('#foeSide')) $('#foeSide').querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
-      if ($('#meSide')) $('#meSide').querySelector('.hp').outerHTML = hpBar(st.fizz, me.hp);
+      if ($('#meSide')) $('#meSide').querySelector('.hp').outerHTML = hpBar(st.fizz, Math.max(me.hp, fizzMax()));
     }
     function pop(side, text, cls) {
       var el = $(side); if (!el || calm) return;
@@ -1085,12 +1192,13 @@
           if (B.busy) return;
           var right = +b.dataset.k === q.a; tally(q, right);
           B.busy = true;
+          var ar = $('.arena'); if (ar && ar.getBoundingClientRect().top < 0) $('#sheet').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });   // bring the fight into view on small screens
           if (right) { b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); attack(); }
           else {
             b.classList.add('wrong'); b.disabled = true; B.wrong = (B.wrong || 0) + 1;
             var hint = q.hint || foe.hint, who = q.crew || foe.crew || 'pip';
             $('#nudge').innerHTML = nudge(who, hint);
-            $('#blog').textContent = byId[B.move].name + ' missed! Not quite right.'; sfx('ouch'); pop('#foeSide', 'MISS', 'miss');
+            $('#blog').textContent = byId[B.move].name + ' missed! Not quite right.'; sfx('ouch'); if (calm) pop('#foeSide', 'MISS', 'miss'); FX.miss();
             say('Not quite. The attack missed. ' + hint);
             setTimeout(counter, calm ? 500 : 900);
           }
@@ -1101,41 +1209,42 @@
       var A = byId[B.move], k = A.kind, name = A.name;
       B.guard = false;
       if (A.store) {
-        B.charged = true; B.guard = true; anim('#meSide', 'atk-charge'); sfx('charge');
+        B.charged = true; B.guard = true; anim('#meSide', 'atk-charge'); sfx('charge'); FX.charge();
         $('#blog').textContent = name + '! Energy stored. The next attack hits much harder.'; say(name + '. Energy stored.');
         return setTimeout(counter, calm ? 500 : 900);
       }
       if (A.heal) {
-        var h = Math.max(1, Math.round(me.hp * A.heal)); st.fizz = Math.min(me.hp, st.fizz + h); anim('#meSide', 'atk-charge'); sfx('heal'); pop('#meSide', '+' + h, 'good'); bars();
+        var h = Math.max(1, Math.round(me.hp * A.heal)); st.fizz = Math.min(me.hp, st.fizz + h); sfx('heal'); FX.heal(h); if (calm) pop('#meSide', '+' + h, 'good'); bars();
         $('#blog').textContent = name + '! +' + h + ' health.'; say(name + '. Plus ' + h + ' health.');
         return setTimeout(counter, calm ? 500 : 900);
       }
       var pow = A.pow || 1, def = fo.def * (1 - (A.pierce || 0));
       if (B.charged) { pow *= 2.5; B.charged = false; }
       var d = dmgOf(me.str, def, pow * (0.9 + Math.random() * 0.2)), msg = name + '! ' + d + ' damage.', total = d;
-      B.hp -= d; anim('#foeSide', 'atk-' + k); sfx(k === 'speed' ? 'dash' : k === 'magic' ? 'zap' : 'hit'); pop('#foeSide', '-' + d);
+      B.hp -= d; sfx(k === 'speed' ? 'dash' : k === 'magic' ? 'zap' : 'hit'); if (calm) pop('#foeSide', '-' + d); (FX[k] || FX.power)(d);
+      var foeBar = B.hp; setTimeout(function () { if ($('#foeSide')) $('#foeSide').querySelector('.hp').outerHTML = hpBar(foeBar, B.max); }, 300);
       var twice = Math.max(0, (me.spd - fo.spd) / me.spd) * 0.6 + (A.twice || 0);
       if (B.hp > 0 && !A.solo && Math.random() < Math.min(0.6, twice)) {
         var d2 = dmgOf(me.str, def, pow * 0.6); B.hp -= d2; total += d2; msg += ' So fast it strikes again: ' + d2 + ' more!';
-        setTimeout(function () { anim('#foeSide', 'atk-speed'); sfx('dash'); pop('#foeSide', '-' + d2); }, 300);
+        setTimeout(function () { sfx('dash'); if (calm) pop('#foeSide', '-' + d2); FX.speed(d2); }, 520);
       }
       if (A.drain) { var dr = Math.max(1, Math.round(total * A.drain)); st.fizz = Math.min(me.hp, st.fizz + dr); msg += ' +' + dr + ' health.'; }
-      bars(); $('#blog').textContent = msg;
-      if (B.hp <= 0) return won();
+      if (calm) bars(); else setTimeout(bars, 820); $('#blog').textContent = msg;
+      if (B.hp <= 0) return setTimeout(won, calm ? 0 : 700);
       setTimeout(counter, calm ? 600 : 1000);
     }
     function counter() {
       if (!$('#meSide')) return;
       var guard = B.guard; B.guard = false;
       if (Math.random() * 100 < me.eva) {
-        anim('#meSide', 'dodge'); sfx('pop'); pop('#meSide', 'DODGE', 'miss');
+        sfx('pop'); if (calm) pop('#meSide', 'DODGE', 'miss'); FX.dodge();
         $('#blog').textContent = foe.name + ' attacks… ' + monName('fizz') + ' dodges!';
       } else {
         var d = dmgOf(fo.str * 0.85, me.def, 1); if (guard) d = Math.max(1, Math.floor(d / 2));
-        st.fizz = Math.max(0, st.fizz - d); anim('#meSide', 'hurt'); sfx('ouch'); pop('#meSide', '-' + d, 'bad'); bars();
+        st.fizz = Math.max(0, st.fizz - d); sfx('ouch'); if (calm) { anim('#meSide', 'hurt'); pop('#meSide', '-' + d, 'bad'); } FX.foeHit(d, guard); setTimeout(bars, calm ? 0 : 300);
         $('#blog').textContent = foe.name + ' hits back: ' + d + ' damage' + (guard ? ' (guarded)' : '') + '.';
         if (st.fizz <= 0) {
-          $('#blog').textContent = monName('fizz') + ' is knocked out! You lose a heart.';
+          $('#blog').textContent = monName('fizz') + ' is knocked out! You lose a heart.'; FX.faint();
           st.fizz = Math.ceil(me.hp / 2);
           var dead = loseHeart(null, 'pip', 'Your crewmate got back up with half its health. A spark potion would help.');
           hud(); if (dead) return;
@@ -1155,8 +1264,9 @@
       var rest = Math.max(1, Math.round(me.hp * 0.2)); st.fizz = Math.min(me.hp, st.fizz + rest);
       var grow = fizzGain(gain);
       $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' XP.' + grow;
-      say(foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win'); hud();
-      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); if (mon('fizz').pending && mon('fizz').pending.length) learnPrompt('fizz'); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1300));
+      say(foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win'); hud(); FX.defeat(); bars();
+      if (grow.indexOf('grew') >= 0) setTimeout(FX.levelUp, 650);
+      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); if (mon('fizz').pending && mon('fizz').pending.length) learnPrompt('fizz'); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2600 : 1500));
     }
     render();
   }
@@ -1182,7 +1292,7 @@
           if (+b.dataset.k === q.a) {
             b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; });
             B.hp--; sfx('hit');
-            var fs = $('#foeSide'); fs.classList.add('hit'); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
+            var fs = $('#foeSide'); FX.hit(); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
             if (B.hp <= 0) {
               toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
               var gain = foeXp(foe, isBoss); st.xp += gain;
