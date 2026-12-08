@@ -70,15 +70,26 @@
     deep: { bpm: 92, mel: [69,0,72,0,71,0,69,0, 64,0,0,0,0,0,0,0, 74,0,72,0,71,0,69,0, 65,0,0,0,0,0,0,0, 68,0,71,0,74,0,72,71, 68,0,0,0,64,0,0,0, 69,0,72,76,75,76,72,69, 69,0,0,0,0,0,0,0],
            bass: [45,52,45,52, 45,52,45,52, 38,45,38,45, 38,45,38,45, 40,47,40,47, 40,47,40,47, 45,52,45,52, 45,52,45,52] }
   };
-  TUNES.battle = { bpm: 152, mel: [69,72,76,72,69,72,76,79, 77,76,74,72,74,76,72,0, 65,69,72,69,65,69,72,77, 76,74,72,71,72,74,71,0, 67,71,74,71,67,71,74,79, 77,76,74,76,77,79,81,0, 76,0,76,77,79,0,77,76, 75,0,71,0,68,0,64,0],
-    bass: [45,45,52,45, 45,45,52,45, 41,41,48,41, 41,41,48,41, 43,43,50,43, 43,43,50,43, 40,40,47,40, 40,40,47,40] };
+  /* Battle music (Dillon, 8 Dec 2026: intense). Driving eighth-note bass that jumps octaves, a drum kit (kick, snare,
+     hi-hat, all synthesised), and a faster tempo. Bosses get their own darker, faster track with a harsher lead.
+     roots = one bass note per bar of 8 eighths; drums = 8-step patterns, x = hit. */
+  TUNES.battle = { bpm: 172, lead: 'square', pump: true,
+    mel: [69,69,72,69,76,69,74,72, 69,69,72,69,77,76,74,72, 65,65,69,65,72,65,71,69, 67,67,71,67,74,72,71,67,
+          69,69,72,69,76,69,79,77, 76,74,72,74,76,77,79,81, 77,76,74,72,71,72,74,76, 75,0,71,0,68,0,64,0],
+    roots: [45, 45, 41, 43, 45, 45, 41, 40],
+    drums: { k: 'x...x.x.', s: '..x...x.', h: 'xxxxxxxx' } };
+  TUNES.boss = { bpm: 184, lead: 'sawtooth', pump: true,
+    mel: [62,62,74,62,73,62,72,71, 62,62,74,62,77,76,73,74, 65,65,77,65,76,65,74,73, 70,69,67,65,64,65,67,69,
+          62,62,74,62,73,62,72,71, 62,62,74,77,81,80,77,74, 82,81,77,74,81,80,76,73, 74,0,74,0,74,74,74,0],
+    roots: [38, 38, 41, 46, 38, 38, 46, 45],
+    drums: { k: 'x.xxx.xx', s: '..x...x.', h: 'xxxxxxxx' } };
   var mus = { on: false, step: 0, next: 0, timer: null, tune: null, gain: null };
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function music(on) {
     var want = on && !muted && !musicOff && !!island && !document.hidden;
     if (!want) { if (mus.timer) { clearInterval(mus.timer); mus.timer = null; } if (mus.gain) { try { mus.gain.gain.setTargetAtTime(0, AC.currentTime, 0.1); } catch (e) {} } return; }
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
-    var tune = TUNES[st.battle ? 'battle' : st.where && st.where !== 'o' && !(island.rooms && island.rooms[st.where]) ? 'deep' : 'sea'];
+    var tune = TUNES[st.battle ? (st.battle.boss ? 'boss' : 'battle') : st.where && st.where !== 'o' && !(island.rooms && island.rooms[st.where]) ? 'deep' : 'sea'];
     if (!mus.gain) { mus.gain = AC.createGain(); mus.gain.connect(AC.destination); }
     mus.gain.gain.setTargetAtTime(0.5, AC.currentTime, 0.2);
     if (mus.tune !== tune) { mus.tune = tune; mus.step = 0; mus.next = AC.currentTime + 0.1; }
@@ -88,11 +99,32 @@
       var t8 = 30 / mus.tune.bpm;   // one eighth note
       while (mus.next < AC.currentTime + 0.25) {
         var i = mus.step % mus.tune.mel.length, n = mus.tune.mel[i];
-        if (n) note(hz(n), mus.next, t8 * 0.9, 'square', 0.035);
-        if (i % 2 === 0) note(hz(mus.tune.bass[(i / 2) % mus.tune.bass.length]), mus.next, t8 * 1.8, 'triangle', 0.09);
+        var T = mus.tune;
+        if (n) note(hz(n), mus.next, t8 * 0.9, T.lead || 'square', T.lead === 'sawtooth' ? 0.028 : 0.035);
+        if (T.pump) {
+          var r = T.roots[Math.floor(i / 8) % T.roots.length];
+          note(hz(r + (i % 2 ? 12 : 0)), mus.next, t8 * 0.85, 'triangle', 0.13);
+          var j = i % 8;
+          if (T.drums.k[j] === 'x') drum('k', mus.next);
+          if (T.drums.s[j] === 'x') drum('s', mus.next);
+          if (T.drums.h[j] === 'x') drum('h', mus.next, j % 2 ? 0.025 : 0.045);
+        } else if (i % 2 === 0) note(hz(T.bass[(i / 2) % T.bass.length]), mus.next, t8 * 1.8, 'triangle', 0.09);
         mus.next += t8; mus.step++;
       }
     }, 80);
+  }
+  var NOISE = null;
+  function drum(kind, at, g) {
+    if (kind === 'k') {
+      var o = AC.createOscillator(), v = AC.createGain(); o.frequency.setValueAtTime(150, at); o.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+      v.gain.setValueAtTime(0.55, at); v.gain.exponentialRampToValueAtTime(0.001, at + 0.18); o.connect(v); v.connect(mus.gain); o.start(at); o.stop(at + 0.2); return;
+    }
+    if (!NOISE) { var n = AC.sampleRate * 0.25; NOISE = AC.createBuffer(1, n, AC.sampleRate); var d = NOISE.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+    var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g2 = AC.createGain(), len = kind === 's' ? 0.13 : 0.03;
+    s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = kind === 's' ? 1200 : 7000;
+    g2.gain.setValueAtTime(kind === 's' ? 0.22 : (g || 0.04), at); g2.gain.exponentialRampToValueAtTime(0.001, at + len);
+    s.connect(f); f.connect(g2); g2.connect(mus.gain); s.start(at); s.stop(at + len + 0.02);
+    if (kind === 's') { var o2 = AC.createOscillator(), v2 = AC.createGain(); o2.frequency.value = 190; v2.gain.setValueAtTime(0.12, at); v2.gain.exponentialRampToValueAtTime(0.001, at + 0.08); o2.connect(v2); v2.connect(mus.gain); o2.start(at); o2.stop(at + 0.1); }
   }
   function note(f, at, d, type, g) { var o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(0.0001, at); v.gain.linearRampToValueAtTime(g, at + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, at + d); o.connect(v); v.connect(mus.gain); o.start(at); o.stop(at + d + 0.05); }
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -1012,7 +1044,7 @@
     var me = statsOf('fizz'), fo = foeStats(foe, isBoss), MV = movesOf('fizz'), byId = {};
     MV.forEach(function (x) { byId[x.id] = x.a; });
     if (st.fizz > me.hp) st.fizz = me.hp;
-    var B = st.battle = { hp: fo.hp, max: fo.hp, queue: [foe].concat(battlePool(foe)), turn: 0, move: byId[st.lastMove] ? st.lastMove : MV[0].id, charged: false, busy: false,
+    var B = st.battle = { boss: !!isBoss, hp: fo.hp, max: fo.hp, queue: [foe].concat(battlePool(foe)), turn: 0, move: byId[st.lastMove] ? st.lastMove : MV[0].id, charged: false, busy: false,
       log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
     music(true);
     var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
@@ -1130,7 +1162,7 @@
   }
   function heartFight(id, foe, isBoss) {
     var max = foeHp(foe, isBoss);
-    var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    var B = st.battle = { boss: !!isBoss, hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
     music(true);
     var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
     function render() {
@@ -1741,5 +1773,6 @@
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
   window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart,
+    mus: function () { return { on: !!mus.timer, bpm: mus.tune && mus.tune.bpm, step: mus.step }; },
     fight: function (n, boss) { st.modal = false; if (boss) fight('boss', island.boss, true); else fight('fog' + (n || 0), here().fog[n || 0], false); } };   // handy for testing
 })();
