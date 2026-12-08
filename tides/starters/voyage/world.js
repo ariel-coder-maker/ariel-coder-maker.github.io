@@ -167,10 +167,10 @@
   // Progress on an island (elements, missions, stops, doors, glass, reading, beaten monsters) survives running out of hearts.
   function fresh(keep) {
     return {
-      hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
+      hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp || 0 : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
       held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked || {} : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
       potions: keep ? keep.potions || 0 : 0, fizz: fizzMax(), battle: null,
-      glass: keep ? keep.glass : 0, got: keep ? keep.got || {} : {}, bag: keep ? keep.bag || [] : [], done: keep ? keep.done || {} : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
+      glass: keep ? keep.glass || 0 : 0, got: keep ? keep.got || {} : {}, bag: keep ? keep.bag || [] : [], done: keep ? keep.done || {} : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
     };
   }
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
@@ -597,7 +597,7 @@
     st.hearts--; st.lost++; hud();
     if ($('#nudge')) $('#nudge').innerHTML = nudge(who || 'pip', hint);
     say('Not quite. You lose a heart. ' + crewName(who) + ' says: ' + hint);
-    if (st.hearts <= 0) { setTimeout(lost, calm ? 900 : 1400); return true; }
+    if (st.hearts <= 0) { setTimeout(lastChance, calm ? 900 : 1400); return true; }
     return false;
   }
   function choicesHtml(c) { return '<div class="choices">' + shuffle(c.map(function (x, i) { return i; })).map(function (k) { return '<button class="choice" data-k="' + k + '">' + esc(c[k]) + '</button>'; }).join('') + '</div>'; }
@@ -1279,6 +1279,37 @@
     if ($('#rd')) $('#rd').onclick = function () { reading(); $('#readDone').onclick = function () { restart(true); }; };
   }
 
+  /* Last chance (Dillon, 8 Dec 2026): at zero hearts, one challenge question from this island. Right = back on your
+     feet with one heart, right where you are. Wrong = back to the checkpoint (the pier, or the entrance of the room).
+     One last chance per life, so it can't be used forever. */
+  function lastChance() {
+    if (st.rescued) return lost();
+    var pool = [];
+    areas().forEach(function (a) { a[1].fog.forEach(function (f) { if (f.q) pool.push(f); (f.more || []).forEach(function (m) { pool.push(m); }); }); });
+    pool = pool.concat(island.quiz || [], (island.boss && island.boss.more) || []).filter(function (q) { return q.c && q.c.length > 1 && q.a != null; });
+    if (!pool.length) return lost();
+    var q = shuffle(pool)[0];
+    st.battle = null;
+    open('<span class="tag">Last chance</span><h2>Out of hearts! One question to stay on your feet</h2>' +
+      '<p class="muted">Get it right and you keep going from here with one heart. Get it wrong and you go back to ' + (st.where === 'o' ? 'the pier' : 'this room’s entrance') + '. You won’t lose anything either way.</p>' +
+      '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>');
+    say('Out of hearts. Last chance: ' + q.q);
+    $$('.choice').forEach(function (b) {
+      b.onclick = function () {
+        $$('.choice').forEach(function (x) { x.disabled = true; });
+        if (+b.dataset.k === q.a) {
+          b.classList.add('right'); sfx('win');
+          st.rescued = true; st.hearts = 1; hud(); saveRun();
+          setTimeout(function () { close(); toast('Saved! You’re back on your feet with one heart. Next time you run out, it’s back to the checkpoint.'); }, calm ? 500 : 1000);
+        } else {
+          b.classList.add('wrong'); sfx('ouch');
+          if (q.hint) $('#nudge').innerHTML = nudge(q.crew || 'pip', q.hint);
+          setTimeout(lost, calm ? 1200 : 2200);
+        }
+      };
+    });
+  }
+
   function cleared() {
     st.finished = true; sfx('win');
     scene.tweens.add({ targets: [scene.fog].concat(scene.wisps), alpha: 0, duration: calm ? 300 : 1600 });
@@ -1397,5 +1428,5 @@
     var skin = new Image(); skin.onload = function () { ART.useSkin(skin); one(); }; skin.onerror = one; skin.src = 'kenney/tiny-town.png';
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
-  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode };   // handy for testing
+  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart };   // handy for testing
 })();
