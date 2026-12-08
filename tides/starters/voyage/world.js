@@ -99,7 +99,36 @@
      notes = typed answers from logbook stops, fb = play-test feedback. The CQ1 code carries all of it to the teacher page. */
   function blank() { return { d: {}, x: 0, g: 0, items: [], notes: {}, fb: {}, run: {} }; }
   var SAVE = (function () { var s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {} s = s || {}; var b = blank(); for (var k in b) if (s[k] == null) s[k] = b[k]; return s; })();
-  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true; } catch (e) { return false; } }
+  /* ---------- the character: ONE per browser, shared by every island and every course on the site ----------
+     tides-profile = { pal: met Fizz, crew: { fizz: { xp, pts, st: { hp, str, def, spd, eva } } }, active }
+     Levels come from XP (7 x L x (L-1) in total to reach level L, up to 20). Every level gives 3 stat points.
+     Base stats, then what one point adds: health 20 (+3 a level, +5 a point), strength 5 (+1), defense 3 (+1),
+     speed 5 (+1), evasion 5% (+1%, at most 25%). Battles use them from stage 2. */
+  var PROF_KEY = 'tides-profile', MAX_LVL = 20, STATS = ['hp', 'str', 'def', 'spd', 'eva'];
+  var STAT_INFO = { hp: ['Health', 'more hit points (+5 a point)'], str: ['Strength', 'hit harder'], def: ['Defense', 'take less damage'], spd: ['Speed', 'a chance to attack twice'], eva: ['Evasion', 'a chance to dodge (most 25%)'] };
+  function blankMon() { return { xp: 0, pts: 0, st: { hp: 0, str: 0, def: 0, spd: 0, eva: 0 } }; }
+  function lvlOf(xp) { var l = 1; while (l < MAX_LVL && xp >= 7 * (l + 1) * l) l++; return l; }
+  function xpFor(l) { return 7 * l * (l - 1); }
+  var PROF = (function () {
+    var p = null; try { p = JSON.parse(localStorage.getItem(PROF_KEY)); } catch (e) {}
+    p = p || { pal: false, crew: {}, active: 'fizz' }; p.crew = p.crew || {}; p.crew.fizz = p.crew.fizz || blankMon();
+    // first time: pick up Fizz from any island save already on this browser
+    if (!p.seeded) {
+      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('tides-voyage:') === 0) { var o = JSON.parse(localStorage.getItem(k)) || {}; if (o.pal) p.pal = true; if ((o.fxp || 0) > p.crew.fizz.xp) p.crew.fizz.xp = o.fxp; } } } catch (e) {}
+      p.seeded = true; p.crew.fizz.pts = 3 * (lvlOf(p.crew.fizz.xp) - 1);
+    }
+    return p;
+  })();
+  function mon(id) { return PROF.crew[id || 'fizz'] = PROF.crew[id || 'fizz'] || blankMon(); }
+  function statsOf(id) {
+    var m = mon(id), L = lvlOf(m.xp), S = m.st;
+    return { lvl: L, hp: 20 + 3 * (L - 1) + 5 * S.hp, str: 5 + S.str, def: 3 + S.def, spd: 5 + S.spd, eva: Math.min(25, 5 + S.eva) };
+  }
+  SAVE.pal = SAVE.pal || PROF.pal; SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
+  function persist() {
+    PROF.pal = PROF.pal || !!SAVE.pal; mon('fizz').xp = Math.max(mon('fizz').xp, SAVE.fxp || 0);
+    try { localStorage.setItem(PROF_KEY, JSON.stringify(PROF)); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true; } catch (e) { return false; }
+  }
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   function makeCode() {
     var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, d: SAVE.d, x: SAVE.x, g: SAVE.g, i: SAVE.items, n: SAVE.notes, f: SAVE.fb, a: SAVE.acc || {}, m: SAVE.qm || {}, t: new Date().toISOString().slice(0, 10) })));
@@ -116,7 +145,7 @@
      Paste it into "Load a save code" on the sea chart. It merges: the best stars, every item and answer, the latest island runs. */
   function makeSaveCode() {
     saveRun();
-    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, s: SAVE })));
+    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, s: SAVE, p: PROF })));
     return 'CS1-' + body + '-' + hash('cs|' + body);
   }
   function loadSaveCode(code) {
@@ -130,6 +159,10 @@
     (S.items || []).forEach(function (i) { if (SAVE.items.indexOf(i) < 0) SAVE.items.push(i); });
     ['notes', 'fb', 'run'].forEach(function (k) { SAVE[k] = SAVE[k] || {}; for (var j in (S[k] || {})) SAVE[k][j] = S[k][j]; });
     if (S.pal) SAVE.pal = S.pal; if (S.name && !SAVE.name) SAVE.name = S.name;
+    // the character: keep whichever copy is further along
+    if (data.p && data.p.crew) Object.keys(data.p.crew).forEach(function (id) { var a = data.p.crew[id]; if (!PROF.crew[id] || (a.xp || 0) > PROF.crew[id].xp) PROF.crew[id] = a; });
+    if (data.p && data.p.pal) PROF.pal = true;
+    SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
     persist();
     // the island open right now picks up the loaded run at once, so the next autosave can't overwrite it
     if (island && SAVE.run[island.id] && scene) { st = resumeRun(SAVE.run[island.id]); scene.scene.restart(); }
@@ -176,14 +209,18 @@
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
   var LITE = params.get('lite') === '1';
   /* Fizz grows: every monster beaten gives Fizz experience (SAVE.fxp, kept across islands). Each level adds one bar of HP. */
-  var FIZZ_LEVELS = [0, 20, 50, 90, 140, 200, 270, 350];
-  function fizzLevel() { var x = SAVE.fxp || 0, l = 0; while (l + 1 < FIZZ_LEVELS.length && x >= FIZZ_LEVELS[l + 1]) l++; return l + 1; }
-  function fizzMax() { return 2 + fizzLevel(); }
+  function fizzLevel() { return lvlOf(SAVE.fxp || 0); }
+  function fizzMax() { return 2 + Math.min(fizzLevel(), 8); }   // battle HP stays on the old small scale until the stage 2 battles use statsOf()
   function fizzGain(n) {
-    var before = fizzLevel(); SAVE.fxp = (SAVE.fxp || 0) + n; persist();
+    var before = fizzLevel(); SAVE.fxp = (SAVE.fxp || 0) + n;
     var now = fizzLevel();
-    if (now > before) { st.fizz = fizzMax(); return ' Fizz grew to level ' + now + ': ' + fizzMax() + ' HP, fully charged!'; }
-    var next = FIZZ_LEVELS[now]; return next != null ? ' Fizz: ' + (next - SAVE.fxp) + ' XP to level ' + (now + 1) + '.' : '';
+    if (now > before) {
+      mon('fizz').pts += 3 * (now - before); persist(); st.fizz = fizzMax();
+      setTimeout(function () { toast('Level up! Fizz is level ' + now + '. You have ' + mon('fizz').pts + ' stat points: open the backpack (B) to spend them.'); }, 2400);
+      return ' Fizz grew to level ' + now + ', fully charged!';
+    }
+    persist();
+    return now < MAX_LVL ? ' Fizz: ' + (xpFor(now + 1) - SAVE.fxp) + ' XP to level ' + (now + 1) + '.' : '';
   }
   /* Progress inside an island is saved every few seconds and when the tab closes, so a student who closes the
      tab or reloads carries on where they were (same browser). Cleared islands keep their result code too. */
@@ -700,6 +737,17 @@
     if ($('#toRead')) $('#toRead').onclick = function () { reading(true); };
   }
 
+  function statTree() {
+    var m = mon('fizz'), S = statsOf('fizz'), L = S.lvl, next = L < MAX_LVL ? xpFor(L + 1) : null;
+    var bar = next ? Math.round(100 * (m.xp - xpFor(L)) / (next - xpFor(L))) : 100;
+    return '<h3>Fizz · level ' + L + '</h3><p class="muted small">' + (next ? (next - m.xp) + ' XP to level ' + (L + 1) : 'Top level') + '</p>' +
+      '<div class="xpbar" role="img" aria-label="' + bar + '% of the way to the next level"><span style="width:' + bar + '%"></span></div>' +
+      '<p><b>' + m.pts + '</b> stat point' + (m.pts === 1 ? '' : 's') + ' to spend' + (m.pts ? ': tap + to add one.' : '. Every level gives 3.') + '</p>' +
+      '<table class="stats">' + STATS.map(function (k) {
+        return '<tr><th scope="row">' + STAT_INFO[k][0] + '</th><td class="mono">' + S[k] + (k === 'eva' ? '%' : '') + '</td><td class="muted small">' + STAT_INFO[k][1] + '</td><td>' +
+          (m.pts && !(k === 'eva' && S.eva >= 25) ? '<button class="btn small plus" data-s="' + k + '" aria-label="Add a point to ' + STAT_INFO[k][0] + '">+</button>' : '') + '</td></tr>';
+      }).join('') + '</table><p class="muted small">Your level and stats travel with you to every island.</p>';
+  }
   function bag() {
     var els = st.bag ? st.bag.map(function (id) { var p = findPiece(id); return '<span class="chip piece-chip">' + esc(p.charge != null ? ion(p) : p.label) + ' · ' + esc(p.name) + '</span>'; }).join('') : '';
     open('<span class="tag">Backpack</span><h2>What you’re carrying</h2>' +
@@ -708,8 +756,10 @@
       (st.potions ? '<p><button class="btn small" id="drink">♥ Use a spark potion</button></p>' : '') +
       '<p><b>Elements and pieces found here:</b></p><div class="chips">' + (els || '<span class="muted">Nothing yet. Look for glowing orbs.</span>') + '</div>' +
       '<p><b>Things you’ve made</b> (they stay in your backpack across islands):</p><div class="chips">' + (SAVE.items.length ? SAVE.items.map(function (i) { return '<span class="chip made">' + esc(i) + '</span>'; }).join('') : '<span class="muted">Nothing yet. The forge and missions make things.</span>') + '</div>' +
+      (SAVE.pal ? statTree() : '') +
       '<div class="row"><button class="btn" id="ok" data-close>Close</button></div>');
     $('#ok').onclick = close;
+    $$('.plus').forEach(function (b) { b.onclick = function () { var m = mon('fizz'); if (m.pts > 0) { m.pts--; m.st[b.dataset.s]++; persist(); sfx('pop'); bag(); var nb = $('.plus[data-s="' + b.dataset.s + '"]'); if (nb) nb.focus(); } }; });
     if ($('#drink')) $('#drink').onclick = function () { var m = drink(); bag(); toast(m); };
   }
 
