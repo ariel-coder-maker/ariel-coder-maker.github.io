@@ -51,6 +51,16 @@
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   var stops = []; V.islands.forEach(function (i) { (i.stops || []).forEach(function (s) { stops.push(s); }); });
   var fbq = V.feedback || [];
+  // every question in the course, by the same short hash the game uses for wrong answers, so missed ones get their text back
+  var QTEXT = {}; (function walk(x) { if (!x || typeof x !== 'object') return; if (typeof x.q === 'string' && Array.isArray(x.c)) QTEXT[hash('q|' + x.q).slice(0, 6)] = x.q; for (var k in x) walk(x[k]); })(V.islands);
+  /* accuracy from a result code: a = { island: { topic: [right, wrong] } } */
+  function acc(d) {
+    var r = 0, w = 0, topics = {};
+    Object.keys((d && d.a) || {}).forEach(function (i) { for (var t in d.a[i]) { var c = d.a[i][t]; r += c[0]; w += c[1]; var T = topics[t] = topics[t] || [0, 0]; T[0] += c[0]; T[1] += c[1]; } });
+    var weak = Object.keys(topics).filter(function (t) { return topics[t][0] + topics[t][1] >= 3; }).sort(function (a, b) { var A = topics[a], B = topics[b]; return A[0] / (A[0] + A[1]) - B[0] / (B[0] + B[1]); })[0];
+    return { r: r, w: w, pct: r + w ? Math.round(100 * r / (r + w)) : null, topics: topics, weak: weak };
+  }
+  function pctOf(c) { return Math.round(100 * c[0] / (c[0] + c[1])); }
   var rows = [];
 
   function read() {
@@ -74,13 +84,14 @@
     $('#csv').disabled = !rows.length;
     if (!rows.length) { $('#out').innerHTML = ''; return; }
     var head = '<tr><th>#</th><th>Name</th><th>Date</th>' + V.islands.map(function (i) { return '<th>' + esc(i.name) + '</th>'; }).join('') +
-      '<th>Renown</th><th>Glass</th><th>Made</th>' + stops.map(function (s) { return '<th>' + esc(s.title) + '</th>'; }).join('') +
+      '<th>Accuracy</th><th>Weakest topic</th><th>Renown</th><th>Glass</th><th>Made</th>' + stops.map(function (s) { return '<th>' + esc(s.title) + '</th>'; }).join('') +
       fbq.map(function (f) { return '<th>' + esc(f.id === 'fun' ? 'Fun (1–5)' : f.id) + '</th>'; }).join('') + '</tr>';
     var body = rows.map(function (r, n) {
       var d = r.d || {};
       var flag = !r.ok ? ' <span class="bad" title="This code was changed or copied wrong">⚠ check failed</span>' : (d.c !== V.id ? ' <span class="bad">other course: ' + esc(d.c) + '</span>' : '');
       return '<tr><td>' + (n + 1) + '</td><td>' + esc(r.name || '—') + flag + '</td><td>' + esc(d.t || '') + '</td>' +
         V.islands.map(function (i) { var s = (d.d || {})[i.id] || 0; return '<td class="stars">' + (s ? stars(s) : '<span class="muted">–</span>') + '</td>'; }).join('') +
+        (function () { var a = acc(d); return '<td>' + (a.pct == null ? '<span class="muted">–</span>' : '<b' + (a.pct < 60 ? ' class="bad"' : '') + '>' + a.pct + '%</b> <span class="muted">' + a.r + '/' + (a.r + a.w) + '</span>') + '</td><td>' + (a.weak ? esc(a.weak) + ' <span class="muted">' + pctOf(a.topics[a.weak]) + '%</span>' : '<span class="muted">–</span>') + '</td>'; })() +
         '<td>' + (d.x || 0) + '</td><td>' + (d.g || 0) + '</td><td>' + esc((d.i || []).join(', ')) + '</td>' +
         stops.map(function (s) { return '<td class="note">' + esc((d.n || {})[s.id] || '') + '</td>'; }).join('') +
         fbq.map(function (f) { return '<td class="note">' + esc((d.f || {})[f.id] || '') + '</td>'; }).join('') + '</tr>';
@@ -96,16 +107,24 @@
         return '<div class="card"><h3>' + esc(f.q) + '</h3>' + (a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="muted">No answers yet.</p>') + '</div>';
       }).join('');
     var cleared = V.islands.map(function (i) { return esc(i.name) + ': ' + good.filter(function (r) { return (r.d.d || {})[i.id]; }).length; }).join(' · ');
-    $('#out').innerHTML = '<p><b>Cleared</b> ' + cleared + '</p><div class="scroll"><table>' + head + body + '</table></div>' +
+    // class trouble areas: every topic across the class, worst first, and the most-missed questions
+    var T = {}, M = {};
+    good.forEach(function (r) { var a = acc(r.d); for (var t in a.topics) { var x = T[t] = T[t] || [0, 0, 0]; x[0] += a.topics[t][0]; x[1] += a.topics[t][1]; x[2]++; } for (var k in (r.d.m || {})) { var y = M[k] = M[k] || [0, 0]; y[0] += r.d.m[k]; y[1]++; } });
+    var tRows = Object.keys(T).sort(function (a, b) { return pctOf(T[a]) - pctOf(T[b]); }).map(function (t) { var p = pctOf(T[t]); return '<tr><th scope="row">' + esc(t) + '</th><td' + (p < 60 ? ' class="bad"' : '') + '><b>' + p + '%</b></td><td>' + T[t][0] + ' right, ' + T[t][1] + ' wrong</td><td>' + T[t][2] + ' students</td></tr>'; }).join('');
+    var mRows = Object.keys(M).sort(function (a, b) { return M[b][1] - M[a][1] || M[b][0] - M[a][0]; }).slice(0, 8).map(function (k) { return '<tr><td>' + esc(QTEXT[k] || '(question not in this course file)') + '</td><td>' + M[k][1] + ' students</td><td>' + M[k][0] + ' wrong tries</td></tr>'; }).join('');
+    var trouble = tRows ? '<h2>Trouble areas</h2><p class="muted">Every answer click counts: a right answer after two wrong ones is 1 right, 2 wrong. A topic is the room a question belongs to (each Gut Tower floor is its own), or the question’s own topic if the course file gives one.</p>' +
+      '<div class="scroll"><table><tr><th>Topic</th><th>Class accuracy</th><th>Answers</th><th>Who answered</th></tr>' + tRows + '</table></div>' +
+      (mRows ? '<h3>Most-missed questions</h3><div class="scroll"><table><tr><th>Question</th><th>Missed by</th><th>Wrong tries</th></tr>' + mRows + '</table></div>' : '') : '';
+    $('#out').innerHTML = '<p><b>Cleared</b> ' + cleared + '</p><div class="scroll"><table>' + head + body + '</table></div>' + trouble +
       (fbq.length ? '<h2>Play-test feedback</h2><div class="cards">' + cards + '</div>' : '');
   }
 
   function csv() {
     var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lines = [['name', 'check', 'date'].concat(V.islands.map(function (i) { return i.name; }), ['renown', 'glass', 'made'], stops.map(function (s) { return s.id; }), fbq.map(function (f) { return 'feedback_' + f.id; }))];
+    var lines = [['name', 'check', 'date'].concat(V.islands.map(function (i) { return i.name; }), ['accuracy_pct', 'right', 'wrong', 'weakest_topic', 'renown', 'glass', 'made'], stops.map(function (s) { return s.id; }), fbq.map(function (f) { return 'feedback_' + f.id; }))];
     rows.forEach(function (r) {
       var d = r.d || {};
-      lines.push([r.name, r.ok ? 'ok' : 'FAILED', d.t].concat(V.islands.map(function (i) { return (d.d || {})[i.id] || 0; }), [d.x || 0, d.g || 0, (d.i || []).join('; ')],
+      lines.push([r.name, r.ok ? 'ok' : 'FAILED', d.t].concat(V.islands.map(function (i) { return (d.d || {})[i.id] || 0; }), (function () { var a = acc(d); return [a.pct == null ? '' : a.pct, a.r, a.w, a.weak || '']; })().concat([d.x || 0, d.g || 0, (d.i || []).join('; ')]),
         stops.map(function (s) { return (d.n || {})[s.id] || ''; }), fbq.map(function (f) { return (d.f || {})[f.id] || ''; })));
     });
     var blob = new Blob([lines.map(function (l) { return l.map(q).join(','); }).join('\n')], { type: 'text/csv' });

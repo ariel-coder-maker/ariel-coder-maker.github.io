@@ -102,7 +102,7 @@
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true; } catch (e) { return false; } }
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   function makeCode() {
-    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, d: SAVE.d, x: SAVE.x, g: SAVE.g, i: SAVE.items, n: SAVE.notes, f: SAVE.fb, t: new Date().toISOString().slice(0, 10) })));
+    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, d: SAVE.d, x: SAVE.x, g: SAVE.g, i: SAVE.items, n: SAVE.notes, f: SAVE.fb, a: SAVE.acc || {}, m: SAVE.qm || {}, t: new Date().toISOString().slice(0, 10) })));
     return 'CQ1-' + body + '-' + hash('cq|' + body);
   }
   function codeBox() {
@@ -601,9 +601,37 @@
     return false;
   }
   function choicesHtml(c) { return '<div class="choices">' + shuffle(c.map(function (x, i) { return i; })).map(function (k) { return '<button class="choice" data-k="' + k + '">' + esc(c[k]) + '</button>'; }).join('') + '</div>'; }
+  /* Accuracy (Dillon, 8 Dec 2026): every answer click is counted, right or wrong, by island and topic.
+     topic = the question's own topic if it has one, otherwise the room it was asked in (in the Gut Tower each floor
+     is a topic: the mouth, the stomach…), otherwise the island. Wrong answers are also counted per question (by a
+     short hash of its text) so the teacher page can list the most-missed questions. All of it rides in the result code. */
+  // a question's home: the room whose monster (or mission) asks it, so a question borrowed into another fight still counts for its own topic
+  function homeOf(q) {
+    var home = null;
+    areas().forEach(function (a) {
+      var name = a[0] === 'o' ? island.name : a[1].name || island.name;
+      a[1].fog.forEach(function (f) { if (f === q || (f.more || []).indexOf(q) >= 0) home = home || name; });
+      a[1].missions.forEach(function (m) { if (m.then === q) home = home || name; });
+    });
+    if (!home && island.boss && (island.boss === q || (island.boss.more || []).indexOf(q) >= 0)) home = island.boss.inside && island.inside ? island.inside.name : island.name;
+    return home;
+  }
+  function topicOf(q) { return q.topic || homeOf(q) || (st.where && st.where !== 'o' && areaOf(st.where) && areaOf(st.where).name) || island.name; }
+  function tally(q, right) {
+    if (!island || !q || !q.q) return;
+    SAVE.acc = SAVE.acc || {}; var A = SAVE.acc[island.id] = SAVE.acc[island.id] || {}, t = topicOf(q);
+    var c = A[t] = A[t] || [0, 0]; c[right ? 0 : 1]++;
+    if (!right) { SAVE.qm = SAVE.qm || {}; var k = hash('q|' + q.q).slice(0, 6); SAVE.qm[k] = (SAVE.qm[k] || 0) + 1; }
+    persist();
+  }
+  function accuracy(id) {
+    var r = 0, w = 0; Object.keys(SAVE.acc || {}).forEach(function (i) { if (id && i !== id) return; for (var t in SAVE.acc[i]) { r += SAVE.acc[i][t][0]; w += SAVE.acc[i][t][1]; } });
+    return { r: r, w: w, pct: r + w ? Math.round(100 * r / (r + w)) : null };
+  }
   function wireChoices(item, who, onRight) {
     $$('.choice').forEach(function (b) {
       b.onclick = function () {
+        tally(item, +b.dataset.k === item.a);
         if (+b.dataset.k === item.a) {
           b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; });
           onRight();
@@ -840,6 +868,7 @@
       if ($('#bdrink')) $('#bdrink').onclick = function () { B.log = drink(); render(); };
       $$('.choice').forEach(function (b) {
         b.onclick = function () {
+          tally(q, +b.dataset.k === q.a);
           if (+b.dataset.k === q.a) {
             b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; });
             B.hp--; sfx('hit');
@@ -1297,6 +1326,7 @@
     $$('.choice').forEach(function (b) {
       b.onclick = function () {
         $$('.choice').forEach(function (x) { x.disabled = true; });
+        tally(q, +b.dataset.k === q.a);
         if (+b.dataset.k === q.a) {
           b.classList.add('right'); sfx('win');
           st.rescued = true; st.hearts = 1; hud(); saveRun();
@@ -1319,6 +1349,9 @@
     var gained = st.xp, glass = st.glass; st.xp = 0; st.glass = 0;
     delete SAVE.run[island.id];
     var saved = persist();
+    var acc = accuracy(island.id), A = SAVE.acc && SAVE.acc[island.id] || {};
+    var byTopic = Object.keys(A).map(function (t) { var c = A[t]; return { t: t, pct: Math.round(100 * c[0] / (c[0] + c[1])), n: c[0] + c[1] }; }).sort(function (a, b) { return a.pct - b.pct; });
+    toForm('ACCURACY · ' + island.name, (acc.pct == null ? 'no answers' : acc.pct + '% (' + acc.r + ' right, ' + acc.w + ' wrong)') + (byTopic.length ? ' · ' + byTopic.map(function (x) { return x.t + ' ' + x.pct + '%'; }).join(' · ') : ''));
     toForm('RESULT CODE · ' + island.name + ' cleared, ' + stars + ' star' + (stars > 1 ? 's' : ''), makeCode());   // the teacher gets it even if the student forgets to copy it
     var last = V.islands.every(function (i) { return SAVE.d[i.id]; });
     var next = idx + 1 < V.islands.length ? V.islands[idx + 1] : null;
@@ -1328,6 +1361,7 @@
       open('<span class="tag">Island cleared</span><h2>The fog lifts over ' + esc(island.name) + '</h2>' +
         '<div class="stars" role="img" aria-label="' + stars + ' of 3 stars">' + starHtml + '</div>' +
         '<p>' + (st.lost ? 'You lost ' + st.lost + ' heart' + (st.lost > 1 ? 's' : '') + '. Three stars means no hearts lost.' : 'Not a single heart lost.') + ' +' + gained + ' renown, +' + glass + ' sea glass.</p>' +
+        (acc.pct != null ? '<p><b>Accuracy ' + acc.pct + '%</b>: ' + acc.r + ' right, ' + acc.w + ' wrong.' + (byTopic.length > 1 && byTopic[0].pct < 70 ? ' Worth another look: <b>' + esc(byTopic[0].t) + '</b> (' + byTopic[0].pct + '%).' : '') + '</p>' : '') +
         (saved ? '' : '<p class="bad">This browser wouldn’t save. Keep the code below.</p>') +
         (ask ? '<div class="nudge good-nudge">' + face('pip', 'happy') + '<p><b>Pip:</b> You’re one of the first crews to sail this. Tell us what to fix and what to add. It takes two minutes.</p></div>' : '') +
         codeBox() +
