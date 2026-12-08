@@ -52,6 +52,9 @@
       else if (kind === 'pop') tone(988, t, 0.09, 'sine', 0.06);
       else if (kind === 'hit') { tone(220, t, 0.12, 'square', 0.08); tone(147, t + 0.06, 0.16, 'square', 0.07); }
       else if (kind === 'ouch') { tone(330, t, 0.1, 'sawtooth', 0.06); tone(196, t + 0.09, 0.22, 'sawtooth', 0.06); }
+      else if (kind === 'zap') { [1400, 1800, 1200, 2000].forEach(function (f, i) { tone(f, t + i * 0.04, 0.06, 'square', 0.04); }); }
+      else if (kind === 'dash') { tone(600, t, 0.07, 'triangle', 0.08); tone(900, t + 0.05, 0.07, 'triangle', 0.08); }
+      else if (kind === 'charge') [262, 330, 392, 523, 659].forEach(function (f, i) { tone(f, t + i * 0.06, 0.1, 'sine', 0.06); });
       else if (kind === 'heal') [660, 880, 1175].forEach(function (f, i) { tone(f, t + i * 0.08, 0.2, 'sine', 0.07); });
       else if (kind === 'boom') {
         var n = AC.sampleRate * 0.8, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
@@ -111,8 +114,43 @@
   var SPECIES = {
     fizz: { type: 'Speed', forms: ['Fizz', 'Voltwisp', 'Stormcaller', 'Tempest Prime'],
       blurb: 'A spark of static electricity that never sits still.',
-      base: { hp: 12, str: 3, def: 2, spd: 5, eva: 4 }, grow: { hp: 1, str: 0.5, def: 0.35, spd: 0.8, eva: 0.4 } }
+      base: { hp: 12, str: 3, def: 2, spd: 5, eva: 4 }, grow: { hp: 1, str: 0.5, def: 0.35, spd: 0.8, eva: 0.4 },
+      learns: [['spark_dash', 1], ['static_slam', 4], ['ion_beam', 8], ['capacitor_charge', 13], ['arc_flash', 20], ['superconductor', 30]] }
   };
+  /* ---------- the attack library (Dillon, 8 Dec 2026) ----------
+     Every attack any creature can learn. A species lists the ones it learns and the level each unlocks (learns:
+     [[id, level], …]); it starts with one. kind sets the icon and animation: power, speed, magic, charge.
+       pow    damage multiplier on Strength          pierce  share of the monster's Defense ignored (0 to 1)
+       twice  extra chance to strike twice           solo    never strikes twice
+       store  stores energy: guards this turn, next attack x2.5
+       drain  heals the attacker by this share of the damage   heal  heals this share of max Health, no damage
+     New creatures pick from this list; add an attack here first, then add its id to a species' learns. */
+  var ATTACKS = {
+    spark_dash:       { name: 'Spark Dash', kind: 'speed', pow: 0.9, twice: 0.3, science: 'electricity', blurb: 'Fast as a current: a good chance to strike twice.' },
+    static_slam:      { name: 'Static Slam', kind: 'power', pow: 1.3, solo: true, science: 'electricity', blurb: 'A big jolt of built-up static charge. Hits hard, never twice.' },
+    ion_beam:         { name: 'Ion Beam', kind: 'magic', pow: 1, pierce: 1, science: 'electricity', blurb: 'Charged particles pass straight through armour: ignores Defense.' },
+    capacitor_charge: { name: 'Capacitor Charge', kind: 'charge', store: true, science: 'electricity', blurb: 'Stores energy: guards this turn, then the next attack hits 2.5 times as hard.' },
+    arc_flash:        { name: 'Arc Flash', kind: 'power', pow: 1.6, solo: true, science: 'electricity', blurb: 'Current jumps through the air in a blinding arc.' },
+    superconductor:   { name: 'Superconductor', kind: 'magic', pow: 1.25, pierce: 1, science: 'electricity', blurb: 'Zero resistance: all the energy reaches the target.' },
+    acid_splash:      { name: 'Acid Splash', kind: 'magic', pow: 1.1, pierce: 0.5, science: 'chemistry', blurb: 'A low-pH splash that eats through half the armour.' },
+    exothermic_burst: { name: 'Exothermic Burst', kind: 'power', pow: 1.45, solo: true, science: 'chemistry', blurb: 'A reaction that releases its energy as heat, all at once.' },
+    catalyst_boost:   { name: 'Catalyst Boost', kind: 'charge', store: true, science: 'chemistry', blurb: 'Speeds the next reaction up: guards now, next attack 2.5 times as hard.' },
+    enzyme_bite:      { name: 'Enzyme Bite', kind: 'power', pow: 1.2, drain: 0.3, science: 'biology', blurb: 'Breaks the target down and absorbs some of it: heals 30% of the damage.' },
+    photosynthesis:   { name: 'Photosynthesis', kind: 'charge', heal: 0.3, science: 'biology', blurb: 'Turns light into stored energy: heals 30% of Health.' },
+    osmosis_drain:    { name: 'Osmosis Drain', kind: 'magic', pow: 0.8, pierce: 1, drain: 0.5, science: 'biology', blurb: 'Water moves across, and so does energy: heals half the damage.' },
+    momentum_ram:     { name: 'Momentum Ram', kind: 'power', pow: 1.4, solo: true, science: 'physics', blurb: 'Mass times velocity: the heavier the hit, the harder it lands.' },
+    sound_wave:       { name: 'Sound Wave', kind: 'speed', pow: 0.8, twice: 0.45, science: 'physics', blurb: 'Vibrations travel fast: a big chance to strike twice.' },
+    refraction_ray:   { name: 'Refraction Ray', kind: 'magic', pow: 1.05, pierce: 0.75, science: 'physics', blurb: 'Light bends round the armour and finds a gap.' },
+    friction_guard:   { name: 'Friction Guard', kind: 'charge', store: true, science: 'physics', blurb: 'Digs in and builds up force: guards now, next attack 2.5 times as hard.' }
+  };
+  var KIND_ICON = { power: '💥', speed: '⚡', magic: '✨', charge: '🔋' };
+  function movesOf(id, all) {
+    var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, L = lvlOf(m.xp);
+    return S.learns.filter(function (x) { return all || x[1] <= L; }).map(function (x) { return { id: x[0], at: x[1], a: ATTACKS[x[0]], open: x[1] <= L }; });
+  }
+  /* Wild monsters and bosses use one shared profile, levelled to sit BELOW your crewmate (Dillon, 8 Dec 2026):
+     tier 1 at 70% of your level, tier 2 at 80%, tier 3 at 90%, a boss at your level with 95% stats. */
+  var WILD = { base: { hp: 10, str: 3, def: 2, spd: 3, eva: 0 }, grow: { hp: 1, str: 0.45, def: 0.4, spd: 0.6, eva: 0 } };
   function lvlOf(xp) { var l = 1; while (l < MAX_LVL && xp >= 3 * (l + 1) * l) l++; return l; }
   function xpFor(l) { return 3 * l * (l - 1); }
   function rollEvo(sp) { var r = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }; var e = [r(8, 12), r(18, 24)]; if ((SPECIES[sp] || SPECIES.fizz).forms.length > 3) e.push(r(38, 42)); return e; }
@@ -219,14 +257,15 @@
   var LITE = params.get('lite') === '1';
   /* Fizz grows: every monster beaten gives Fizz experience (SAVE.fxp, kept across islands). Each level adds one bar of HP. */
   function fizzLevel() { return lvlOf(SAVE.fxp || 0); }
-  function fizzMax() { return 2 + Math.min(fizzLevel(), 8); }   // battle HP stays on the old small scale until the stage 2 battles use statsOf()
+  function fizzMax() { return statsOf('fizz').hp; }
   function fizzGain(n) {
     var before = fizzLevel(); SAVE.fxp = (SAVE.fxp || 0) + n;
     var now = fizzLevel();
     if (now > before) {
       persist(); st.fizz = fizzMax();
       var m = mon('fizz'), evoNow = m.evo[m.form || 0] != null && now >= m.evo[m.form || 0];
-      setTimeout(function () { toast('Level up! ' + monName('fizz') + ' is level ' + now + ' and grew stronger. See its profile in the backpack (B).' + (evoNow ? ' Something is happening to it…' : '')); }, 2400);
+      var learnt = movesOf('fizz', true).filter(function (x) { return x.at > before && x.at <= now; }).map(function (x) { return x.a.name; });
+      setTimeout(function () { toast('Level up! ' + monName('fizz') + ' is level ' + now + ' and grew stronger.' + (learnt.length ? ' It learned ' + learnt.join(' and ') + '!' : '') + ' See its profile in the backpack (B).' + (evoNow ? ' Something is happening to it…' : '')); }, 2400);
       return ' Fizz grew to level ' + now + ', fully charged!';
     }
     persist();
@@ -764,6 +803,9 @@
       '<div class="xpbar" role="img" aria-label="' + bar + '% of the way to the next level"><span style="width:' + bar + '%"></span></div>' +
       '<table class="stats">' + STATS.map(function (x) { var w = Math.min(100, Math.round(100 * T[x] / max[x])); return '<tr><th scope="row">' + STAT_INFO[x][0] + '</th><td class="mono">' + T[x] + (x === 'eva' ? '%' : '') + '</td><td><div class="sbar"><span style="width:' + w + '%"></span></div></td></tr>'; }).join('') + '</table>' +
       '<p><b>Strong in</b> ' + strong.join(' and ') + ' · <b>Weak in</b> ' + weak + '</p>' +
+      '<p><b>Attacks</b></p><ul class="atklist">' + movesOf(id, true).map(function (x) {
+        return '<li class="' + (x.open ? '' : 'locked') + '"><span aria-hidden="true">' + (x.open ? KIND_ICON[x.a.kind] : '🔒') + '</span> <b>' + esc(x.a.name) + '</b> ' + (x.open ? '<span class="muted small">' + esc(x.a.blurb) + '</span>' : '<span class="muted small">unlocks at level ' + x.at + '</span>') + '</li>';
+      }).join('') + '</ul>' +
       '<p class="evo">' + evo + '</p>' +
       (nextEvo != null ? '<p class="muted small">' + (L >= nextEvo ? 'Ready to evolve!' : 'Evolves somewhere between level ' + (m.form === 0 ? '8 and 12' : m.form === 1 ? '18 and 24' : '38 and 42') + '. Battling makes it stronger.') + '</p>' : '<p class="muted small">Fully evolved.</p>') +
       '<p class="muted small">Its level and stats travel with you to every island. They grow by themselves each level.</p></div>';
@@ -871,8 +913,8 @@
 
   /* ---------- fog battles ---------- */
   /* ---------- monster battles ----------
-     Turn by turn, like a classic monster RPG. A right answer knocks one bar off the monster (foe.hp, default 2, boss 3).
-     A wrong answer hurts Fizz if Fizz is with you; once Fizz is worn out (or if you have no Fizz) it costs a heart.
+     heartFight() is the battle before you meet Fizz: a right answer knocks one bar off the monster (foe.hp, default 2,
+     boss 3) and a wrong answer costs a heart. With Fizz, fight() runs the stat battle further down.
      The first question is the monster's own; later turns borrow other questions from this island (and island.quiz).
      Spark potions, found on the map, heal Fizz (or a heart) from the backpack or mid-battle. */
   function hpBar(v, max) {
@@ -881,7 +923,7 @@
   }
   function drink() {
     if (!st.potions) return 'No spark potions. Look for the glowing ♥ orbs.';
-    if (SAVE.pal && st.fizz < fizzMax()) { st.fizz = fizzMax(); st.potions--; sfx('heal'); hud(); return 'Fizz drinks the spark potion and fizzes back to full power!'; }
+    if (SAVE.pal && st.fizz < fizzMax()) { var heal = Math.max(1, Math.round(fizzMax() * 0.3)); st.fizz = Math.min(fizzMax(), st.fizz + heal); st.potions--; sfx('heal'); hud(); return 'Fizz drinks the spark potion: +' + heal + ' health.'; }
     if (st.hearts < (V.hearts || 3)) { st.hearts++; st.potions--; sfx('heal'); hud(); return 'You drink the spark potion. One heart back.'; }
     return 'Everyone is at full health. Keep it for later.';
   }
@@ -902,7 +944,7 @@
     var h = holds(foe).filter(function (p) { return st.bag.indexOf(p.id) < 0; });
     if (h.length) lines.push('I’m holding ' + h.map(function (p) { return p.name; }).join(' and ') + '. Beat me if you want ' + (h.length > 1 ? 'them' : 'it') + '!');
     var t = foe.tier || 1;
-    if (!isBoss && foe.more) lines.push(t >= 3 ? 'I’m one of the toughest down here. ' + foeHp(foe) + ' hits to beat me.' : t === 2 ? 'I’m tougher than I look. ' + foeHp(foe) + ' hits to beat me.' : 'Answer ' + foeHp(foe) + ' questions about me to win.');
+    if (!isBoss && foe.more) lines.push(t >= 3 ? 'I’m one of the toughest down here. About ' + foeHp(foe) + ' hits to beat me.' : t === 2 ? 'I’m tougher than I look. About ' + foeHp(foe) + ' hits to beat me.' : 'Answer about ' + foeHp(foe) + ' questions about me to win.');
     return lines;
   }
   function foePicSrc(foe, isBoss) { return isBoss || !foe.kind || foe.kind === 'fog' ? null : ART.portrait(foe.kind); }
@@ -919,7 +961,143 @@
     }
     fight(id, foe, isBoss);
   }
+  /* ---------- stat battles (stage 2, Dillon 8 Dec 2026) ----------
+     With a crewmate: pick one of its four attacks, then answer. Right = the attack lands. Wrong = the attack misses
+     (a wrong answer never costs health by itself). Then the monster swings back, unless your crewmate dodges
+     (evasion %). Faster than the monster: a chance to strike twice. Monster health is set so a battle still takes
+     about the same number of right answers as before (foeHp), whatever your level. If your crewmate is knocked
+     out you lose a heart and it gets back up with half its health. Without a crewmate the old heart battle runs. */
+  function foeStats(foe, isBoss) {
+    var me = statsOf('fizz'), f = isBoss ? 1 : [0, 0.7, 0.8, 0.9][Math.min(3, foe.tier || 1)];
+    var L = Math.max(1, Math.round(me.lvl * f)), mult = isBoss ? 0.95 : 1, o = { lvl: L };
+    ['hp', 'str', 'def', 'spd', 'eva'].forEach(function (k) { o[k] = Math.floor((WILD.base[k] + WILD.grow[k] * (L - 1)) * mult); });
+    var hits = foeHp(foe, isBoss);
+    o.hp = Math.max(hits, Math.round(hits * dmgOf(me.str, o.def, 1) * 1.15));
+    return o;
+  }
+  function dmgOf(att, def, pow) { return Math.max(1, Math.round(att * pow - def * 0.4)); }
   function fight(id, foe, isBoss) {
+    if (!SAVE.pal) return heartFight(id, foe, isBoss);
+    var me = statsOf('fizz'), fo = foeStats(foe, isBoss), MV = movesOf('fizz'), byId = {};
+    MV.forEach(function (x) { byId[x.id] = x.a; });
+    if (st.fizz > me.hp) st.fizz = me.hp;
+    var B = st.battle = { hp: fo.hp, max: fo.hp, queue: [foe].concat(battlePool(foe)), turn: 0, move: byId[st.lastMove] ? st.lastMove : MV[0].id, charged: false, busy: false,
+      log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    music(true);
+    var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
+    function bars() {
+      if ($('#foeSide')) $('#foeSide').querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
+      if ($('#meSide')) $('#meSide').querySelector('.hp').outerHTML = hpBar(st.fizz, me.hp);
+    }
+    function pop(side, text, cls) {
+      var el = $(side); if (!el || calm) return;
+      var d = document.createElement('span'); d.className = 'dmg ' + (cls || ''); d.textContent = text; el.appendChild(d);
+      setTimeout(function () { d.remove(); }, 900);
+    }
+    function anim(side, cls) { var el = $(side); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+    function render() {
+      var q = B.queue[B.turn % B.queue.length];
+      open('<div class="arena">' +
+        '<div class="side" id="foeSide">' + foePic + '<div class="who"><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + ' · Lv ' + fo.lvl + '</span><h2>' + esc(foe.name) + '</h2>' + hpBar(B.hp, B.max) + '</div></div>' +
+        '<div class="side me' + (B.charged ? ' charged' : '') + '" id="meSide"><img alt="" class="hop" src="' + ART.portrait('fizz') + '"><div class="who"><span class="tag">Your crewmate · Lv ' + me.lvl + '</span><h2>' + esc(monName('fizz')) + '</h2>' + hpBar(st.fizz, me.hp) + '</div></div>' +
+        '</div><p class="battle-log" id="blog" aria-live="polite">' + esc(B.log) + '</p>' +
+        '<p class="muted small" style="margin:6px 0 0">Choose an attack, then answer to use it.</p>' +
+        '<div class="moves" role="radiogroup" aria-label="Choose an attack">' + movesOf('fizz', true).slice(0, Math.max(4, MV.length)).map(function (x) {
+          if (!x.open) return '<button class="move locked" disabled aria-disabled="true"><span aria-hidden="true">🔒</span> Lv ' + x.at + '</button>';
+          return '<button class="move k-' + x.a.kind + (B.move === x.id ? ' on' : '') + '" data-m="' + x.id + '" role="radio" aria-checked="' + (B.move === x.id) + '" title="' + esc(x.a.blurb) + '"><span aria-hidden="true">' + KIND_ICON[x.a.kind] + '</span> ' + esc(x.a.name) + '</button>';
+        }).join('') + '</div><p class="muted small" id="mvhint">' + esc(byId[B.move].blurb) + '</p>' +
+        '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
+        (st.potions ? '<div class="row"><button class="btn ghost small" id="bdrink">♥ Spark potion (' + st.potions + ')</button></div>' : ''));
+      say(B.log + ' ' + q.q);
+      $$('.move[data-m]').forEach(function (m) {
+        m.onclick = function () {
+          B.move = st.lastMove = m.dataset.m;
+          $$('.move[data-m]').forEach(function (x) { x.classList.toggle('on', x === m); x.setAttribute('aria-checked', x === m); });
+          $('#mvhint').textContent = byId[B.move].blurb;
+        };
+      });
+      if ($('#bdrink')) $('#bdrink').onclick = function () { if (B.busy) return; B.log = drink(); render(); };
+      $$('.choice').forEach(function (b) {
+        b.onclick = function () {
+          if (B.busy) return;
+          var right = +b.dataset.k === q.a; tally(q, right);
+          B.busy = true;
+          if (right) { b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); attack(); }
+          else {
+            b.classList.add('wrong'); b.disabled = true; B.wrong = (B.wrong || 0) + 1;
+            var hint = q.hint || foe.hint, who = q.crew || foe.crew || 'pip';
+            $('#nudge').innerHTML = nudge(who, hint);
+            $('#blog').textContent = byId[B.move].name + ' missed! Not quite right.'; sfx('ouch'); pop('#foeSide', 'MISS', 'miss');
+            say('Not quite. The attack missed. ' + hint);
+            setTimeout(counter, calm ? 500 : 900);
+          }
+        };
+      });
+    }
+    function attack() {
+      var A = byId[B.move], k = A.kind, name = A.name;
+      B.guard = false;
+      if (A.store) {
+        B.charged = true; B.guard = true; anim('#meSide', 'atk-charge'); sfx('charge');
+        $('#blog').textContent = name + '! Energy stored. The next attack hits much harder.'; say(name + '. Energy stored.');
+        return setTimeout(counter, calm ? 500 : 900);
+      }
+      if (A.heal) {
+        var h = Math.max(1, Math.round(me.hp * A.heal)); st.fizz = Math.min(me.hp, st.fizz + h); anim('#meSide', 'atk-charge'); sfx('heal'); pop('#meSide', '+' + h, 'good'); bars();
+        $('#blog').textContent = name + '! +' + h + ' health.'; say(name + '. Plus ' + h + ' health.');
+        return setTimeout(counter, calm ? 500 : 900);
+      }
+      var pow = A.pow || 1, def = fo.def * (1 - (A.pierce || 0));
+      if (B.charged) { pow *= 2.5; B.charged = false; }
+      var d = dmgOf(me.str, def, pow * (0.9 + Math.random() * 0.2)), msg = name + '! ' + d + ' damage.', total = d;
+      B.hp -= d; anim('#foeSide', 'atk-' + k); sfx(k === 'speed' ? 'dash' : k === 'magic' ? 'zap' : 'hit'); pop('#foeSide', '-' + d);
+      var twice = Math.max(0, (me.spd - fo.spd) / me.spd) * 0.6 + (A.twice || 0);
+      if (B.hp > 0 && !A.solo && Math.random() < Math.min(0.6, twice)) {
+        var d2 = dmgOf(me.str, def, pow * 0.6); B.hp -= d2; total += d2; msg += ' So fast it strikes again: ' + d2 + ' more!';
+        setTimeout(function () { anim('#foeSide', 'atk-speed'); sfx('dash'); pop('#foeSide', '-' + d2); }, 300);
+      }
+      if (A.drain) { var dr = Math.max(1, Math.round(total * A.drain)); st.fizz = Math.min(me.hp, st.fizz + dr); msg += ' +' + dr + ' health.'; }
+      bars(); $('#blog').textContent = msg;
+      if (B.hp <= 0) return won();
+      setTimeout(counter, calm ? 600 : 1000);
+    }
+    function counter() {
+      if (!$('#meSide')) return;
+      var guard = B.guard; B.guard = false;
+      if (Math.random() * 100 < me.eva) {
+        anim('#meSide', 'dodge'); sfx('pop'); pop('#meSide', 'DODGE', 'miss');
+        $('#blog').textContent = foe.name + ' attacks… ' + monName('fizz') + ' dodges!';
+      } else {
+        var d = dmgOf(fo.str * 0.85, me.def, 1); if (guard) d = Math.max(1, Math.floor(d / 2));
+        st.fizz = Math.max(0, st.fizz - d); anim('#meSide', 'hurt'); sfx('ouch'); pop('#meSide', '-' + d, 'bad'); bars();
+        $('#blog').textContent = foe.name + ' hits back: ' + d + ' damage' + (guard ? ' (guarded)' : '') + '.';
+        if (st.fizz <= 0) {
+          $('#blog').textContent = monName('fizz') + ' is knocked out! You lose a heart.';
+          st.fizz = Math.ceil(me.hp / 2);
+          var dead = loseHeart(null, 'pip', 'Your crewmate got back up with half its health. A spark potion would help.');
+          hud(); if (dead) return;
+        }
+      }
+      hud();
+      setTimeout(function () {
+        if (!$('#meSide')) return;
+        B.busy = false;
+        if ($$('.choice.right').length) { B.turn++; B.log = $('#blog').textContent + ' Next question!'; render(); }
+        else $('#blog').textContent += ' Try again.';   // same question, the wrong choice stays crossed out
+      }, calm ? 600 : 1100);
+    }
+    function won() {
+      toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
+      var gain = foeXp(foe, isBoss); st.xp += gain;
+      var rest = Math.max(1, Math.round(me.hp * 0.2)); st.fizz = Math.min(me.hp, st.fizz + rest);
+      var grow = fizzGain(gain);
+      $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' XP.' + grow;
+      say(foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win'); hud();
+      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1300));
+    }
+    render();
+  }
+  function heartFight(id, foe, isBoss) {
     var max = foeHp(foe, isBoss);
     var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
     music(true);
@@ -1531,5 +1709,6 @@
     var skin = new Image(); skin.onload = function () { ART.useSkin(skin); one(); }; skin.onerror = one; skin.src = 'kenney/tiny-town.png';
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
-  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart };   // handy for testing
+  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart,
+    fight: function (n, boss) { st.modal = false; if (boss) fight('boss', island.boss, true); else fight('fog' + (n || 0), here().fog[n || 0], false); } };   // handy for testing
 })();
