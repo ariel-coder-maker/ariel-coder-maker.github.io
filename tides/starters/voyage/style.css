@@ -160,4 +160,8 @@ html.projector .kcard { background: rgba(0,0,0,.04); }
 table.stats { width: 100%; border-collapse: collapse; margin: 6px 0; }
 table.stats th, table.stats td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
 table.stats td.mono { font-weight: 800; width: 3.5em; }
-.plus { min-width: 40px; }
+.sbar { height: 8px; border-radius: 5px; background: var(--panel-2); overflow: hidden; min-width: 80px; }
+.sbar span { display: block; height: 100%; background: var(--accent); }
+.monpro { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.monpro h3 small { color: var(--muted); font-weight: 600; }
+.evo b { opacity: .55; } .evo b.now { opacity: 1; color: var(--reward); } .evo span { color: var(--muted); margin: 0 4px; }
