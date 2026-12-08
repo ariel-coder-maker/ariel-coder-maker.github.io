@@ -100,5 +100,5 @@ A win gives back 20% health; a spark potion heals 30%.
 
 `ATTACKS` in world.js is the shared attack library: name, kind (power, speed, magic, charge), and properties
 (`pow`, `pierce`, `twice`, `solo`, `store`, `drain`, `heal`). Each species lists what it learns and when, in
-`learns: [[id, level], ...]`; it starts with one attack and unlocks the rest as it levels. To give a new creature
+`learns: [[id, level], ...]`; it starts with one attack and unlocks the rest as it levels. It knows at most 4 at a time (`known`); a new one with all 4 slots full waits in `pending` until the player picks an attack to forget, or skips it. To give a new creature
 its moves, add any new attacks to `ATTACKS` first, then list their ids in the species' `learns`.

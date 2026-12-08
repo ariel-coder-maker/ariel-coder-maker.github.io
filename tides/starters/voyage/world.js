@@ -144,9 +144,37 @@
     friction_guard:   { name: 'Friction Guard', kind: 'charge', store: true, science: 'physics', blurb: 'Digs in and builds up force: guards now, next attack 2.5 times as hard.' }
   };
   var KIND_ICON = { power: '💥', speed: '⚡', magic: '✨', charge: '🔋' };
-  function movesOf(id, all) {
+  /* At most 4 attacks known at once (Dillon, 8 Dec 2026). m.known = the 4 (or fewer) it can use. A new attack with
+     all 4 slots full waits in m.pending until the player picks one to forget, or skips it (learnPrompt). */
+  var MAX_MOVES = 4;
+  function knownOf(id) {
     var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, L = lvlOf(m.xp);
-    return S.learns.filter(function (x) { return all || x[1] <= L; }).map(function (x) { return { id: x[0], at: x[1], a: ATTACKS[x[0]], open: x[1] <= L }; });
+    if (!m.known) { m.known = S.learns.filter(function (x) { return x[1] <= L; }).map(function (x) { return x[0]; }).slice(-MAX_MOVES); m.pending = []; }
+    m.pending = m.pending || [];
+    return m.known;
+  }
+  // all = the species' whole list (profile page); otherwise only the attacks it knows now
+  function movesOf(id, all) {
+    var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, L = lvlOf(m.xp), K = knownOf(id);
+    if (!all) return K.map(function (k) { var at = (S.learns.filter(function (x) { return x[0] === k; })[0] || [k, 1])[1]; return { id: k, at: at, a: ATTACKS[k], open: true }; });
+    return S.learns.map(function (x) { return { id: x[0], at: x[1], a: ATTACKS[x[0]], open: x[1] <= L, known: K.indexOf(x[0]) >= 0 }; });
+  }
+  function learnPrompt(id, after) {
+    var m = mon(id), K = knownOf(id), nu = m.pending[0];
+    if (!nu || !ATTACKS[nu]) { m.pending = []; persist(); return after && after(); }
+    if (K.indexOf(nu) >= 0) { m.pending.shift(); persist(); return learnPrompt(id, after); }
+    if (K.length < MAX_MOVES) { K.push(nu); m.pending.shift(); persist(); toast(monName(id) + ' learned ' + ATTACKS[nu].name + '!'); return learnPrompt(id, after); }
+    var A = ATTACKS[nu];
+    open('<span class="tag">New attack</span><h2>' + esc(monName(id)) + ' wants to learn ' + esc(A.name) + '</h2>' +
+      '<p><span aria-hidden="true">' + KIND_ICON[A.kind] + '</span> <b>' + esc(A.name) + '</b>: ' + esc(A.blurb) + '</p>' +
+      '<p>It already knows 4 attacks. Choose one to forget, or keep the ones it has.</p>' +
+      '<div class="choices">' + K.map(function (k, i) { var B = ATTACKS[k]; return '<button class="choice" data-i="' + i + '"><span aria-hidden="true">' + KIND_ICON[B.kind] + '</span> Forget <b>' + esc(B.name) + '</b> <span class="muted small">' + esc(B.blurb) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="row"><button class="btn ghost" id="skipLearn">Don’t learn ' + esc(A.name) + '</button></div>');
+    say(monName(id) + ' wants to learn ' + A.name + '. Choose an attack to forget, or skip.');
+    $$('#sheet .choice[data-i]').forEach(function (b) {
+      b.onclick = function () { var old = ATTACKS[K[+b.dataset.i]].name; K[+b.dataset.i] = nu; m.pending.shift(); persist(); close(); toast(monName(id) + ' forgot ' + old + ' and learned ' + A.name + '!'); learnPrompt(id, after); };
+    });
+    $('#skipLearn').onclick = function () { m.pending.shift(); persist(); close(); toast(monName(id) + ' did not learn ' + A.name + '.'); learnPrompt(id, after); };
   }
   /* Wild monsters and bosses use one shared profile, levelled to sit BELOW your crewmate (Dillon, 8 Dec 2026):
      tier 1 at 70% of your level, tier 2 at 80%, tier 3 at 90%, a boss at your level with 95% stats. */
@@ -264,7 +292,9 @@
     if (now > before) {
       persist(); st.fizz = fizzMax();
       var m = mon('fizz'), evoNow = m.evo[m.form || 0] != null && now >= m.evo[m.form || 0];
-      var learnt = movesOf('fizz', true).filter(function (x) { return x.at > before && x.at <= now; }).map(function (x) { return x.a.name; });
+      var learnt = [], K = knownOf('fizz');
+      movesOf('fizz', true).forEach(function (x) { if (x.at > before && x.at <= now && !x.known) { if (K.length < MAX_MOVES) { K.push(x.id); learnt.push(x.a.name); } else mon('fizz').pending.push(x.id); } });
+      persist();
       setTimeout(function () { toast('Level up! ' + monName('fizz') + ' is level ' + now + ' and grew stronger.' + (learnt.length ? ' It learned ' + learnt.join(' and ') + '!' : '') + ' See its profile in the backpack (B).' + (evoNow ? ' Something is happening to it…' : '')); }, 2400);
       return ' Fizz grew to level ' + now + ', fully charged!';
     }
@@ -804,8 +834,8 @@
       '<table class="stats">' + STATS.map(function (x) { var w = Math.min(100, Math.round(100 * T[x] / max[x])); return '<tr><th scope="row">' + STAT_INFO[x][0] + '</th><td class="mono">' + T[x] + (x === 'eva' ? '%' : '') + '</td><td><div class="sbar"><span style="width:' + w + '%"></span></div></td></tr>'; }).join('') + '</table>' +
       '<p><b>Strong in</b> ' + strong.join(' and ') + ' · <b>Weak in</b> ' + weak + '</p>' +
       '<p><b>Attacks</b></p><ul class="atklist">' + movesOf(id, true).map(function (x) {
-        return '<li class="' + (x.open ? '' : 'locked') + '"><span aria-hidden="true">' + (x.open ? KIND_ICON[x.a.kind] : '🔒') + '</span> <b>' + esc(x.a.name) + '</b> ' + (x.open ? '<span class="muted small">' + esc(x.a.blurb) + '</span>' : '<span class="muted small">unlocks at level ' + x.at + '</span>') + '</li>';
-      }).join('') + '</ul>' +
+        return '<li class="' + (x.known ? '' : 'locked') + '"><span aria-hidden="true">' + (x.known ? KIND_ICON[x.a.kind] : x.open ? '–' : '🔒') + '</span> <b>' + esc(x.a.name) + '</b> ' + (x.known ? '<span class="muted small">' + esc(x.a.blurb) + '</span>' : x.open ? '<span class="muted small">not in its 4 attacks</span>' : '<span class="muted small">unlocks at level ' + x.at + '</span>') + '</li>';
+      }).join('') + '</ul><p class="muted small">It can know 4 attacks at a time. When it learns a 5th, you choose one to forget.</p>' +
       '<p class="evo">' + evo + '</p>' +
       (nextEvo != null ? '<p class="muted small">' + (L >= nextEvo ? 'Ready to evolve!' : 'Evolves somewhere between level ' + (m.form === 0 ? '8 and 12' : m.form === 1 ? '18 and 24' : '38 and 42') + '. Battling makes it stronger.') + '</p>' : '<p class="muted small">Fully evolved.</p>') +
       '<p class="muted small">Its level and stats travel with you to every island. They grow by themselves each level.</p></div>';
@@ -978,6 +1008,7 @@
   function dmgOf(att, def, pow) { return Math.max(1, Math.round(att * pow - def * 0.4)); }
   function fight(id, foe, isBoss) {
     if (!SAVE.pal) return heartFight(id, foe, isBoss);
+    if (knownOf('fizz') && mon('fizz').pending.length) return learnPrompt('fizz', function () { fight(id, foe, isBoss); });
     var me = statsOf('fizz'), fo = foeStats(foe, isBoss), MV = movesOf('fizz'), byId = {};
     MV.forEach(function (x) { byId[x.id] = x.a; });
     if (st.fizz > me.hp) st.fizz = me.hp;
@@ -1002,7 +1033,7 @@
         '<div class="side me' + (B.charged ? ' charged' : '') + '" id="meSide"><img alt="" class="hop" src="' + ART.portrait('fizz') + '"><div class="who"><span class="tag">Your crewmate · Lv ' + me.lvl + '</span><h2>' + esc(monName('fizz')) + '</h2>' + hpBar(st.fizz, me.hp) + '</div></div>' +
         '</div><p class="battle-log" id="blog" aria-live="polite">' + esc(B.log) + '</p>' +
         '<p class="muted small" style="margin:6px 0 0">Choose an attack, then answer to use it.</p>' +
-        '<div class="moves" role="radiogroup" aria-label="Choose an attack">' + movesOf('fizz', true).slice(0, Math.max(4, MV.length)).map(function (x) {
+        '<div class="moves" role="radiogroup" aria-label="Choose an attack">' + MV.concat(movesOf('fizz', true).filter(function (x) { return !x.open; })).slice(0, MAX_MOVES).map(function (x) {
           if (!x.open) return '<button class="move locked" disabled aria-disabled="true"><span aria-hidden="true">🔒</span> Lv ' + x.at + '</button>';
           return '<button class="move k-' + x.a.kind + (B.move === x.id ? ' on' : '') + '" data-m="' + x.id + '" role="radio" aria-checked="' + (B.move === x.id) + '" title="' + esc(x.a.blurb) + '"><span aria-hidden="true">' + KIND_ICON[x.a.kind] + '</span> ' + esc(x.a.name) + '</button>';
         }).join('') + '</div><p class="muted small" id="mvhint">' + esc(byId[B.move].blurb) + '</p>' +
@@ -1093,7 +1124,7 @@
       var grow = fizzGain(gain);
       $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' XP.' + grow;
       say(foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win'); hud();
-      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1300));
+      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); if (mon('fizz').pending && mon('fizz').pending.length) learnPrompt('fizz'); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1300));
     }
     render();
   }
