@@ -158,7 +158,36 @@
     tidepup: { type: 'Health', kind: 'tidepup', swim: true, forms: ['Tidepup', 'Riptide', 'Maelstrom Warden'],
       blurb: 'A seal pup made of seawater. With it in your crew you can swim across the sea and dive into whirlpools.',
       base: { hp: 16, str: 3, def: 3, spd: 3, eva: 3 }, grow: { hp: 1.2, str: 0.45, def: 0.45, spd: 0.45, eva: 0.3 },
-      learns: [['bubble_barrage', 1], ['pressure_jet', 6], ['current_shield', 11], ['tidal_crash', 16], ['sound_wave', 24], ['refraction_ray', 32]] }
+      learns: [['bubble_barrage', 1], ['pressure_jet', 6], ['current_shield', 11], ['tidal_crash', 16], ['sound_wave', 24], ['refraction_ray', 32]] },
+    // one ✊ crewmate per island (Dillon, 9 Dec 2026: updates for every island)
+    gogglet: { type: 'Defense', kind: 'gogglet', forms: ['Gogglet', 'Lensguard', 'Visor Sentinel'],
+      blurb: 'Never seen without its goggles. Safety first, always, even in a battle.',
+      base: { hp: 14, str: 3, def: 4, spd: 2, eva: 3 }, grow: { hp: 1, str: 0.45, def: 0.6, spd: 0.3, eva: 0.25 },
+      learns: [['refraction_ray', 1], ['friction_guard', 5], ['momentum_ram', 10], ['sound_wave', 16], ['superconductor', 26], ['tidal_crash', 34]] },
+    enzymite: { type: 'Strength', kind: 'enzymite', forms: ['Enzymite', 'Catalyx', 'Lysozor'],
+      blurb: 'An enzyme with a perfectly shaped active site. It breaks big molecules into small ones.',
+      base: { hp: 12, str: 5, def: 2, spd: 3, eva: 2 }, grow: { hp: 1, str: 0.7, def: 0.3, spd: 0.4, eva: 0.2 },
+      learns: [['enzyme_bite', 1], ['acid_splash', 5], ['catalyst_boost', 10], ['osmosis_drain', 16], ['exothermic_burst', 24], ['photosynthesis', 32]] },
+    glowmote: { type: 'Evasion', kind: 'glowmote', forms: ['Glowmote', 'Neonflare', 'Radiant Argent'],
+      blurb: 'A puff of noble gas with a full outer shell. It hardly reacts to anything, so it is hard to hit.',
+      base: { hp: 11, str: 3, def: 2, spd: 4, eva: 6 }, grow: { hp: 1, str: 0.45, def: 0.3, spd: 0.5, eva: 0.4 },
+      learns: [['ion_beam', 1], ['refraction_ray', 6], ['capacitor_charge', 11], ['spark_dash', 16], ['superconductor', 24], ['arc_flash', 32]] },
+    rustling: { type: 'Strength', kind: 'rustling', forms: ['Rustling', 'Oxidrake', 'Galvanox'],
+      blurb: 'A little iron bot. Leave it in the rain and it rusts; coat it in zinc and it gets tougher.',
+      base: { hp: 13, str: 5, def: 3, spd: 2, eva: 1 }, grow: { hp: 1, str: 0.65, def: 0.45, spd: 0.3, eva: 0.15 },
+      learns: [['static_slam', 1], ['acid_splash', 6], ['friction_guard', 11], ['exothermic_burst', 16], ['momentum_ram', 24], ['arc_flash', 32]] },
+    taxbug: { type: 'Speed', kind: 'taxbug', forms: ['Taxbug', 'Phylumite', 'Kingdom Scarab'],
+      blurb: 'A beetle that sorts everything it meets: kingdom, phylum, class, all the way down to species.',
+      base: { hp: 12, str: 3, def: 3, spd: 5, eva: 3 }, grow: { hp: 1, str: 0.45, def: 0.4, spd: 0.75, eva: 0.3 },
+      learns: [['spark_dash', 1], ['enzyme_bite', 5], ['sound_wave', 10], ['catalyst_boost', 15], ['momentum_ram', 22], ['osmosis_drain', 30]] },
+    bondling: { type: 'Defense', kind: 'bondling', forms: ['Bondling', 'Ionclaw', 'Lattice Lord'],
+      blurb: 'A cation and an anion that will not let go of each other. Together they are very hard to break.',
+      base: { hp: 15, str: 3, def: 4, spd: 2, eva: 1 }, grow: { hp: 1.1, str: 0.45, def: 0.65, spd: 0.25, eva: 0.15 },
+      learns: [['ion_beam', 1], ['capacitor_charge', 6], ['static_slam', 10], ['acid_splash', 16], ['superconductor', 24], ['exothermic_burst', 32]] },
+    boing: { type: 'Speed', kind: 'boing', forms: ['Boing', 'Coilback', 'Tensionator'],
+      blurb: 'A spring that obeys Hooke’s law: the further you stretch it, the harder it snaps back.',
+      base: { hp: 12, str: 4, def: 2, spd: 5, eva: 3 }, grow: { hp: 1, str: 0.5, def: 0.3, spd: 0.7, eva: 0.3 },
+      learns: [['momentum_ram', 1], ['sound_wave', 5], ['friction_guard', 10], ['refraction_ray', 16], ['tidal_crash', 24], ['arc_flash', 32]] }
   };
   /* ---------- the attack library (Dillon, 8 Dec 2026) ----------
      Every attack any creature can learn. A species lists the ones it learns and the level each unlocks (learns:
