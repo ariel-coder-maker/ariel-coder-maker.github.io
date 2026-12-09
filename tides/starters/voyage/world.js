@@ -234,6 +234,7 @@
   SAVE.pal = SAVE.pal || PROF.pal; SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
   function persist() {
     PROF.pal = PROF.pal || !!SAVE.pal; mon('fizz').xp = Math.max(mon('fizz').xp, SAVE.fxp || 0);
+    if (typeof cloudDirty !== 'undefined') cloudDirty = true;
     try { localStorage.setItem(PROF_KEY, JSON.stringify(PROF)); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true; } catch (e) { return false; }
   }
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -260,21 +261,83 @@
     if (!m || hash('cs|' + m[1]) !== m[2]) return 'That isn’t a whole save code. Copy all of it, from CS1- to the end.';
     var data; try { data = JSON.parse(decodeURIComponent(atob(m[1]))); } catch (e) { return 'That code is damaged. Copy it again.'; }
     if (data.c !== V.id) return 'That code is for a different course.';
-    var S = data.s || {};
-    Object.keys(S.d || {}).forEach(function (k) { SAVE.d[k] = Math.max(SAVE.d[k] || 0, S.d[k]); });
-    ['x', 'g', 'fxp'].forEach(function (k) { SAVE[k] = Math.max(SAVE[k] || 0, S[k] || 0); });
-    (S.items || []).forEach(function (i) { if (SAVE.items.indexOf(i) < 0) SAVE.items.push(i); });
-    ['notes', 'fb', 'run'].forEach(function (k) { SAVE[k] = SAVE[k] || {}; for (var j in (S[k] || {})) SAVE[k][j] = S[k][j]; });
-    if (S.pal) SAVE.pal = S.pal; if (S.name && !SAVE.name) SAVE.name = S.name;
-    // the character: keep whichever copy is further along
-    if (data.p && data.p.crew) Object.keys(data.p.crew).forEach(function (id) { var a = data.p.crew[id]; if (!PROF.crew[id] || (a.xp || 0) > PROF.crew[id].xp) PROF.crew[id] = a; });
-    if (data.p && data.p.pal) PROF.pal = true;
-    SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
-    persist();
+    mergeIn(data.s, data.p);
     // the island open right now picks up the loaded run at once, so the next autosave can't overwrite it
     if (island && SAVE.run[island.id] && scene) { st = resumeRun(SAVE.run[island.id]); scene.scene.restart(); }
     return '';
   }
+  // merge another copy of this course's save (and the character) into this browser's: keep the best of both
+  function mergeIn(S, Pr) {
+    S = S || {};
+    Object.keys(S.d || {}).forEach(function (k) { SAVE.d[k] = Math.max(SAVE.d[k] || 0, S.d[k]); });
+    ['x', 'g', 'fxp'].forEach(function (k) { SAVE[k] = Math.max(SAVE[k] || 0, S[k] || 0); });
+    (S.items || []).forEach(function (i) { if (SAVE.items.indexOf(i) < 0) SAVE.items.push(i); });
+    ['notes', 'fb'].forEach(function (k) { SAVE[k] = SAVE[k] || {}; for (var j in (S[k] || {})) SAVE[k][j] = S[k][j]; });
+    // an island in progress: keep whichever copy got further (a cleared island has no run left to keep)
+    var far = function (r) { return r ? Object.keys(r.beaten || {}).length + Object.keys(r.done || {}).length + Object.keys(r.got || {}).length + (r.bag || []).length : -1; };
+    SAVE.run = SAVE.run || {};
+    Object.keys(S.run || {}).forEach(function (j) { if (!(SAVE.d[j] > 0 && !SAVE.run[j]) && far(S.run[j]) > far(SAVE.run[j])) SAVE.run[j] = S.run[j]; });
+    if (S.pal) SAVE.pal = S.pal; if (S.name && !SAVE.name) SAVE.name = S.name;
+    // the character: keep whichever copy is further along
+    if (Pr && Pr.crew) Object.keys(Pr.crew).forEach(function (id) { var a = Pr.crew[id]; if (!PROF.crew[id] || (a.xp || 0) > PROF.crew[id].xp) PROF.crew[id] = a; });
+    if (Pr && Pr.pal) PROF.pal = true;
+    SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
+    persist();
+  }
+
+  /* ---------- online saves: class nickname + 4-digit PIN (Dillon, 9 Dec 2026) ----------
+     window.VOYAGE_CLOUD (courses/_shared.js) is the teacher's Apps Script web app (tools/cloud/Code.gs), which keeps
+     each student's save in a Google Sheet in the teacher's account. Empty = no sign-in, everything stays in the browser.
+     Signing in merges the online copy with this browser's (best of both), so any laptop carries on where the last
+     one stopped. Saves go up at most every 90 s while something changed, at once when an island is cleared, and
+     when the tab closes. No real names, no emails: the nickname is the class nickname; the PIN is stored hashed. */
+  var CLOUD = window.VOYAGE_CLOUD || '', LOGIN_KEY = 'tides-login', cloudDirty = false, cloudBusy = false, cloudState = '';
+  var WHO = (function () { try { return JSON.parse(localStorage.getItem(LOGIN_KEY)); } catch (e) { return null; } })();
+  function cloudBody(a) { return JSON.stringify({ a: a, name: WHO.name, pin: WHO.pin, course: V.id, save: a === 'save' ? SAVE : undefined, profile: a === 'save' ? PROF : undefined }); }
+  function cloudCall(a) { return fetch(CLOUD, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: cloudBody(a) }).then(function (r) { return r.json(); }); }
+  function cloudMark(s) { cloudState = s; var el = $('#cloud'); if (el) { el.hidden = !CLOUD || !WHO; el.textContent = '☁ ' + (WHO ? WHO.name + ' · ' : '') + s; el.className = 'cloud ' + (s === 'saved' ? 'ok' : s === 'offline' ? 'bad' : ''); } }
+  function cloudPush(force) {
+    if (!CLOUD || !WHO) return;
+    if (!force && !cloudDirty) return;
+    if (cloudBusy) { cloudDirty = true; return; }
+    cloudDirty = false; cloudBusy = true; cloudMark('saving…');
+    cloudCall('save').then(function (r) { cloudBusy = false; if (r && r.ok) cloudMark('saved'); else { cloudDirty = true; cloudMark(r && r.err === 'pin' ? 'PIN changed: sign in again' : 'offline'); } },
+      function () { cloudBusy = false; cloudDirty = true; cloudMark('offline'); });
+  }
+  setInterval(function () { cloudPush(false); }, 90000);
+  window.addEventListener('pagehide', function () {
+    if (!CLOUD || !WHO || !cloudDirty || !navigator.sendBeacon) return;
+    try { navigator.sendBeacon(CLOUD, new Blob([cloudBody('save')], { type: 'text/plain;charset=utf-8' })); cloudDirty = false; } catch (e) {}
+  });
+  function signIn(after) {
+    open('<span class="tag">Sign in</span><h2>Save your voyage online</h2>' +
+      '<p>Use your <b>class nickname</b> and a <b>4-digit PIN</b> you’ll remember. First time? Just make one up: that becomes your PIN. Then any laptop carries on where you left off.</p>' +
+      '<div class="signin"><label for="inName"><b>Class nickname</b></label><input id="inName" name="crewname" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="40" value="' + esc(SAVE.name || '') + '">' +
+      '<label for="inPin"><b>4-digit PIN</b></label><input id="inPin" name="crewpin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="pin"></div>' +
+      '<p id="inMsg" class="bad" aria-live="polite"></p>' +
+      '<div class="row"><button class="btn" id="inGo">Sign in</button><button class="btn ghost" id="inSkip">Play without saving online</button></div>' +
+      '<p class="muted small">Forgot your PIN? Ask your teacher to reset it.</p>');
+    var go = function () {
+      var n = $('#inName').value.trim(), p = $('#inPin').value.trim();
+      if (n.length < 2) { $('#inMsg').textContent = 'Type your class nickname first.'; return; }
+      if (!/^\d{4}$/.test(p)) { $('#inMsg').textContent = 'The PIN is 4 numbers, like 2580.'; return; }
+      $('#inGo').disabled = true; $('#inMsg').className = 'muted'; $('#inMsg').textContent = 'Signing in…';
+      WHO = { name: n, pin: p };
+      cloudCall('load').then(function (r) {
+        $('#inGo').disabled = false; $('#inMsg').className = 'bad';
+        if (!r || !r.ok) { WHO = null; $('#inMsg').textContent = r && r.err === 'pin' ? 'That PIN doesn’t match this nickname. Try again, or ask your teacher to reset it.' : 'Something went wrong. Try again.'; return; }
+        try { localStorage.setItem(LOGIN_KEY, JSON.stringify(WHO)); } catch (e) {}
+        if (r.save || r.profile) mergeIn(r.save, r.profile);
+        if (!SAVE.name) SAVE.name = n;
+        persist(); cloudPush(true);
+        toast(r.isNew ? 'Welcome aboard, ' + n + '! Your voyage now saves online.' : 'Welcome back, ' + n + '! Your progress is loaded.');
+        close(); after && after();
+      }, function () { WHO = null; $('#inGo').disabled = false; $('#inMsg').className = 'bad'; $('#inMsg').textContent = 'Can’t reach the save server. Check the wifi and try again, or play without saving online for now.'; });
+    };
+    $('#inGo').onclick = go; $('#inPin').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('#inSkip').onclick = function () { close(); after && after(); };
+  }
+  function signOut() { try { localStorage.removeItem(LOGIN_KEY); } catch (e) {} WHO = null; cloudMark(''); }
   function saveCodeBox() {
     return '<p class="muted small">Your save code. Paste it somewhere safe (your process journal or an email to yourself). On another computer, open the sea chart and choose “Load a save code”.</p>' +
       '<div class="code"><input id="scode" readonly value="' + makeSaveCode() + '"><button class="btn ghost" id="scopy">Copy</button></div>';
@@ -918,12 +981,14 @@
       '<p>Renown <b class="mono">' + SAVE.x + '</b> · Sea glass <b class="mono">' + SAVE.g + '</b> ◆ · Made <b class="mono">' + SAVE.items.length + '</b></p>' +
       (all ? '<p class="good">Every island cleared. Copy your result code for your teacher.</p>' : '') +
       '<div class="row">' + (island ? '<button class="btn" id="ok" data-close>Back to ' + esc(island.name) + '</button>' : '') +
-      '<button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button><button class="btn ghost" id="myLoad">Load a save code</button>' + (V.playtest ? '<button class="btn ghost" id="tell2">💬 Tell us</button>' : '') + '</div><div id="codeHere"></div>');
+      '<button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button><button class="btn ghost" id="myLoad">Load a save code</button>' + (CLOUD ? (WHO ? '<button class="btn ghost" id="signOut">☁ ' + esc(WHO.name) + ': sign out</button>' : '<button class="btn ghost" id="signIn">☁ Sign in to save online</button>') : '') + (V.playtest ? '<button class="btn ghost" id="tell2">💬 Tell us</button>' : '') + '</div><div id="codeHere"></div>');
     $$('.isle-card').forEach(function (b) { b.onclick = function () { go(+b.dataset.n); }; });
     if ($('#ok')) $('#ok').onclick = close;
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = codeBox(); wireCopy(); };
     $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
     $('#myLoad').onclick = loadBox;
+    if ($('#signIn')) $('#signIn').onclick = function () { signIn(chart); };
+    if ($('#signOut')) $('#signOut').onclick = function () { cloudPush(true); signOut(); toast('Signed out. This browser still has your game; sign in again on any laptop to carry on.'); chart(); };
     if ($('#tell2')) $('#tell2').onclick = feedback;
   }
 
@@ -1792,7 +1857,7 @@
     SAVE.x = (SAVE.x || 0) + st.xp; SAVE.g = (SAVE.g || 0) + st.glass;
     var gained = st.xp, glass = st.glass; st.xp = 0; st.glass = 0;
     delete SAVE.run[island.id];
-    var saved = persist();
+    var saved = persist(); cloudPush(true);   // a cleared island goes online straight away
     var acc = accuracy(island.id), A = SAVE.acc && SAVE.acc[island.id] || {};
     var byTopic = Object.keys(A).map(function (t) { var c = A[t]; return { t: t, pct: Math.round(100 * c[0] / (c[0] + c[1])), n: c[0] + c[1] }; }).sort(function (a, b) { return a.pct - b.pct; });
     toForm('ACCURACY · ' + island.name, (acc.pct == null ? 'no answers' : acc.pct + '% (' + acc.r + ' right, ' + acc.w + ' wrong)') + (byTopic.length ? ' · ' + byTopic.map(function (x) { return x.t + ' ' + x.pct + '%'; }).join(' · ') : ''));
@@ -1894,6 +1959,12 @@
   }
   var target = want >= 0 ? want : V.islands.length === 1 ? 0 : -1;
   var begin = function () {
+    if (CLOUD && !WHO && !sessionStorage.getItem('tides-skip-login')) return signIn(function () { try { sessionStorage.setItem('tides-skip-login', '1'); } catch (e) {} begin(); });
+    if (CLOUD && WHO && !begin.synced) {
+      begin.synced = true; cloudMark('loading…');
+      return cloudCall('load').then(function (r) { if (r && r.ok) { if (r.save || r.profile) mergeIn(r.save, r.profile); cloudMark('saved'); } else cloudMark(r && r.err === 'pin' ? 'PIN changed: sign in again' : 'offline'); begin(); }, function () { cloudMark('offline'); begin(); });
+    }
+    cloudMark(cloudState || (WHO ? 'saved' : ''));
     if (!persist()) toast('This browser won’t save your game (private window?). Copy your result code before you close it.');
     if (target >= 0 && SAVE.d[V.islands[target].id] && !SAVE.run[V.islands[target].id]) welcomeBack(target);
     else if (target >= 0) go(target); else chart();
@@ -1907,6 +1978,7 @@
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
   window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart,
+    push: function () { cloudPush(true); }, who: function () { return WHO; },
     mus: function () { return { on: !!mus.timer, bpm: mus.tune && mus.tune.bpm, step: mus.step }; },
     fight: function (n, boss) { st.modal = false; if (boss) fight('boss', island.boss, true); else fight('fog' + (n || 0), here().fog[n || 0], false); } };   // handy for testing
 })();
