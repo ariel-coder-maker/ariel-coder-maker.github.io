@@ -294,7 +294,11 @@
   function unlocked(i) { return unlockAll || i === 0 || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }
   function hasItem(name) { return SAVE.items.indexOf(name) >= 0; }
   // x.requires: a monster, logbook stop or mission that waits for something made earlier (lesson 3 review first, then lesson 4)
-  function ready(x) { return !x.requires || hasItem(x.requires); }
+  /* An island you've already cleared stays open on a replay (Dillon, 9 Dec 2026): nothing inside is locked behind
+     something you'd have to make again, so you can go straight to the part you want. */
+  function isleDone() { return !!island && (SAVE.d[island.id] || 0) > 0; }
+  function has(name) { return hasItem(name) || isleDone(); }
+  function ready(x) { return !x.requires || has(x.requires); }
 
   /* ---------- run state ---------- */
   var island = null, idx = 0, game = null, scene = null, ge = null;
@@ -310,7 +314,7 @@
       hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp || 0 : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
       held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked || {} : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
       potions: keep ? keep.potions || 0 : 0, fizz: fizzMax(), battle: null,
-      glass: keep ? keep.glass || 0 : 0, got: keep ? keep.got || {} : {}, bag: keep ? keep.bag || [] : [], done: keep ? keep.done || {} : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
+      glass: keep ? keep.glass || 0 : 0, got: keep ? keep.got || {} : {}, bag: keep ? keep.bag || [] : [], done: keep ? keep.done || {} : {}, met: keep ? keep.met : isleDone(), read: keep ? keep.read : isleDone()
     };
   }
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
@@ -445,6 +449,21 @@
       var taken = {}; [].concat(area.people, area.missions, area.stops, area.doors, area.fog, area.things).forEach(function (e) { taken[e.at] = 1; });
       if (SAVE.pal) { var h0 = st.spawn || area.start; [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1]].some(function (d) { var q = [h0[0] + d[0], h0[1] + d[1]]; if (walkable(q[0], q[1]) && !taken[q]) { palAt = [h0[0] + d[0], h0[1] + d[1]]; return true; } return false; }); }
       else if (area.pal) palAt = area.pal;
+      /* glow under everything you can walk into or use (Dillon, 9 Dec 2026): doors and entrances teal, the rest gold */
+      if (!tex.exists('glow')) {
+        var gc = document.createElement('canvas'); gc.width = gc.height = 96; var gx = gc.getContext('2d'), gr = gx.createRadialGradient(48, 48, 4, 48, 48, 46);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 96, 96); tex.addCanvas('glow', gc);
+      }
+      scene.glows = [];
+      function glow(at, col) {
+        var g = scene.add.image(at[0] * T + 16, at[1] * T + 18, 'glow').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.5).setAlpha(0.7);
+        if (!calm) scene.tweens.add({ targets: g, alpha: 0.25, scale: 0.8, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        scene.glows.push(g); return g;
+      }
+      area.doors.forEach(function (d) { if (!(d.item && st.done['d:' + d.id])) glow(d.at, 0x5ff2e0); });
+      area.missions.forEach(function (m) { if (!st.done['m:' + m.id]) glow(m.at, 0xffd166); });
+      area.stops.forEach(function (s) { if (ready(s) && !st.done['s:' + s.id]) glow(s.at, 0xffd166); });
+      area.things.forEach(function (t) { glow(t.at, 0xffe9a8); });
       area.missions.forEach(function (m, i) { add('m' + i, 'st-' + (m.station || 'forge'), m.at, 'down', 1, true); });
       area.stops.forEach(function (s, i) { if (ready(s)) add('s' + i, 'st-stone', s.at, 'down', 1, true); });
       area.things.forEach(function (t, i) { add('t' + i, 'st-' + t.look, t.at, 'down', 1, true); });
@@ -579,7 +598,7 @@
         if (st.boss && ge.hasCharacter('boss') && scene.sprites.boss) targets.push([scene.sprites.boss.x, scene.sprites.boss.y, 'b']);
       }
     }
-    var cam = sc.cameras.main, v = cam.worldView, z = cam.zoom, w = sc.scale.width, h = sc.scale.height, cx = w / 2, cy = h / 2, pad = 20, html = '';
+    var cam = sc.cameras.main, v = cam.worldView, z = cam.zoom, w = sc.scale.width, h = sc.scale.height, cx = w / 2, cy = h / 2, pad = 34, html = '';
     targets.forEach(function (t) {
       var x = (t[0] - v.x) * z, y = (t[1] - v.y) * z;
       if (x > 0 && x < w && y > 0 && y < h) return;   // on screen already: its own marker shows
@@ -931,7 +950,7 @@
   /* what's still to do in one area (reading, its monsters, missions and stops): door.after waits for this to be empty */
   function areaLeft(k) {
     var a = areaOf(k), out = [], fog = a.fog.filter(function (f, i) { return !st.beaten[k + i] && ready(f); }).length;
-    var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !hasItem(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id] && ready(x); }).length;
+    var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !has(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id] && ready(x); }).length;
     if (island.reading && !st.read) out.push('the reading');
     if (fog) out.push(fog + ' monster' + (fog > 1 ? 's' : ''));
     if (ms) out.push(ms + ' mission' + (ms > 1 ? 's' : ''));
@@ -940,12 +959,12 @@
   }
   function door(n) {
     var d = here().doors[n];
-    if (d.after) { var left = areaLeft(st.where); if (left.length) return talk(d.crew || 'pip', [d.locked || ('This way stays shut until everything here is done.'), 'Still to do here: ' + left.join(', ') + '.']); }
-    if (d.needs && !hasItem(d.needs)) return talk(d.crew || 'pip', d.needsLines || ['Not this way yet. We need the ' + d.needs + ' first.']);
+    if (d.after && !isleDone()) { var left = areaLeft(st.where); if (left.length) return talk(d.crew || 'pip', [d.locked || ('This way stays shut until everything here is done.'), 'Still to do here: ' + left.join(', ') + '.']); }
+    if (d.needs && !has(d.needs)) return talk(d.crew || 'pip', d.needsLines || ['Not this way yet. We need the ' + d.needs + ' first.']);
     if (d.exit) return travel('o');
     if (d.code && !st.done['d:' + d.id] && !noCode) return codeGate(n, d);
     if (d.item && !st.done['d:' + d.id]) {
-      if (!hasItem(d.item)) return talk(d.crew || 'pip', d.locked || ['This door has a slot shaped for ' + d.item + '. We don’t have that yet.']);
+      if (!has(d.item)) return talk(d.crew || 'pip', d.locked || ['This door has a slot shaped for ' + d.item + '. We don’t have that yet.']);
       st.done['d:' + d.id] = true;
       var s = scene.sprites['d' + n];
       s.setFrame(1);
@@ -1006,7 +1025,8 @@
     var h = holds(foe).filter(function (p) { return st.bag.indexOf(p.id) < 0; });
     if (h.length) lines.push('I’m holding ' + h.map(function (p) { return p.name; }).join(' and ') + '. Beat me if you want ' + (h.length > 1 ? 'them' : 'it') + '!');
     var t = foe.tier || 1;
-    if (!isBoss && foe.more) lines.push(t >= 3 ? 'I’m one of the toughest down here. About ' + foeHp(foe) + ' hits to beat me.' : t === 2 ? 'I’m tougher than I look. About ' + foeHp(foe) + ' hits to beat me.' : 'Answer about ' + foeHp(foe) + ' questions about me to win.');
+    var nq = foe.more ? 1 + foe.more.length : foeHp(foe, isBoss);
+    if (!isBoss && foe.more) lines.push((t >= 3 ? 'I’m one of the toughest down here. ' : t === 2 ? 'I’m tougher than I look. ' : '') + 'I have ' + nq + ' question' + (nq > 1 ? 's' : '') + ' for you. Get them right to beat me.');
     return lines;
   }
   function foePicSrc(foe, isBoss) { return isBoss || !foe.kind || foe.kind === 'fog' ? null : ART.portrait(foe.kind); }
@@ -1166,7 +1186,7 @@
     }
     function anim(side, cls) { var el = $(side); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
     function render() {
-      var q = B.queue[B.turn % B.queue.length];
+      var q = B.queue[Math.min(B.turn, B.queue.length - 1)];
       open('<div class="arena">' +
         '<div class="side" id="foeSide">' + foePic + '<div class="who"><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + ' · Lv ' + fo.lvl + '</span><h2>' + esc(foe.name) + '</h2>' + hpBar(B.hp, B.max) + '</div></div>' +
         '<div class="side me' + (B.charged ? ' charged' : '') + '" id="meSide"><img alt="" class="hop" src="' + ART.portrait('fizz') + '"><div class="who"><span class="tag">Your crewmate · Lv ' + me.lvl + '</span><h2>' + esc(monName('fizz')) + '</h2>' + hpBar(st.fizz, me.hp) + '</div></div>' +
@@ -1207,8 +1227,10 @@
     }
     function attack() {
       var A = byId[B.move], k = A.kind, name = A.name;
+      // its own questions are all answered: this one finishes it, whatever the attack (no question is ever asked twice)
+      var last = !!foe.more && B.turn >= B.queue.length - 1;
       B.guard = false;
-      if (A.store) {
+      if (A.store && !last) {
         B.charged = true; B.guard = true; anim('#meSide', 'atk-charge'); sfx('charge'); FX.charge();
         $('#blog').textContent = name + '! Energy stored. The next attack hits much harder.'; say(name + '. Energy stored.');
         return setTimeout(counter, calm ? 500 : 900);
@@ -1216,11 +1238,13 @@
       if (A.heal) {
         var h = Math.max(1, Math.round(me.hp * A.heal)); st.fizz = Math.min(me.hp, st.fizz + h); sfx('heal'); FX.heal(h); if (calm) pop('#meSide', '+' + h, 'good'); bars();
         $('#blog').textContent = name + '! +' + h + ' health.'; say(name + '. Plus ' + h + ' health.');
-        return setTimeout(counter, calm ? 500 : 900);
+        if (!last) return setTimeout(counter, calm ? 500 : 900);
       }
       var pow = A.pow || 1, def = fo.def * (1 - (A.pierce || 0));
       if (B.charged) { pow *= 2.5; B.charged = false; }
-      var d = dmgOf(me.str, def, pow * (0.9 + Math.random() * 0.2)), msg = name + '! ' + d + ' damage.', total = d;
+      var d = dmgOf(me.str, def, pow * (0.9 + Math.random() * 0.2));
+      if (last && d < B.hp) d = B.hp;
+      var msg = name + '! ' + d + ' damage.' + (last ? ' A finishing blow!' : ''), total = d;
       B.hp -= d; sfx(k === 'speed' ? 'dash' : k === 'magic' ? 'zap' : 'hit'); if (calm) pop('#foeSide', '-' + d); (FX[k] || FX.power)(d);
       var foeBar = B.hp; setTimeout(function () { if ($('#foeSide')) $('#foeSide').querySelector('.hp').outerHTML = hpBar(foeBar, B.max); }, 300);
       var twice = Math.max(0, (me.spd - fo.spd) / me.spd) * 0.6 + (A.twice || 0);
@@ -1254,7 +1278,7 @@
       setTimeout(function () {
         if (!$('#meSide')) return;
         B.busy = false;
-        if ($$('.choice.right').length) { B.turn++; B.log = $('#blog').textContent + ' Next question!'; render(); }
+        if ($$('.choice.right').length) { B.turn = Math.min(B.turn + 1, B.queue.length - 1); B.log = $('#blog').textContent + ' Next question!'; render(); }
         else $('#blog').textContent += ' Try again.';   // same question, the wrong choice stays crossed out
       }, calm ? 600 : 1100);
     }
@@ -1291,7 +1315,7 @@
           tally(q, +b.dataset.k === q.a);
           if (+b.dataset.k === q.a) {
             b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; });
-            B.hp--; sfx('hit');
+            B.hp--; if (foe.more && B.turn >= B.queue.length - 1) B.hp = 0; sfx('hit');
             var fs = $('#foeSide'); FX.hit(); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
             if (B.hp <= 0) {
               toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
@@ -1373,7 +1397,7 @@
     var m = here().missions[n];
     if (needsReading()) return;
     if (st.done['m:' + m.id]) return missionDone(n, true);
-    if (m.requires && !hasItem(m.requires)) return talk(m.crew || 'pip', m.locked || ['Not yet. Come back once you have the ' + m.requires + '.']);
+    if (m.requires && !has(m.requires)) return talk(m.crew || 'pip', m.locked || ['Not yet. Come back once you have the ' + m.requires + '.']);
     if (m.kind === 'spring') return springMission(n, m);
     if (m.kind === 'forge') return forgeMission(n, m);
     if (m.kind === 'punnett') return punnettMission(n, m);
