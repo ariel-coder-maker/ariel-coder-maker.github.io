@@ -181,6 +181,14 @@ window.VoyageArt = (function () {
       x.fillStyle = '#3f9a5c'; x.beginPath(); x.moveTo(cx - 10, oy + 19 + bob); x.quadraticCurveTo(cx, oy + 13 - open_ + bob, cx + 10, oy + 13 + bob); x.quadraticCurveTo(cx + 2, oy + 20 + open_ + bob, cx - 10, oy + 19 + bob); x.fill();
       [[-6, 17.5, '#b6f07a'], [0, 16, '#b6f07a'], [6, 14.5, '#b6f07a']].forEach(function (pea) { x.fillStyle = pea[2]; x.beginPath(); x.arc(cx + pea[0], oy + pea[1] + bob, 3.4, 0, 7); x.fill(); x.stroke(); });
       if (dir !== 'up') { x.fillStyle = INK; x.beginPath(); x.arc(cx - 1, oy + 15.5 + bob, 1.1, 0, 7); x.arc(cx + 1.6, oy + 15.5 + bob, 1.1, 0, 7); x.fill(); eye(cx - 6, oy + 10 + bob, 2.4); eye(cx + 6, oy + 9 + bob, 2.4); }
+    } else if (kind === 'tidepup') {   // a seal pup made of seawater, with a wave-crest tuft and a tail fin: it can carry you across water
+      var face2 = dir === 'left' ? -1 : 1;
+      x.fillStyle = '#2f8fd0'; x.beginPath(); x.moveTo(cx - face2 * 9, oy + 22 + bob); x.lineTo(cx - face2 * 16, oy + 17 + bob); x.lineTo(cx - face2 * 15, oy + 26 + bob); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#4fb3f0'; x.beginPath(); x.ellipse(cx, oy + 20 + bob, 11, 8, 0, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#bfe9ff'; x.beginPath(); x.ellipse(cx + face2 * 2, oy + 23 + bob, 6, 4, 0, 0, 7); x.fill();
+      x.fillStyle = '#4fb3f0'; x.beginPath(); x.arc(cx + face2 * 4, oy + 12 + bob, 7, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#e8f8ff'; x.beginPath(); x.moveTo(cx + face2 * 1, oy + 6 + bob); x.quadraticCurveTo(cx + face2 * 5, oy + 0 + bob, cx + face2 * 9, oy + 5 + bob); x.quadraticCurveTo(cx + face2 * 5, oy + 4 + bob, cx + face2 * 4, oy + 7 + bob); x.closePath(); x.fill(); x.stroke();
+      if (dir !== 'up') { eye(cx + face2 * 1, oy + 11 + bob, 2.3); eye(cx + face2 * 7, oy + 11 + bob, 2.3); x.fillStyle = INK; x.beginPath(); x.arc(cx + face2 * 4, oy + 15 + bob, 1.2, 0, 7); x.fill(); }
     } else if (kind === 'electron') {   // sky: a spare electron, fizzing with negative charge
       x.fillStyle = 'rgba(111,195,255,.35)'; x.beginPath(); x.arc(cx, oy + 17 + bob, 13, 0, 7); x.fill();
       x.fillStyle = '#6fc3ff'; x.beginPath(); x.arc(cx, oy + 17 + bob, 9, 0, 7); x.fill(); x.stroke();
@@ -212,7 +220,7 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup'];
   /* ---------- island themes ----------
      island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
      jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)
@@ -522,6 +530,12 @@ window.VoyageArt = (function () {
       for (var aw = 0; aw < 6; aw++) { x.fillStyle = aw % 2 ? '#f6eedd' : '#3aa5c4'; x.fillRect(2 + aw * 4.7, 5, 4.7, 7); }
       x.strokeRect(2, 5, 28, 7);
       x.fillStyle = done ? '#9ff5ff' : '#5ff2e0'; x.beginPath(); x.moveTo(16, 14); x.lineTo(20, 17); x.lineTo(16, 20); x.lineTo(12, 17); x.closePath(); x.fill(); x.stroke();
+    } else if (name === 'whirlpool') {   // a whirlpool you can dive into on a water crewmate; frame 1 = swirling faster (brighter)
+      x.clearRect(0, 0, T, T);
+      x.fillStyle = done ? '#1a6fa0' : '#0d3b66'; x.beginPath(); x.ellipse(16, 17, 14, 12, 0, 0, 7); x.fill();
+      x.strokeStyle = done ? '#bfe9ff' : '#7fd0f0'; x.lineWidth = 2; x.beginPath();
+      for (var w2 = 0; w2 < 46; w2++) { var a2 = w2 * 0.42, r2 = 13 - w2 * 0.27; x.lineTo(16 + Math.cos(a2) * r2, 17 + Math.sin(a2) * r2 * 0.85); } x.stroke();
+      x.fillStyle = '#061a33'; x.beginPath(); x.arc(16, 17, 2.5, 0, 7); x.fill();
     } else if (name === 'none') {
       x.clearRect(0, 0, T, T);
     } else if (name === 'doorway') {

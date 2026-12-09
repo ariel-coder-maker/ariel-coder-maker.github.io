@@ -40,12 +40,29 @@ window.VOYAGE = {
           lines: ['I went in yesterday. The monsters in there are HUGE when you’re that small.', 'Each one drops a phase card when you beat it. Put the cards in order at the sorting door.', 'The garden out the back is for the meiosis bit. Gametes and Punnett squares.'] }
       ],
       pal: [8, 11],
+      // swim-only places (Dillon, 9 Dec 2026): an islet off the south-east shore and a whirlpool down to the grotto.
+      // Tidepup (✊ on the west beach) is the water crewmate that carries you there. Everything out there is a bonus.
+      size: [30, 24],
+      stamp: [{ at: [20, 18], rows: [
+        '  ----  ',
+        ' -....- ',
+        '-..,,..-',
+        '-.,,F,.-',
+        ' -....- ',
+        '  ----  '] }],
+      challenges: [{ sp: 'tidepup', kind: 'tidepup', name: 'Tidepup', at: [6, 15], crew: 'pip', topic: 'Cell division (review)',
+        intro: ['✊ Splash! I’m Tidepup. I grew from one tiny cell, just like you.', 'Beat me and I’ll carry you across the sea. There’s an islet out there, and a whirlpool that goes all the way down.'],
+        joinLine: 'Hop on! Walk into the water and I’ll swim you anywhere.',
+        q: 'A pup grows bigger. Which kind of cell division makes its new body cells?', c: ['Mitosis', 'Meiosis', 'Fertilisation', 'A Punnett square'], a: 0, hint: 'New cells, the SAME as the old ones.',
+        more: [{ q: 'After mitosis, how do the two daughter cells compare with the parent cell?', c: ['Same chromosomes as the parent', 'Half the chromosomes', 'Double the chromosomes', 'Totally different chromosomes'], a: 0, hint: 'Mitosis copies.' },
+               { q: 'Two sister chromatids are joined at the…', c: ['centromere', 'gamete', 'nucleus wall', 'allele'], a: 0, hint: 'The pinched middle of the X.' },
+               { q: 'What happens in interphase, before mitosis starts?', c: ['The cell copies its DNA', 'The cell splits in two', 'Gametes form', 'The chromatids pull apart'], a: 0, hint: 'Copy first, divide later.' }] }],
       props: [{ kind: 'microscope', at: [12, 4] }, { kind: 'bush', at: [26, 9] }, { kind: 'peas', at: [20, 9] }, { kind: 'peas', at: [21, 9] }, { kind: 'peas', at: [22, 9] }, { kind: 'peas', at: [19, 13] }, { kind: 'peas', at: [20, 13] }, { kind: 'peas', at: [22, 13] }, { kind: 'peas', at: [23, 13] }],
       things: [
         { id: 'gardensign', at: [19, 11], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Purple-flower and white-flower plants.', 'Gene for flower colour: allele B or allele b.'] }
       ],
-      glass: [[4, 8], [27, 11], [11, 14], [22, 14], [16, 3]],
-      potions: [[7, 13]],
+      glass: [[4, 8], [27, 11], [11, 14], [22, 14], [16, 3], [22, 20], [25, 21]],
+      potions: [[7, 13], [24, 19]],
       missions: [
         { id: 'gametes', kind: 'punnett', gametes: true, at: [21, 12], station: 'beacon', crew: 'kenji', requires: 'Mitosis flowchart', locked: ['The garden comes after the cell. Sort the phase cards inside the cell first.'],
           title: 'Fill the gamete baskets', p1: 'Bb', p2: 'bb',
@@ -91,9 +108,27 @@ window.VOYAGE = {
         { name: 'Sibling Sprite', requires: 'Mitosis flowchart', kind: 'cellblob', at: [25, 8], crew: 'kenji', tier: 2, intro: ["I’m the Sibling Sprite. My brother and I have the same parents.", "So why does he look nothing like me? Help me work it out."], more: [{q:  "Every gamete from the same parent is a little different. This is called…", c:  ["genetic variation", "mitosis", "a Punnett square", "interphase"], a:  0, hint:  "It makes brothers and sisters different."}, {q:  "How many alleles of each gene does a gamete carry?", c:  ["One", "Two", "Four", "None"], a:  0, hint:  "Meiosis splits each pair."}], q: 'Why are brothers and sisters not identical?', c: ['Each one came from different gametes with a different mix of chromosomes', 'They have different numbers of chromosomes', 'Mitosis made them', 'Only one of them has DNA'], a: 0, hint: 'Every gamete is different. Why?' }
       ],
       doors: [
+        { id: 'whirl', at: [17, 21], out: [17, 20], enter: 'grotto', look: 'whirlpool', swim: true, name: 'the whirlpool', crew: 'pip' },
         { id: 'lab-door', at: [9, 5], out: [9, 6], enter: 'lab', look: 'none', name: 'the Shrink Lab', after: true, crew: 'kenji', locked: 'Lab rules: clear the monsters out here first.' }
       ],
       rooms: {
+        grotto: {
+          name: 'the underwater grotto', map: 'grotto', theme: 'reef', start: [10, 11],
+          enterLine: 'Bubbles everywhere! We’re on the sea floor. Two cell monsters live down here: beat them for bonus sea glass.', enterCrew: 'pip',
+          glass: [[3, 3], [18, 2], [4, 10], [17, 9]],
+          things: [{ id: 'clam', at: [11, 2], look: 'goldchest', name: 'Giant clam', chest: true, glass: 4, lines: ['A giant clam, slowly opening…'], opened: ['Four pieces of sea glass inside!'] }],
+          fog: [
+            { name: 'Mitosis Mussel', bonus: true, kind: 'crab', at: [6, 5], crew: 'pip', tier: 2, intro: ['I split, and split, and split again. Every copy of me is the same.', 'Know how? Prove it.'],
+              q: 'Put the phases of mitosis in order. Which comes FIRST?', c: ['Prophase', 'Metaphase', 'Anaphase', 'Telophase'], a: 0, hint: 'P comes first: the chromosomes get short and thick.',
+              more: [{ q: 'In which phase do the chromosomes line up across the middle?', c: ['Metaphase', 'Prophase', 'Anaphase', 'Telophase'], a: 0, hint: 'M for middle.' },
+                     { q: 'In which phase are the sister chromatids pulled apart?', c: ['Anaphase', 'Metaphase', 'Prophase', 'Interphase'], a: 0, hint: 'A for apart.' }] },
+            { name: 'Gamete Jelly', bonus: true, kind: 'jelly', at: [15, 7], crew: 'pip', tier: 2, intro: ['I drift about with only half the chromosomes.', 'Half a set, all attitude.'],
+              q: 'A human body cell has 46 chromosomes. How many does a gamete have?', c: ['23', '46', '92', '12'], a: 0, hint: 'Meiosis halves the number.',
+              more: [{ q: 'One cell goes through meiosis. How many gametes does it make?', c: ['Four', 'Two', 'One', 'Eight'], a: 0, hint: 'Two divisions in a row.' },
+                     { q: 'Why are brothers and sisters not identical?', c: ['Every gamete gets a different mix of chromosomes', 'They eat different food', 'Mitosis makes mistakes on purpose', 'Gametes have all 46 chromosomes'], a: 0, hint: 'Genetic variation.' }] }
+          ],
+          doors: [{ id: 'grotto-up', at: [10, 12], exit: true, look: 'whirlpool', name: 'the whirlpool back up' }]
+        },
         lab: {
           name: 'the Shrink Lab', map: 'room', start: [6, 8],
           enterLine: 'That’s the shrink microscope. Stand in front of the stage and step on. You’ll come out cell-sized.', enterCrew: 'mira',

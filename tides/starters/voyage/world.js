@@ -23,7 +23,7 @@
   var root = document.documentElement;
   if (calm) root.classList.add('calm');
   var SAVE_KEY = 'tides-voyage:' + V.id;
-  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things', 'potions'].forEach(function (k) { a[k] = a[k] || []; }); }
+  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things', 'potions'].forEach(function (k) { a[k] = a[k] || []; }); a.challenges = [].concat(a.challenge || [], a.challenges || []); }
   V.islands.forEach(function (i) { norm(i); if (i.inside) norm(i.inside); if (i.rooms) for (var r in i.rooms) norm(i.rooms[r]); i.lessons = i.lessons || String(i.lesson || ''); });
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -153,7 +153,12 @@
     peapod: { type: 'Defense', kind: 'peapod', forms: ['Podling', 'Podguard', 'Pod Titan'],
       blurb: 'A pea pod that guards its seeds like treasure. Every pea inside is a little different.',
       base: { hp: 14, str: 3, def: 4, spd: 2, eva: 2 }, grow: { hp: 1, str: 0.45, def: 0.6, spd: 0.3, eva: 0.2 },
-      learns: [['enzyme_bite', 1], ['photosynthesis', 5], ['osmosis_drain', 9], ['catalyst_boost', 14], ['exothermic_burst', 22], ['acid_splash', 30]] }
+      learns: [['enzyme_bite', 1], ['photosynthesis', 5], ['osmosis_drain', 9], ['catalyst_boost', 14], ['exothermic_burst', 22], ['acid_splash', 30]] },
+    // swim: true = a water crewmate. With one in your crew you can walk into the sea and dive into whirlpools.
+    tidepup: { type: 'Health', kind: 'tidepup', swim: true, forms: ['Tidepup', 'Riptide', 'Maelstrom Warden'],
+      blurb: 'A seal pup made of seawater. With it in your crew you can swim across the sea and dive into whirlpools.',
+      base: { hp: 16, str: 3, def: 3, spd: 3, eva: 3 }, grow: { hp: 1.2, str: 0.45, def: 0.45, spd: 0.45, eva: 0.3 },
+      learns: [['bubble_barrage', 1], ['pressure_jet', 6], ['current_shield', 11], ['tidal_crash', 16], ['sound_wave', 24], ['refraction_ray', 32]] }
   };
   /* ---------- the attack library (Dillon, 8 Dec 2026) ----------
      Every attack any creature can learn. A species lists the ones it learns and the level each unlocks (learns:
@@ -179,6 +184,10 @@
     momentum_ram:     { name: 'Momentum Ram', kind: 'power', pow: 1.4, solo: true, science: 'physics', blurb: 'Mass times velocity: the heavier the hit, the harder it lands.' },
     sound_wave:       { name: 'Sound Wave', kind: 'speed', pow: 0.8, twice: 0.45, science: 'physics', blurb: 'Vibrations travel fast: a big chance to strike twice.' },
     refraction_ray:   { name: 'Refraction Ray', kind: 'magic', pow: 1.05, pierce: 0.75, science: 'physics', blurb: 'Light bends round the armour and finds a gap.' },
+    bubble_barrage:   { name: 'Bubble Barrage', kind: 'speed', pow: 0.75, twice: 0.5, science: 'physics', blurb: 'A stream of bubbles: half the time it strikes twice.' },
+    pressure_jet:     { name: 'Pressure Jet', kind: 'magic', pow: 1, pierce: 0.8, science: 'physics', blurb: 'Water under pressure cuts through most of the armour.' },
+    current_shield:   { name: 'Current Shield', kind: 'charge', store: true, science: 'physics', blurb: 'Swirls water round itself: guards now, next attack 2.5 times as hard.' },
+    tidal_crash:      { name: 'Tidal Crash', kind: 'power', pow: 1.5, solo: true, science: 'physics', blurb: 'A whole wave of moving water lands at once.' },
     friction_guard:   { name: 'Friction Guard', kind: 'charge', store: true, science: 'physics', blurb: 'Digs in and builds up force: guards now, next attack 2.5 times as hard.' }
   };
   var KIND_ICON = { power: '💥', speed: '⚡', magic: '✨', charge: '🔋' };
@@ -243,6 +252,13 @@
   function owned(id) { return id === 'fizz' ? !!SAVE.pal : !!(PROF.crew[id] && PROF.crew[id].own); }
   function crewIds() { return Object.keys(PROF.crew).filter(owned); }
   function fighter() { return owned(PROF.active) ? PROF.active : 'fizz'; }
+  function swimmer() { return crewIds().filter(function (c) { return spOf(c).swim; })[0]; }
+  function canSwim() { return !!SAVE.pal && !!swimmer(); }
+  function swimOn() {   // a water crewmate just joined: open the water on this map straight away
+    if (!scene || !scene.layer || scene.indoor) return;
+    scene.layer.forEachTile(function (t) { if (t.index === 0 || t.index === 1) t.properties = { ge_collide: false }; });
+    setTimeout(function () { toast('You can swim now! Walk into the water and ' + monName(swimmer()) + ' carries you.'); }, 1200);
+  }
   function hpOf(id) { if (id === 'fizz') return st.fizz; st.hp = st.hp || {}; var mx = statsOf(id).hp; if (st.hp[id] == null || st.hp[id] > mx) st.hp[id] = mx; return st.hp[id]; }
   function setHp(id, v) { if (id === 'fizz') st.fizz = v; else { st.hp = st.hp || {}; st.hp[id] = v; } }
   function formName(id) { var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz; return S.forms[Math.min(m.form || 0, S.forms.length - 1)]; }
@@ -390,7 +406,7 @@
   function areaOf(k) { return k === 'o' ? island : k === 'i' ? island.inside : island.rooms[k]; }
   function here() { return areaOf(st.where); }
   function bossArea() { return island.boss.inside && island.inside ? 'i' : 'o'; }
-  function allFog() { var n = 0; areas().forEach(function (a) { n += a[1].fog.length; }); return n; }
+  function allFog() { var n = 0; areas().forEach(function (a) { n += a[1].fog.filter(function (f) { return !f.bonus; }).length; }); return n; }   // bonus monsters (swim-only places) are optional
   // Progress on an island (elements, missions, stops, doors, glass, reading, beaten monsters) survives running out of hearts.
   function fresh(keep) {
     return {
@@ -479,16 +495,24 @@
     create: function () {
       scene = this; ge = this.gridEngine;
       var area = here(), MAP = window.MAPS[area.map], W = st.where;
+      /* area.size [w, h] grows the map (new space is water, or wall indoors); area.stamp [{ at: [x, y], rows: [...] }]
+         paints extra land on top, e.g. an islet you can only swim to. A space in a stamp row leaves the tile alone. */
+      if (area.size || area.stamp) {
+        var M0 = MAP, rowsN = []; MAP = Object.assign({}, M0); MAP.width = (area.size || [])[0] || M0.width; MAP.height = (area.size || [])[1] || M0.height;
+        for (var rr0 = 0; rr0 < MAP.height; rr0++) rowsN.push((M0.rows[rr0] || '').padEnd(MAP.width, M0.indoor ? 'W' : '~').slice(0, MAP.width).split(''));
+        (area.stamp || []).forEach(function (sp0) { sp0.rows.forEach(function (line, dy) { var rw = rowsN[sp0.at[1] + dy]; if (rw) line.split('').forEach(function (ch, dx) { if (ch !== ' ' && sp0.at[0] + dx < MAP.width) rw[sp0.at[0] + dx] = ch; }); }); });
+        MAP.rows = rowsN.map(function (r) { return r.join(''); });
+      }
       st.cool = {};   // character ids (fog0, d1…) are reused in each area, so cooldowns from the last area don't carry over
       var tex = this.textures;
-      var theme = params.get('theme') || island.theme || 'sea', TH = ART.THEMES[theme] || ART.THEMES.sea;   // island.theme: sea, reef, sky, jungle
+      var theme = params.get('theme') || area.theme || island.theme || 'sea', TH = ART.THEMES[theme] || ART.THEMES.sea;   // island.theme: sea, reef, sky, jungle
       if (!tex.exists('tiles-' + theme)) tex.addCanvas('tiles-' + theme, ART.tileset(theme));
       ['hero', 'pip', 'oldsaw', 'mira', 'tavi', 'kenji', 'fog', 'boss'].concat(ART.CRITTERS).forEach(function (k) {
         if (tex.exists(k)) return;
         var t = tex.addCanvas(k, ART.sheet(k));
         for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T);
       });
-      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop'].forEach(function (k) {
+      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'whirlpool'].forEach(function (k) {
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
@@ -502,7 +526,9 @@
       var map = this.make.tilemap({ data: data, tileWidth: T, tileHeight: T });
       var ts = map.addTilesetImage('tiles-' + theme, 'tiles-' + theme, T, T, 0, 0);
       var layer = map.createLayer(0, ts, 0, 0);
-      layer.forEachTile(function (t) { t.properties = { ge_collide: ART.BLOCK.indexOf(t.index) >= 0 }; });
+      var swim = canSwim();   // a water crewmate carries you over shallow and deep water (Dillon, 9 Dec 2026)
+      layer.forEachTile(function (t) { t.properties = { ge_collide: ART.BLOCK.indexOf(t.index) >= 0 && !(swim && !MAP.indoor && (t.index === 0 || t.index === 1)) }; });
+      this.layer = layer; this.indoor = !!MAP.indoor;
       this.mapW = MAP.width * T; this.mapH = MAP.height * T;
 
       // props: big scenery drawn over the tiles (mountain, huge tree, furniture). Their footprint can't be walked on.
@@ -567,13 +593,13 @@
       area.things.forEach(function (t, i) { add('t' + i, 'st-' + t.look, t.at, 'down', 1, true); });
       area.doors.forEach(function (d, i) { if (d.item && st.done['d:' + d.id]) return; add('d' + i, 'st-' + (d.look || (d.exit ? 'ladder' : d.item ? 'lock' : 'mine')), d.at, 'down', 1, true); });
       area.fog.forEach(function (f, i) { if (!st.beaten[W + i] && ready(f)) add('fog' + i, f.kind || 'fog', f.at, 'down', 1.5); });
-      var CH = area.challenge; if (CH && SAVE.pal && !owned(CH.sp) && ready(CH)) add('ch', CH.kind || kindOf(CH.sp), CH.at, 'down', 1, true);
+      area.challenges.forEach(function (c, i) { if (SAVE.pal && !owned(c.sp) && ready(c)) add('ch' + i, c.kind || kindOf(c.sp), c.at, 'down', 1, true); });
       /* ⚕ Tide Station near where you land (Dillon, 9 Dec 2026): the clinic heals the whole crew for free, the stall
          sells crewmates you missed and spark potions for sea glass. Placed on its own next to the start, on two
          tiles that never cut off any part of the island; area.station: [x, y] puts it somewhere else, false hides it. */
       scene.stationAt = null;
       if (SAVE.pal && W === 'o' && area.station !== false) {
-        var blk = {}; [].concat(area.missions, area.stops, area.doors, area.things, CH ? [CH] : []).forEach(function (e) { blk[e.at] = 1; });
+        var blk = {}; [].concat(area.missions, area.stops, area.doors, area.things, area.challenges).forEach(function (e) { blk[e.at] = 1; });
         var free = {}; [].concat(area.people, area.fog).forEach(function (e) { free[e.at] = 1; });
         [].concat(area.glass, area.potions).forEach(function (g) { free[g] = 1; }); area.pieces.forEach(function (pc) { if (pc.at) free[pc.at] = 1; });
         if (palAt) free[palAt] = 1; if (island.boss && island.boss.at) free[island.boss.at] = 1;
@@ -602,7 +628,7 @@
       }
       if (palAt) {   // the companion walks through you, so it never traps you in a corridor
         var ps = scene.add.sprite(0, 0, 'fizz', 1); sprites.pal = ps;
-        chars.push({ id: 'pal', sprite: ps, startPosition: { x: palAt[0], y: palAt[1] }, facingDirection: 'down', speed: 4.5, walkingAnimationMapping: ART.mapping, collides: { collidesWithTiles: true, collisionGroups: ['pal'] } });
+        chars.push({ id: 'pal', sprite: ps, startPosition: { x: palAt[0], y: palAt[1] }, facingDirection: 'down', speed: 4.5, walkingAnimationMapping: ART.mapping, collides: { collidesWithTiles: !swim, collisionGroups: ['pal'] } });
       }
       ge.create(map, { characters: chars, numberOfDirections: 4, characterCollisionStrategy: 'BLOCK_ONE_TILE_AHEAD' });
       this.sprites = sprites;
@@ -615,6 +641,9 @@
       area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i)) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });
       if (!calm) area.fog.forEach(function (f, i) { if (sprites['fog' + i]) scene.tweens.add({ targets: sprites['fog' + i], alpha: 0.75, duration: 900, yoyo: true, repeat: -1 }); });
       ge.positionChangeFinished().subscribe(function (e) { if (e.charId === 'hero') pickup(e.enterTile.x, e.enterTile.y); });
+      // riding: while you're on water the water crewmate shows under you and the follower hides
+      scene.surf = null;
+      area.doors.forEach(function (d, i) { if (d.look === 'whirlpool' && sprites['d' + i] && !calm) scene.tweens.add({ targets: sprites['d' + i], angle: 360, duration: 2200, repeat: -1 }); });
       if (st.boss && !st.finished && bossArea() === W) addBoss(false);
 
       // quest markers: a gold ! over anyone or anything that still has something for you
@@ -631,7 +660,7 @@
       area.stops.forEach(function (s, i) { mark('s' + i, '✎', function () { return !st.done['s:' + s.id]; }); });
       if (palAt && !SAVE.pal) mark('pal', '♥', function () { return !SAVE.pal; });
       if (scene.stationAt) { mark('cure', '+', function () { return crewIds().some(function (c) { return hpOf(c) < statsOf(c).hp; }); }); mark('kshop', '◆', function () { return forSale().length > 0 && glassLeft() >= CREW_PRICE; }); }
-      if (CH && sprites.ch) { mark('ch', '✊', function () { return !owned(CH.sp); }); if (!calm) scene.tweens.add({ targets: sprites.ch, y: '-=4', duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
+      area.challenges.forEach(function (c, i) { if (!sprites['ch' + i]) return; mark('ch' + i, '✊', function () { return !owned(c.sp); }); if (!calm) scene.tweens.add({ targets: sprites['ch' + i], y: '-=4', duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
       area.fog.forEach(function (f, i) { if (f.drops) mark('fog' + i, '◆', function () { return holds(f).some(function (p) { return st.bag.indexOf(p.id) < 0; }); }); });
 
       // day and night drift by on their own outdoors (looks only: nothing changes in the game)
@@ -701,6 +730,14 @@
       // slow laptop: if the game runs under ~35 frames a second for a while, drop the drifting fog wisps and day/night
       if (!this.lite && this.game.loop.actualFps < 35 && this.time.now > 4000) { this.slow = (this.slow || 0) + 1; if (this.slow > 120) { this.lite = LITE = true; this.wisps.forEach(function (w) { w.destroy(); }); this.wisps = []; if (this.night) { this.night.destroy(); this.night = null; } } } else if (!this.lite) this.slow = 0;
       radar(this);
+      if (!this.surf && !this.indoor && ge && canSwim()) { var sw = swimmer(), tx2 = this.textures; if (!tx2.exists(kindOf(sw))) { var tt = tx2.addCanvas(kindOf(sw), ART.sheet(kindOf(sw))); for (var q9 = 0; q9 < 12; q9++) tt.add(q9, 0, (q9 % 3) * T, Math.floor(q9 / 3) * T, T, T); } this.surf = this.add.sprite(0, 0, kindOf(sw), 1).setVisible(false); }
+      // the water crewmate is drawn in front of your legs while you're on water: you're riding it
+      if (this.surf && ge && ge.hasCharacter('hero')) {
+        var hs = ge.getSprite('hero'), hp0 = ge.getPosition('hero'), tl = this.layer.getTileAt(hp0.x, hp0.y), wet = !!tl && (tl.index === 0 || tl.index === 1);
+        this.surf.setVisible(wet); if (wet) { this.surf.setPosition(hs.x + 16, hs.y + 22 + (calm ? 0 : Math.sin(Date.now() / 200) * 1.5)).setDepth(hs.depth + 0.00001); this.surf.setFrame(ge.getFacingDirection('hero') === 'left' ? 4 : ge.getFacingDirection('hero') === 'up' ? 10 : ge.getFacingDirection('hero') === 'right' ? 7 : 1); hs.setY(hs.y); }
+        if (this.sprites.pal) this.sprites.pal.setAlpha(wet ? 0 : 1);
+        if (wet && !st.toldSwim) { st.toldSwim = true; toast(monName(swimmer()) + ' carries you across the water!'); }
+      }
       if (this.night && !calm) { var t = (Date.now() / 1000 % 300) / 300; this.night.fillAlpha = 0.34 * (1 - Math.cos(t * Math.PI * 2)) / 2; }
       if (!ge || st.modal || st.finished) return;
       var k = this.keys, dir = st.held ||
@@ -774,7 +811,7 @@
     else if (id === 'boss') battle('boss', island.boss, true);
     else if (id === 'cure') healCrew();
     else if (id === 'kshop') crewShop();
-    else if (id === 'ch') { if (!needsReading(area.challenge)) battle('ch', Object.assign({}, area.challenge, { challenge: true, tier: area.challenge.tier || 3 }), false); }
+    else if (/^ch\d+$/.test(id)) { var C = area.challenges[+id.slice(2)]; if (!needsReading(C)) battle(id, Object.assign({}, C, { challenge: true, tier: C.tier || 3 }), false); }
     else if (id.indexOf('fog') === 0) { if (!needsReading(area.fog[+id.slice(3)])) battle(id, area.fog[+id.slice(3)], false); }
     else if (id[0] === 'm') mission(+id.slice(1));
     else if (id[0] === 's') logStop(+id.slice(1));
@@ -1100,6 +1137,7 @@
   function door(n) {
     var d = here().doors[n];
     if (d.after && !isleDone()) { var left = areaLeft(st.where); if (left.length) return talk(d.crew || 'pip', [d.locked || ('This way stays shut until everything here is done.'), 'Still to do here: ' + left.join(', ') + '.']); }
+    if (d.swim && !canSwim()) return talk(d.crew || 'pip', d.swimLines || ['A whirlpool! It goes all the way down.', 'Only a water crewmate could dive in there. Look for one on the beach, or at the Tide Station shop.']);
     if (d.needs && !has(d.needs)) return talk(d.crew || 'pip', d.needsLines || ['Not this way yet. We need the ' + d.needs + ' first.']);
     if (d.exit) return travel('o');
     if (d.code && !st.done['d:' + d.id] && !noCode) return codeGate(n, d);
@@ -1452,6 +1490,7 @@
     var lvl = Math.max(1, Math.round(statsOf(fighter()).lvl * 0.85));
     var m = PROF.crew[foe.sp] = blankMon(foe.sp, lvl); m.own = true; knownOf(foe.sp); st.done['ch:' + foe.sp] = true;
     persist(); saveRun(); if (typeof cloudPush === 'function') cloudPush(true); sfx('win');
+    if (SPECIES[foe.sp] && SPECIES[foe.sp].swim) swimOn();
     open('<span class="tag">✊ New crewmate</span><h2>' + esc(monName(foe.sp)) + ' joins your crew!</h2>' +
       '<p><img alt="" class="joinpic" src="' + ART.portrait(kindOf(foe.sp)) + '"> “' + esc(foe.joinLine || 'You beat me fair and square. I’m coming with you!') + '”</p>' +
       nameBox(foe.sp) + profile(foe.sp) +
@@ -1494,7 +1533,7 @@
     var out = {}; Object.keys(PROF.missed || {}).forEach(function (k) { out[k] = 1; });
     V.islands.forEach(function (isl) {
       if (!((SAVE.d[isl.id] || 0) > 0)) return;
-      [isl, isl.inside].concat(isl.rooms ? Object.keys(isl.rooms).map(function (k) { return isl.rooms[k]; }) : []).forEach(function (a) { if (a && a.challenge) out[a.challenge.sp] = 1; });
+      [isl, isl.inside].concat(isl.rooms ? Object.keys(isl.rooms).map(function (k) { return isl.rooms[k]; }) : []).forEach(function (a) { if (a) [].concat(a.challenge || [], a.challenges || []).forEach(function (c) { out[c.sp] = 1; }); });
     });
     return Object.keys(out).filter(function (sp) { return SPECIES[sp] && sp !== 'fizz' && !owned(sp); });
   }
@@ -1519,7 +1558,8 @@
         var sp = b.dataset.sp; if (glassLeft() < CREW_PRICE || owned(sp)) return;
         SAVE.sp = (SAVE.sp || 0) + CREW_PRICE;
         var m = PROF.crew[sp] = blankMon(sp, lvl); m.own = true; knownOf(sp);
-        if (here().challenge && here().challenge.sp === sp && ge.hasCharacter('ch')) { ge.removeCharacter('ch'); if (scene.sprites.ch) scene.sprites.ch.destroy(); }
+        here().challenges.forEach(function (c, i) { if (c.sp === sp && ge.hasCharacter('ch' + i)) { ge.removeCharacter('ch' + i); if (scene.sprites['ch' + i]) scene.sprites['ch' + i].destroy(); } });
+        if (SPECIES[sp].swim) swimOn();
         persist(); saveRun(); hud(); cloudPush(true); sfx('win');
         open('<span class="tag">✊ New crewmate</span><h2>' + esc(SPECIES[sp].forms[0]) + ' joins your crew!</h2>' +
           '<p><img alt="" class="joinpic" src="' + ART.portrait(kindOf(sp)) + '"> It hops off the shelf and looks up at you.</p>' + nameBox(sp) +
@@ -1590,7 +1630,7 @@
     if (calm || !s) gone(); else scene.tweens.add({ targets: s, alpha: 0, scale: 1.6, duration: 300, onComplete: gone });
     if (isBoss) return cleared();
     st.beaten[st.where + id.slice(3)] = true;
-    st.left--;
+    var fz = here().fog[+id.slice(3)]; if (!(fz && fz.bonus)) st.left--;
     scene.tweens.add({ targets: scene.fog, alpha: 0.1 + 0.22 * (st.left / Math.max(1, allFog())), duration: 600 });
     hud();
     checkBoss();
@@ -2078,7 +2118,7 @@
     SAVE.x = (SAVE.x || 0) + st.xp; SAVE.g = (SAVE.g || 0) + st.glass;
     var gained = st.xp, glass = st.glass; st.xp = 0; st.glass = 0;
     delete SAVE.run[island.id];
-    PROF.missed = PROF.missed || {}; areas().forEach(function (a) { if (a[1].challenge && !owned(a[1].challenge.sp)) PROF.missed[a[1].challenge.sp] = true; });   // shows up in the crew shop
+    PROF.missed = PROF.missed || {}; areas().forEach(function (a) { a[1].challenges.forEach(function (c) { if (!owned(c.sp)) PROF.missed[c.sp] = true; }); });   // shows up in the crew shop
     var saved = persist(); cloudPush(true);   // a cleared island goes online straight away
     var acc = accuracy(island.id), A = SAVE.acc && SAVE.acc[island.id] || {};
     var byTopic = Object.keys(A).map(function (t) { var c = A[t]; return { t: t, pct: Math.round(100 * c[0] / (c[0] + c[1])), n: c[0] + c[1] }; }).sort(function (a, b) { return a.pct - b.pct; });
@@ -2200,8 +2240,8 @@
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
   window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart,
-    push: function () { cloudPush(true); }, station: function () { return scene && scene.stationAt; }, heal: function () { healCrew(); }, shop: function () { crewShop(); }, nameIt: function (id) { nameIt(id); }, glass: function () { return glassLeft(); }, xpFor: xpFor, battleXp: battleXp, who: function () { return WHO; }, prof: function () { return PROF; },
-    challenge: function () { st.modal = false; fight('ch', Object.assign({}, here().challenge, { challenge: true, tier: 3 }), false); },
+    scene: function () { return scene; }, push: function () { cloudPush(true); }, station: function () { return scene && scene.stationAt; }, heal: function () { healCrew(); }, shop: function () { crewShop(); }, nameIt: function (id) { nameIt(id); }, glass: function () { return glassLeft(); }, xpFor: xpFor, battleXp: battleXp, who: function () { return WHO; }, prof: function () { return PROF; },
+    challenge: function (n) { st.modal = false; fight('ch' + (n || 0), Object.assign({}, here().challenges[n || 0], { challenge: true, tier: 3 }), false); }, swim: function () { return canSwim(); }, travel: function (k) { travel(k); }, door: function (n) { door(n); },
     mission: function (n) { st.modal = false; mission(n); },
     mus: function () { return { on: !!mus.timer, bpm: mus.tune && mus.tune.bpm, step: mus.step }; },
     fight: function (n, boss) { st.modal = false; if (boss) fight('boss', island.boss, true); else fight('fog' + (n || 0), here().fog[n || 0], false); } };   // handy for testing
