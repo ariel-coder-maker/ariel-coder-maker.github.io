@@ -217,3 +217,27 @@ input.pin { letter-spacing: .4em; font: 700 22px var(--font-mono); width: 8em; -
 .signin input { font: 18px var(--font-body); color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .signin input:focus { outline: none; border-color: var(--accent); }
 .signin input.pin { font: 700 24px var(--font-mono); letter-spacing: .5em; width: 7.5em; }
+
+/* crew */
+.fighters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 2px; }
+.fighter { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--font-body); color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px 4px 4px; cursor: pointer; }
+.fighter img { width: 32px; height: 32px; image-rendering: pixelated; }
+.fighter.on { border-color: #ffc845; background: rgba(255,200,69,.15); }
+.fighter small { opacity: .75; font-weight: 400; }
+.crewcard { border: 2px solid var(--line); border-radius: 12px; padding: 4px 12px 10px; margin: 8px 0; }
+.crewcard.on { border-color: #ffc845; }
+.joinpic { width: 64px; height: 64px; image-rendering: pixelated; vertical-align: middle; }
+/* vocab matching */
+.vmatch { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.vcol { display: grid; gap: 6px; align-content: start; }
+.choice.picked { border-color: #ffc845; background: rgba(255,200,69,.15); }
+@media (max-width: 560px) { .vmatch { grid-template-columns: 1fr; } }
+
+/* Tide Station shop + crewmate names (9 Dec 2026) */
+.shoprow { display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: rgba(95, 242, 224, .08); border: 1px solid rgba(95, 242, 224, .25); }
+.shoprow img, .shoprow .potion-ic { width: 48px; height: 48px; image-rendering: pixelated; flex: none; font-size: 32px; text-align: center; line-height: 48px; }
+.shoprow > div { flex: 1; }
+.shoprow p { margin: 2px 0 0; }
+.shoprow .btn { flex: none; min-width: 64px; }
+.namebox label { display: block; font-weight: 700; margin-bottom: 4px; }
+.namebox input { font: inherit; font-size: 18px; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line, #5ff2e0); width: 100%; max-width: 280px; background: rgba(255,255,255,.95); color: #1a1630; }

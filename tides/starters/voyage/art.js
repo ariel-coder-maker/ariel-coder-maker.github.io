@@ -174,6 +174,13 @@ window.VoyageArt = (function () {
       x.fillStyle = '#9a3b3b'; x.beginPath(); x.moveTo(cx - 12, oy + 14 + bob); x.quadraticCurveTo(cx - 6, oy + 5 + bob, cx + 8, oy + 7 + bob); x.quadraticCurveTo(cx + 14, oy + 10 + bob, cx + 11, oy + 18 + bob); x.quadraticCurveTo(cx + 2, oy + 28, cx - 10, oy + 24); x.closePath(); x.fill(); x.stroke();
       x.fillStyle = 'rgba(255,255,255,.3)'; x.beginPath(); x.ellipse(cx - 3, oy + 11 + bob, 4, 2, -0.3, 0, 7); x.fill();
       if (dir !== 'up') { eye(cx - 4, oy + 16 + bob, 2.4); eye(cx + 4, oy + 15 + bob, 2.4); x.beginPath(); x.moveTo(cx - 7, oy + 11 + bob); x.lineTo(cx - 2, oy + 13 + bob); x.moveTo(cx + 7, oy + 10 + bob); x.lineTo(cx + 2, oy + 12 + bob); x.stroke(); }
+    } else if (kind === 'peapod') {   // garden: a pea pod crewmate, peas peeking out, a curly tendril on top
+      var open_ = frame === 1 ? 0 : 1.5;
+      x.strokeStyle = '#2f7d4a'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx + 2, oy + 8 + bob); x.quadraticCurveTo(cx + 8, oy + 2 + bob, cx + 4, oy + 1 + bob); x.quadraticCurveTo(cx + 1, oy + 2 + bob, cx + 4, oy + 5 + bob); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5;
+      x.fillStyle = '#5fb84a'; x.beginPath(); x.moveTo(cx - 13, oy + 20 + bob); x.quadraticCurveTo(cx - 6, oy + 7 + bob, cx + 13, oy + 11 + bob); x.quadraticCurveTo(cx + 10, oy + 27, cx - 13, oy + 20 + bob); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#3f9a5c'; x.beginPath(); x.moveTo(cx - 10, oy + 19 + bob); x.quadraticCurveTo(cx, oy + 13 - open_ + bob, cx + 10, oy + 13 + bob); x.quadraticCurveTo(cx + 2, oy + 20 + open_ + bob, cx - 10, oy + 19 + bob); x.fill();
+      [[-6, 17.5, '#b6f07a'], [0, 16, '#b6f07a'], [6, 14.5, '#b6f07a']].forEach(function (pea) { x.fillStyle = pea[2]; x.beginPath(); x.arc(cx + pea[0], oy + pea[1] + bob, 3.4, 0, 7); x.fill(); x.stroke(); });
+      if (dir !== 'up') { x.fillStyle = INK; x.beginPath(); x.arc(cx - 1, oy + 15.5 + bob, 1.1, 0, 7); x.arc(cx + 1.6, oy + 15.5 + bob, 1.1, 0, 7); x.fill(); eye(cx - 6, oy + 10 + bob, 2.4); eye(cx + 6, oy + 9 + bob, 2.4); }
     } else if (kind === 'electron') {   // sky: a spare electron, fizzing with negative charge
       x.fillStyle = 'rgba(111,195,255,.35)'; x.beginPath(); x.arc(cx, oy + 17 + bob, 13, 0, 7); x.fill();
       x.fillStyle = '#6fc3ff'; x.beginPath(); x.arc(cx, oy + 17 + bob, 9, 0, 7); x.fill(); x.stroke();
@@ -205,7 +212,7 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod'];
   /* ---------- island themes ----------
      island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
      jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)
@@ -502,6 +509,19 @@ window.VoyageArt = (function () {
     } else if (name === 'board') {   // a chalkboard on an easel
       x.fillStyle = '#7a4e2d'; x.fillRect(7, 18, 3, 13); x.fillRect(22, 18, 3, 13); rr(x, '#2f4a3a', 4, 3, 24, 18, 2); x.stroke();
       x.fillStyle = '#f6eedd'; x.fillRect(8, 7, 12, 2); x.fillRect(8, 11, 16, 1); x.fillRect(8, 14, 10, 1); x.fillStyle = '#ffc845'; x.fillRect(21, 6, 4, 4);
+    } else if (name === 'heal') {   // Tide Station clinic: a shell-roofed hut with a glowing heart; frame 1 = heart lit brighter
+      rr(x, '#f6eedd', 5, 12, 22, 17, 2); x.stroke();
+      x.fillStyle = '#ff8fa3'; x.beginPath(); x.moveTo(2, 13); x.quadraticCurveTo(16, -4, 30, 13); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = '#ffd0da'; x.lineWidth = 1; for (var sh = 0; sh < 4; sh++) { x.beginPath(); x.moveTo(16, 3); x.lineTo(6 + sh * 7, 12); x.stroke(); }
+      x.strokeStyle = INK; x.lineWidth = 1.5;
+      if (done) { x.fillStyle = 'rgba(95,242,224,.35)'; x.beginPath(); x.arc(16, 20, 10, 0, 7); x.fill(); }
+      x.fillStyle = done ? '#ff4f6d' : '#e0566f'; x.beginPath(); x.moveTo(16, 26); x.bezierCurveTo(8, 20, 10, 14, 16, 18); x.bezierCurveTo(22, 14, 24, 20, 16, 26); x.fill(); x.stroke();
+    } else if (name === 'shop') {   // crew shop: a market stall with a striped awning and a sea glass sign
+      x.fillStyle = '#7a4e2d'; x.fillRect(5, 10, 3, 19); x.fillRect(24, 10, 3, 19);
+      rr(x, '#9a6a3c', 3, 19, 26, 9, 1); x.stroke();
+      for (var aw = 0; aw < 6; aw++) { x.fillStyle = aw % 2 ? '#f6eedd' : '#3aa5c4'; x.fillRect(2 + aw * 4.7, 5, 4.7, 7); }
+      x.strokeRect(2, 5, 28, 7);
+      x.fillStyle = done ? '#9ff5ff' : '#5ff2e0'; x.beginPath(); x.moveTo(16, 14); x.lineTo(20, 17); x.lineTo(16, 20); x.lineTo(12, 17); x.closePath(); x.fill(); x.stroke();
     } else if (name === 'none') {
       x.clearRect(0, 0, T, T);
     } else if (name === 'doorway') {
