@@ -312,8 +312,8 @@
   function signIn(after) {
     open('<span class="tag">Sign in</span><h2>Save your voyage online</h2>' +
       '<p>Use your <b>class nickname</b> and a <b>4-digit PIN</b> you’ll remember. First time? Just make one up: that becomes your PIN. Then any laptop carries on where you left off.</p>' +
-      '<label for="inName"><b>Class nickname</b></label><input id="inName" name="crewname" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="40" value="' + esc(SAVE.name || '') + '">' +
-      '<label for="inPin"><b>4-digit PIN</b></label><input id="inPin" name="crewpin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="pin">' +
+      '<div class="signin"><label for="inName"><b>Class nickname</b></label><input id="inName" name="crewname" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="40" value="' + esc(SAVE.name || '') + '">' +
+      '<label for="inPin"><b>4-digit PIN</b></label><input id="inPin" name="crewpin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="pin"></div>' +
       '<p id="inMsg" class="bad" aria-live="polite"></p>' +
       '<div class="row"><button class="btn" id="inGo">Sign in</button><button class="btn ghost" id="inSkip">Play without saving online</button></div>' +
       '<p class="muted small">Forgot your PIN? Ask your teacher to reset it.</p>');
