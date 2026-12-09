@@ -54,6 +54,15 @@ window.VOYAGE = {
   islands: [
     {
       id: 'L01', lessons: '1–2', uses: { 1: 'learning', 2: 'learning' }, name: 'Element Atoll', map: 'atoll', start: [15, 18], pal: [20, 13],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Periodic table", "q": "Rows across the periodic table are called…", "c": ["periods", "groups", "families", "shells"], "a": 0, "hint": "Columns are groups."},
+        {"topic": "Periodic table", "q": "Group 1 elements are called…", "c": ["alkali metals", "halogens", "noble gases", "transition metals"], "a": 0, "hint": "They make alkalis with water."},
+        {"topic": "Periodic table", "q": "Going DOWN group 17, the halogens get…", "c": ["less reactive", "more reactive", "exactly the same", "radioactive"], "a": 0, "hint": "The opposite trend to group 1."},
+        {"topic": "Periodic table", "q": "The atomic number of an element is the number of…", "c": ["protons", "neutrons", "shells", "molecules"], "a": 0, "hint": "It sets the element’s place in the table."},
+        {"topic": "Periodic table", "q": "Sodium is in group 1. How many outer-shell electrons does it have?", "c": ["1", "2", "7", "8"], "a": 0, "hint": "Group number = outer electrons for groups 1 and 2."},
+        {"topic": "Periodic table", "q": "Which group are the noble gases in?", "c": ["18", "1", "17", "2"], "a": 0, "hint": "The very last column."}
+      ],
       challenges: [{ sp: 'glowmote', kind: 'glowmote', name: 'Glowmote', at: [21, 11], crew: 'pip', topic: 'The periodic table',
         intro: ['✊ I’m Glowmote, a puff of noble gas. My outer shell is full, so I don’t react to anybody.', 'Well, except a challenge. Beat me and I’ll join your crew.'],
         joinLine: 'Full shell, full crew. Let’s go!',
@@ -107,6 +116,15 @@ window.VOYAGE = {
 
     {
       id: 'L03', lessons: '3', uses: { 3: 'learning' }, name: 'Rust Harbour', map: 'cove', start: [20, 24],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Reactivity", "q": "Across a period, the nucleus pulls the outer electrons harder because…", "c": ["each step adds a proton", "each step adds a shell", "shielding gets much bigger", "electrons get heavier"], "a": 0, "hint": "Same shells, more nuclear charge."},
+        {"topic": "Reactivity", "q": "Why is sodium more reactive than magnesium?", "c": ["It has fewer outer electrons to lose, held less tightly", "It has more protons", "It is a gas", "It has more shells"], "a": 0, "hint": "Losing one electron is easier than losing two."},
+        {"topic": "Reactivity", "q": "The reactivity series ranks metals using…", "c": ["data from experiments", "their colour", "their price", "their atomic mass"], "a": 0, "hint": "It comes from results, not guesses."},
+        {"topic": "Corrosion", "q": "Rust is the oxide layer of…", "c": ["iron", "aluminum", "zinc", "gold"], "a": 0, "hint": "It flakes off and lets more rust form."},
+        {"topic": "Corrosion", "q": "Which keeps an iron nail from rusting the longest?", "c": ["Coating it in zinc (galvanizing)", "Leaving it in salty water", "Scratching it", "Wetting it every day"], "a": 0, "hint": "Zinc corrodes first."},
+        {"topic": "Corrosion", "q": "Corrosion needs both oxygen and…", "c": ["water", "light", "heat", "carbon dioxide"], "a": 0, "hint": "Dry iron in air hardly rusts."}
+      ],
       challenges: [{ sp: 'rustling', kind: 'rustling', name: 'Rustling', at: [16, 15], crew: 'oldsaw', topic: 'Reactivity and corrosion',
         intro: ['✊ Creak. I’m Rustling. I stood in the harbour rain too long.', 'Beat me and I’ll join your crew. Then maybe somebody will galvanize me.'],
         joinLine: 'Rust and all, I’m with you. Let’s go!',
@@ -280,6 +298,15 @@ window.VOYAGE = {
     {
       // Lesson 4 (unit plan v4): classifying living things. Words from the grade 9 lesson 1–4 vocab list; no domain or cladistics yet (lessons 5–6).
       id: 'L04', lessons: '3–4', uses: { 3: 'review', 4: 'learning' }, name: 'Key Jungle', theme: 'jungle', map: 'reef', start: [15, 16],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Classification", "q": "Which is the SMALLEST group in taxonomy?", "c": ["Species", "Kingdom", "Phylum", "Order"], "a": 0, "hint": "The last level."},
+        {"topic": "Classification", "q": "Put these in order from biggest: class, family, order", "c": ["class, order, family", "family, order, class", "order, class, family", "class, family, order"], "a": 0, "hint": "K P C O F G S."},
+        {"topic": "Binomial names", "q": "How is a binomial name written when typed?", "c": ["In italics, genus with a capital letter", "All capitals", "Underlined, species with a capital", "In bold"], "a": 0, "hint": "Panthera tigris."},
+        {"topic": "Binomial names", "q": "Homo sapiens. What is sapiens?", "c": ["The species name", "The genus", "The kingdom", "The family"], "a": 0, "hint": "Genus first, species second."},
+        {"topic": "Classification", "q": "Two organisms in the same genus are also in the same…", "c": ["family", "species", "nothing else", "island"], "a": 0, "hint": "Every smaller group sits inside the bigger ones."},
+        {"topic": "Dichotomous keys", "q": "Each step of a dichotomous key gives you…", "c": ["two choices", "four choices", "a photo", "the answer straight away"], "a": 0, "hint": "Di = two."}
+      ],
       challenges: [{ sp: 'taxbug', kind: 'taxbug', name: 'Taxbug', at: [9, 10], crew: 'pip', topic: 'Classification',
         intro: ['✊ Click-click. I’m Taxbug. Kingdom Animalia, phylum Arthropoda, and very proud of it.', 'Beat me and I’ll join your crew and sort everything for you.'],
         joinLine: 'Filed under: crewmate. Let’s go!',
@@ -436,6 +463,15 @@ window.VOYAGE = {
 
     {
       id: 'L06', lessons: '7–9', uses: { 7: 'learning', 8: 'learning', 9: 'review' }, name: 'Forge Island', map: 'harbour', start: [15, 17], pal: [5, 8],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Bonding", "q": "A negative ion is called an…", "c": ["anion", "cation", "alloy", "atom"], "a": 0, "hint": "An = negative."},
+        {"topic": "Bonding", "q": "In an ionic compound, the ions are held in…", "c": ["a giant lattice", "a single pair", "a sea of electrons", "a gas"], "a": 0, "hint": "Millions of ions in a regular pattern."},
+        {"topic": "Bonding", "q": "What does a dot-and-cross diagram show?", "c": ["Which atom each electron came from", "The mass of the atom", "How hot the reaction is", "The colour of the compound"], "a": 0, "hint": "Dots from one atom, crosses from the other."},
+        {"topic": "Bonding", "q": "Which type of bond holds water (H₂O) together?", "c": ["Covalent", "Ionic", "Metallic", "None"], "a": 0, "hint": "Two non-metals."},
+        {"topic": "Alloys", "q": "Why is an alloy harder than the pure metal?", "c": ["Different-sized atoms stop the layers sliding", "It has no electrons", "It is ionic", "It is a liquid"], "a": 0, "hint": "The layers can’t slip past each other easily."},
+        {"topic": "Bonding", "q": "Why can metals bend without breaking?", "c": ["Layers of ions slide over each other in the sea of electrons", "They are covalent", "They have no layers", "Their ions repel"], "a": 0, "hint": "Metallic bonding keeps holding as layers move."}
+      ],
       challenges: [{ sp: 'bondling', kind: 'bondling', name: 'Bondling', at: [7, 12], crew: 'pip', topic: 'Bonding',
         intro: ['✊ We’re Bondling! A cation and an anion, and we are NOT letting go.', 'Beat us and we’ll join your crew. Both of us.'],
         joinLine: 'Opposites attract. Let’s go!',
@@ -529,6 +565,15 @@ window.VOYAGE = {
 
     {
       id: 'L09', lessons: '10–12', uses: { 10: 'learning', 11: 'review', 12: 'learning' }, name: 'Spring Reef', map: 'reef', start: [15, 18], pal: [21, 8],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Forces", "q": "A rope pulling on a bridge is in…", "c": ["tension", "compression", "equilibrium only", "friction"], "a": 0, "hint": "Tension stretches."},
+        {"topic": "Forces", "q": "Why are triangles used in bridges?", "c": ["They keep their shape under force", "They are cheaper", "They are lighter than air", "They look nicer"], "a": 0, "hint": "Squares can squash into diamonds."},
+        {"topic": "Hooke’s law", "q": "A spring has k = 20 N/m and stretches 0.1 m. What force is on it?", "c": ["2 N", "200 N", "20 N", "0.5 N"], "a": 0, "hint": "F = kx: 20 × 0.1."},
+        {"topic": "Hooke’s law", "q": "Doubling the force on a spring (below its limit) makes the extension…", "c": ["double", "half", "stay the same", "four times bigger"], "a": 0, "hint": "Extension is proportional to force."},
+        {"topic": "Hooke’s law", "q": "A stiffer spring has a…", "c": ["bigger spring constant", "smaller spring constant", "zero spring constant", "negative extension"], "a": 0, "hint": "More force needed per metre."},
+        {"topic": "Forces", "q": "A book rests on a table. The resultant force on it is…", "c": ["zero", "its weight", "upwards", "getting bigger"], "a": 0, "hint": "Balanced forces: equilibrium."}
+      ],
       challenges: [{ sp: 'boing', kind: 'boing', name: 'Boing', at: [19, 10], crew: 'pip', topic: 'Forces and springs',
         intro: ['✊ Boing! Boing! Stretch me and I pull back. Squash me and I push back.', 'Beat me and I’ll bounce along with your crew.'],
         joinLine: 'Spring-loaded and ready. Let’s go!',

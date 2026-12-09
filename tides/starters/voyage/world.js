@@ -1137,11 +1137,13 @@
         return '<button class="isle-card" data-n="' + n + '"' + (isOpen ? '' : ' disabled') + '><span class="num">' + (n + 1) + '</span><span class="nm"><b>' + esc(i.name) + '</b><small>Lessons ' + esc(i.lessons) + (i.inside ? ' · dungeon: ' + esc(i.inside.name) : '') + '</small></span>' +
           '<span class="st" aria-label="' + s + ' of 3 stars">' + (isOpen ? stars : '🔒 Clear island ' + n + ' first') + '</span></button>';
       }).join('') + '</div>' +
+      (function () { var t = V.islands.map(function (i, n) { var s = SAVE.d[i.id] || 0; return s > 0 && s < 3 ? '<button class="btn small trialbtn" data-n="' + n + '">⭐ Star Trial: ' + esc(i.name) + ' (' + s + '★)</button>' : ''; }).join(''); return t ? '<p class="muted small">Win missing stars back: 4 of 5 right first try, starting with the questions you missed.</p><div class="row">' + t + '</div>' : ''; })() +
       '<p>Renown <b class="mono">' + SAVE.x + '</b> · Sea glass <b class="mono">' + glassLeft() + '</b> ◆ · Made <b class="mono">' + SAVE.items.length + '</b></p>' +
       (all ? '<p class="good">Every island cleared. Copy your result code for your teacher.</p>' : '') +
       '<div class="row">' + (island ? '<button class="btn" id="ok" data-close>Back to ' + esc(island.name) + '</button>' : '') +
       '<button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button><button class="btn ghost" id="myLoad">Load a save code</button>' + (CLOUD ? (WHO ? '<button class="btn ghost" id="signOut">☁ ' + esc(WHO.name) + ': sign out</button>' : '<button class="btn ghost" id="signIn">☁ Sign in to save online</button>') : '') + (V.playtest ? '<button class="btn ghost" id="tell2">💬 Tell us</button>' : '') + '</div><div id="codeHere"></div>');
     $$('.isle-card').forEach(function (b) { b.onclick = function () { go(+b.dataset.n); }; });
+    $$('.trialbtn').forEach(function (b) { b.onclick = function () { starTrial(+b.dataset.n, chart); }; });
     if ($('#ok')) $('#ok').onclick = close;
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = codeBox(); wireCopy(); };
     $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
@@ -2171,6 +2173,7 @@
     var acc = accuracy(island.id), A = SAVE.acc && SAVE.acc[island.id] || {};
     var byTopic = Object.keys(A).map(function (t) { var c = A[t]; return { t: t, pct: Math.round(100 * c[0] / (c[0] + c[1])), n: c[0] + c[1] }; }).sort(function (a, b) { return a.pct - b.pct; });
     toForm('ACCURACY · ' + island.name, (acc.pct == null ? 'no answers' : acc.pct + '% (' + acc.r + ' right, ' + acc.w + ' wrong)') + (byTopic.length ? ' · ' + byTopic.map(function (x) { return x.t + ' ' + x.pct + '%'; }).join(' · ') : ''));
+    if (feedbackFor(island)) toForm('FEEDBACK · ' + island.name, feedbackFor(island));
     toForm('RESULT CODE · ' + island.name + ' cleared, ' + stars + ' star' + (stars > 1 ? 's' : ''), makeCode());   // the teacher gets it even if the student forgets to copy it
     var last = V.islands.every(function (i) { return SAVE.d[i.id]; });
     var next = idx + 1 < V.islands.length ? V.islands[idx + 1] : null;
@@ -2181,13 +2184,15 @@
         '<div class="stars" role="img" aria-label="' + stars + ' of 3 stars">' + starHtml + '</div>' +
         '<p>' + (st.lost ? 'You lost ' + st.lost + ' heart' + (st.lost > 1 ? 's' : '') + '. Three stars means no hearts lost.' : 'Not a single heart lost.') + ' +' + gained + ' renown, +' + glass + ' sea glass.</p>' +
         (acc.pct != null ? '<p><b>Accuracy ' + acc.pct + '%</b>: ' + acc.r + ' right, ' + acc.w + ' wrong.' + (byTopic.length > 1 && byTopic[0].pct < 70 ? ' Worth another look: <b>' + esc(byTopic[0].t) + '</b> (' + byTopic[0].pct + '%).' : '') + '</p>' : '') +
+        (feedbackFor(island) ? '<div class="nudge good-nudge">' + face('pip', 'happy') + '<p><b>Pip’s feedback:</b> ' + esc(feedbackFor(island)) + '</p></div>' : '') +
         (saved ? '' : '<p class="bad">This browser wouldn’t save. Keep the code below.</p>') +
         (ask ? '<div class="nudge good-nudge">' + face('pip', 'happy') + '<p><b>Pip:</b> You’re one of the first crews to sail this. Tell us what to fix and what to add. It takes two minutes.</p></div>' : '') +
         codeBox() +
         '<div class="row">' + (ask ? '<button class="btn" id="tell3">💬 Give feedback</button>' : '') +
         (next ? '<button class="btn' + (ask ? ' ghost' : '') + '" id="sail">Sail to ' + esc(next.name) + ' ▸</button>' : '') +
-        '<button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="again">Play again</button></div>');
+        '<button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="again">Play again</button>' + trialButton(idx) + '</div>');
       wireCopy();
+      if ($('#trial')) $('#trial').onclick = function () { starTrial(idx, chart); };
       if ($('#tell3')) $('#tell3').onclick = feedback;
       if ($('#sail')) $('#sail').onclick = function () { go(idx + 1); };
       $('#toChart').onclick = chart;
@@ -2197,6 +2202,74 @@
   }
 
   // restart(true) = back to the pier after running out of hearts: monsters stay beaten. restart(false) = play the island again from scratch.
+/* ---------- Star Trial + feedback (Dillon, 9 Dec 2026) ----------
+     Stars: 3 = cleared with no hearts lost, 2 = lost 1 or 2, 1 = lost more. A cleared island with fewer than 3 stars
+     can win one star back per Star Trial: 5 questions, the ones this student got wrong on this island first, the rest
+     from the island's own questions and its extra bank (island.quiz). 4 of 5 right first try = +1 star. Every pick is
+     counted like any other answer, so the class spreadsheet sees it. A missed question answered right in a trial
+     stops counting as "still missed". */
+  function qKey(q) { return hash('q|' + q.q).slice(0, 6); }
+  function allQs(isl) {
+    var out = [], seen = {};
+    (function walk(x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk);
+      if (typeof x.q === 'string' && Array.isArray(x.c) && typeof x.a === 'number' && !seen[x.q]) { seen[x.q] = 1; out.push(x); }
+      Object.keys(x).forEach(function (k) { if (k !== 'reading') walk(x[k]); }); })(isl);
+    return out;
+  }
+  function stillMissed(isl) { var qm = SAVE.qm || {}, qf = SAVE.qf || {}; return allQs(isl).filter(function (q) { var k = qKey(q); return qm[k] && !qf[k]; }); }
+  function feedbackFor(isl) {
+    var A = SAVE.acc && SAVE.acc[isl.id] || {}, T = Object.keys(A).map(function (t) { var c = A[t]; return { t: t, pct: Math.round(100 * c[0] / Math.max(1, c[0] + c[1])), n: c[0] + c[1] }; }).filter(function (x) { return x.n >= 2; });
+    if (!T.length) return '';
+    T.sort(function (a, b) { return b.pct - a.pct; });
+    var best = T[0], weak = T.filter(function (x) { return x.pct < 75; }).sort(function (a, b) { return a.pct - b.pct; }), miss = stillMissed(isl).length;
+    var lines = ['Strongest: ' + best.t + ' (' + best.pct + '%).'];
+    if (weak.length && weak[0].t !== best.t) lines.push('Practise next: ' + weak.slice(0, 2).map(function (x) { return x.t + ' (' + x.pct + '%)'; }).join(' and ') + '.' + (isl.pages ? ' Read ' + isl.pages + ' again.' : ''));
+    else lines.push('No weak spots on this island. Great work.');
+    if (miss) lines.push(miss + ' question' + (miss > 1 ? 's' : '') + ' still to fix in a Star Trial.');
+    return lines.join(' ');
+  }
+  function starTrial(n, back) {
+    var isl = V.islands[n], keep = island; island = isl;
+    var miss = shuffle(stillMissed(isl)), rest = shuffle(allQs(isl).filter(function (q) { return miss.indexOf(q) < 0; }));
+    var Q = miss.slice(0, 5).concat(rest).slice(0, 5), i = 0, firstRight = 0, tried = false;
+    var done = function () { island = keep; if (back) back(); };
+    if (Q.length < 3) { done(); return toast('This island doesn’t have enough questions for a Star Trial yet.'); }
+    function ask() {
+      var q = Q[i]; tried = false;
+      open('<span class="tag">⭐ Star Trial · ' + esc(isl.name) + '</span><h2>Question ' + (i + 1) + ' of ' + Q.length + '</h2>' +
+        '<p class="muted small">Get 4 of 5 right first try to win a star back.' + (miss.indexOf(q) >= 0 ? ' <b>You missed this one before.</b>' : '') + '</p>' +
+        '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
+        '<div class="row"><button class="btn ghost" id="quitTrial">Stop the trial</button></div>');
+      $('#quitTrial').onclick = function () { close(); done(); };
+      $$('.choice').forEach(function (b) {
+        b.onclick = function () {
+          var k = +b.dataset.k, right = k === q.a; tally(q, right, k);
+          if (!right) { tried = true; b.classList.add('wrong'); b.disabled = true; sfx('ouch'); $('#nudge').innerHTML = '<p class="bad">Not quite. ' + esc(q.hint || 'Have another look.') + '</p>'; return; }
+          b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); sfx('pop');
+          if (!tried) { firstRight++; SAVE.qf = SAVE.qf || {}; SAVE.qf[qKey(q)] = 1; persist(); }
+          setTimeout(function () { i++; if (i < Q.length) ask(); else finish(); }, calm ? 300 : 700);
+        };
+      });
+    }
+    function finish() {
+      var had = SAVE.d[isl.id] || 0, win = firstRight >= Math.min(4, Q.length - 1), now = win ? Math.min(3, had + 1) : had;
+      SAVE.d[isl.id] = now; SAVE.trials = SAVE.trials || {}; SAVE.trials[isl.id] = (SAVE.trials[isl.id] || 0) + 1;
+      persist(); cloudPush(true);
+      toForm('STAR TRIAL · ' + isl.name, firstRight + ' of ' + Q.length + ' first try · stars ' + had + ' → ' + now);
+      var starHtml = ''; for (var j = 0; j < 3; j++) starHtml += '<span class="star' + (j < now ? ' on' : '') + '">★</span>';
+      open('<span class="tag">⭐ Star Trial</span><h2>' + (win && now > had ? 'You won a star back!' : win ? 'Perfect, and you already had 3 stars' : 'Not this time') + '</h2>' +
+        '<div class="stars" role="img" aria-label="' + now + ' of 3 stars">' + starHtml + '</div>' +
+        '<p>' + firstRight + ' of ' + Q.length + ' right first try.' + (win ? '' : ' You need 4. Every try is new questions, so have another go.') + '</p>' +
+        (feedbackFor(isl) ? '<p class="muted">' + esc(feedbackFor(isl)) + '</p>' : '') +
+        '<div class="row">' + (now < 3 ? '<button class="btn" id="again2">Try another Star Trial</button>' : '') + '<button class="btn ghost" id="ok">Done</button></div>');
+      if (win && now > had) sfx('win');
+      if ($('#again2')) $('#again2').onclick = function () { island = keep; starTrial(n, back); };
+      $('#ok').onclick = function () { close(); done(); };
+    }
+    ask();
+  }
+  function trialButton(n) { var isl = V.islands[n], s = SAVE.d[isl.id] || 0; return s > 0 && s < 3 ? '<button class="btn" id="trial">⭐ Star Trial: win a star back</button>' : ''; }
+
   function restart(keep) {
     var k = keep ? st : null; if (!keep && island) { delete SAVE.run[island.id]; persist(); }
     $('#panel').hidden = true; st = keep ? resumeRun({ xp: k.xp, glass: k.glass, got: k.got, bag: k.bag, done: k.done, met: k.met, read: k.read, talked: k.talked, readLeft: k.readLeft, beaten: k.beaten, potions: k.potions, where: k.where }) : fresh();
@@ -2263,9 +2336,10 @@
   function welcomeBack(n) {
     var i = V.islands[n], s = SAVE.d[i.id], stars = ''; for (var k = 0; k < 3; k++) stars += '<span class="star' + (k < s ? ' on' : '') + '">★</span>';
     open('<span class="tag">Welcome back</span><h2>You already cleared ' + esc(i.name) + '</h2><div class="stars">' + stars + '</div>' +
+      (feedbackFor(i) ? '<p><b>Pip’s feedback:</b> ' + esc(feedbackFor(i)) + '</p>' : '') +
       '<p>Your answers are saved in this browser. If you haven’t handed in your code yet, copy it now.</p>' + codeBox() +
-      '<div class="row"><button class="btn" id="again">Play it again</button><button class="btn ghost" id="toChart">🗺 Sea chart</button></div>');
-    wireCopy(); $('#again').onclick = function () { go(n); }; $('#toChart').onclick = chart;
+      '<div class="row"><button class="btn" id="again">Play it again</button>' + trialButton(n) + '<button class="btn ghost" id="toChart">🗺 Sea chart</button></div>');
+    wireCopy(); if ($('#trial')) $('#trial').onclick = function () { starTrial(n, function () { welcomeBack(n); }); }; $('#again').onclick = function () { go(n); }; $('#toChart').onclick = chart;
   }
   var target = want >= 0 ? want : V.islands.length === 1 ? 0 : -1;
   var begin = function () {

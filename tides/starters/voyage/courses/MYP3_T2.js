@@ -28,6 +28,15 @@ window.VOYAGE = {
   islands: [
     {
       id: 'L04', lessons: '1–4', uses: { 1: 'review', 2: 'review', 3: 'review', 4: 'learning' }, name: 'the Gut Tower', theme: 'body', map: 'market', start: [15, 17],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Digestion", "q": "Chewing food into a bolus is…", "c": ["physical digestion", "chemical digestion", "absorption", "respiration"], "a": 0, "hint": "Teeth change the size, not the molecules."},
+        {"topic": "Digestion", "q": "What is chyme?", "c": ["Partly digested food that leaves the stomach", "A type of enzyme", "Chewed food in the mouth", "A blood vessel"], "a": 0, "hint": "It’s soupy and comes out of the stomach."},
+        {"topic": "Respiration", "q": "Where in the cell does glycolysis happen?", "c": ["The cytoplasm", "The mitochondria", "The nucleus", "The chloroplast"], "a": 0, "hint": "Before the mitochondria get involved."},
+        {"topic": "Respiration", "q": "Which releases more energy?", "c": ["Aerobic respiration", "Anaerobic respiration", "They release the same", "Neither releases energy"], "a": 0, "hint": "With oxygen, the job gets finished."},
+        {"topic": "Photosynthesis", "q": "What do chloroplasts use to make glucose?", "c": ["Light, carbon dioxide and water", "Oxygen and glucose", "Blood and oxygen", "Soil and sugar"], "a": 0, "hint": "The reverse of respiration."},
+        {"topic": "Photosynthesis", "q": "An organism that makes its own food is an…", "c": ["autotroph", "heterotroph", "enzyme", "herbivore"], "a": 0, "hint": "Auto = self."}
+      ],
       challenges: [{ sp: 'enzymite', kind: 'enzymite', name: 'Enzymite', at: [20, 11], crew: 'pip', topic: 'Digestion and respiration',
         intro: ['✊ Chomp! I’m Enzymite. I break big food molecules into small ones.', 'Beat me and I’ll join your crew. Just don’t ask me to digest you.'],
         joinLine: 'My active site fits you perfectly. Let’s go!',
