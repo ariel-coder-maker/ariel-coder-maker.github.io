@@ -310,6 +310,7 @@ window.VoyageArt = (function () {
     hill:     { w: 4, h: 2, block: 'all' },
     awning:   { w: 3, h: 1, block: [] },
     bush:     { w: 1, h: 1, block: 'all' },
+    peas:     { w: 1, h: 1, block: 'all' },     // a pea plant: purple (B) and white (b) flowers, for the pea gardens
     lantern:  { w: 1, h: 1, block: [] },
     head:     { w: 7, h: 6, block: 'all' },   // the Gut Tower: a giant head, mouth door at [3, 5] of the prop
     microscope: { w: 2, h: 3, block: 'all' },
@@ -399,6 +400,12 @@ window.VoyageArt = (function () {
       case 'awning':
         for (var aw = 0; aw < 6; aw++) { x.fillStyle = aw % 2 ? '#f6eedd' : '#1fb5a8'; x.fillRect(aw * 16, 2, 16, 14); }
         x.strokeRect(0, 2, W, 14); for (var sc = 0; sc < 6; sc++) { x.fillStyle = sc % 2 ? '#f6eedd' : '#1fb5a8'; x.beginPath(); x.arc(sc * 16 + 8, 16, 8, 0, Math.PI); x.fill(); x.stroke(); } break;
+      case 'peas':
+        x.fillStyle = '#8a5a35'; x.fillRect(4, 24, 24, 6); x.strokeRect(4, 24, 24, 6);   // soil row
+        x.strokeStyle = '#2f7d4a'; x.lineWidth = 3; x.beginPath(); x.moveTo(10, 25); x.quadraticCurveTo(8, 14, 12, 6); x.moveTo(22, 25); x.quadraticCurveTo(24, 14, 20, 6); x.stroke(); x.strokeStyle = INK; x.lineWidth = 2;
+        blob(8, 16, 4, '#4fae6a'); blob(24, 18, 4, '#4fae6a'); blob(16, 20, 4, '#3f9a5c');
+        [[12, 7, '#9b5de5'], [20, 6, '#ffffff'], [9, 12, '#9b5de5'], [23, 12, '#9b5de5']].forEach(function (f) { blob(f[0], f[1], 4, f[2]); x.beginPath(); x.arc(f[0], f[1], 4, 0, 7); x.stroke(); blob(f[0], f[1], 1.2, '#ffd166'); });
+        break;
       case 'bush':
         shadow(16, 28, 12, 3); blob(10, 20, 8, '#2f7d4a'); blob(22, 20, 8, '#2f7d4a'); blob(16, 14, 9, '#3f9a5c'); blob(12, 12, 2, '#ff6f61'); blob(21, 17, 2, '#ff6f61'); break;
       case 'head': {

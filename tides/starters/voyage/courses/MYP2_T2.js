@@ -40,7 +40,7 @@ window.VOYAGE = {
           lines: ['I went in yesterday. The monsters in there are HUGE when you’re that small.', 'Each one drops a phase card when you beat it. Put the cards in order at the sorting door.', 'The garden out the back is for the meiosis bit. Gametes and Punnett squares.'] }
       ],
       pal: [8, 11],
-      props: [{ kind: 'microscope', at: [12, 4] }, { kind: 'bush', at: [26, 9] }, { kind: 'bush', at: [20, 13] }],
+      props: [{ kind: 'microscope', at: [12, 4] }, { kind: 'bush', at: [26, 9] }, { kind: 'peas', at: [20, 9] }, { kind: 'peas', at: [21, 9] }, { kind: 'peas', at: [22, 9] }, { kind: 'peas', at: [19, 13] }, { kind: 'peas', at: [20, 13] }, { kind: 'peas', at: [22, 13] }, { kind: 'peas', at: [23, 13] }],
       things: [
         { id: 'gardensign', at: [19, 11], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Purple-flower and white-flower plants.', 'Gene for flower colour: allele B or allele b.'] }
       ],
