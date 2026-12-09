@@ -21,6 +21,15 @@ window.VOYAGE = {
   islands: [
     {
       id: 'L04', lessons: '4', uses: { 3: 'review', 4: 'learning' }, name: 'the Shrink Lab', theme: 'cell', map: 'harbour', start: [15, 17],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Cell division", "q": "A diploid cell has…", "c": ["two sets of chromosomes", "one set of chromosomes", "no chromosomes", "four sets"], "a": 0, "hint": "Di = two."},
+        {"topic": "Cell division", "q": "Meiosis produces…", "c": ["four different haploid cells", "two identical diploid cells", "one diploid cell", "four identical diploid cells"], "a": 0, "hint": "Gametes: half and different."},
+        {"topic": "Genetics", "q": "A Pp plant is crossed with a pp plant. What fraction of offspring are predicted to be white?", "c": ["1 in 2", "1 in 4", "3 in 4", "None"], "a": 0, "hint": "Half the boxes are pp."},
+        {"topic": "Genetics", "q": "An organism shows the recessive phenotype. Its genotype must be…", "c": ["homozygous recessive", "heterozygous", "homozygous dominant", "impossible to tell"], "a": 0, "hint": "Recessive only shows with two copies."},
+        {"topic": "Genetics", "q": "Two Pp parents have only 4 offspring and all are purple. This shows that…", "c": ["small samples rarely match the predicted ratio exactly", "the 3:1 prediction is wrong", "white is dominant", "the parents were pp"], "a": 0, "hint": "Probability needs big numbers."},
+        {"topic": "Cell division", "q": "Crossing over happens between…", "c": ["homologous chromosomes in meiosis", "sister chromatids in mitosis", "two gametes", "two different cells"], "a": 0, "hint": "At a chiasma, in a tetrad."}
+      ],
       brief: 'Mitosis: one diploid cell makes two identical diploid cells, for growth and repair. Meiosis: homologous pairs cross over and separate, then the chromatids separate, giving four different haploid gametes. Two gametes make a diploid zygote. A Punnett grid crosses the parents’ gametes to predict genotype and phenotype ratios; a small sample rarely matches the prediction exactly.',
       words: ['diploid', 'haploid', 'tetrad', 'chiasma', 'crossing over', 'cytokinesis', 'allele', 'dominant', 'recessive', 'homozygous', 'heterozygous', 'genotype', 'phenotype', 'Punnett grid'],
       pages: 'Sciences MYP 4 and 5 textbook, chapter 9, pages 238–251',

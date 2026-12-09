@@ -21,6 +21,15 @@ window.VOYAGE = {
   islands: [
     {
       id: 'L04', lessons: '4', uses: { 3: 'review', 4: 'learning' }, name: 'the Shrink Lab', theme: 'cell', map: 'harbour', start: [15, 17],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Mitosis", "q": "What happens in prophase?", "c": ["The chromosomes get short and thick", "The cell splits in two", "The DNA is copied", "Chromatids line up in the middle"], "a": 0, "hint": "P: they become easier to see."},
+        {"topic": "Mitosis", "q": "Why does a cut on your knee heal?", "c": ["Mitosis makes new cells the same as the old ones", "Meiosis makes new gametes", "Cells stop dividing", "Blood turns into skin"], "a": 0, "hint": "Repair needs copies."},
+        {"topic": "Meiosis", "q": "How many chromosomes does a human gamete have?", "c": ["23", "46", "92", "12"], "a": 0, "hint": "Half of 46."},
+        {"topic": "Genetics words", "q": "Which pair of alleles is homozygous?", "c": ["bb", "Bb", "bB", "B"], "a": 0, "hint": "Two of the SAME allele."},
+        {"topic": "Punnett squares", "q": "BB × bb: how many of the 4 Punnett boxes are Bb?", "c": ["4 of 4", "2 of 4", "1 of 4", "0 of 4"], "a": 0, "hint": "Every box gets B from one side and b from the other."},
+        {"topic": "Genetics words", "q": "How many daughter cells does one mitosis make?", "c": ["Two", "Four", "One", "Eight"], "a": 0, "hint": "One cell becomes a pair of copies."}
+      ],
       brief: 'Mitosis makes two daughter cells with the same chromosomes as the parent cell: for growth and repair. Meiosis makes gametes (sperm and egg) with half the chromosomes, and every gamete is different. A Punnett square uses the gametes of two parents to predict the alleles their offspring could have.',
       words: ['mitosis', 'sister chromatid', 'centromere', 'meiosis', 'gamete', 'homozygous', 'heterozygous', 'genetic variation', 'Punnett square'],
       pages: 'Sciences textbook, chapter 3, pages 80–87',
@@ -125,7 +134,7 @@ window.VOYAGE = {
             { name: 'Gamete Jelly', bonus: true, kind: 'jelly', at: [15, 7], crew: 'pip', tier: 2, intro: ['I drift about with only half the chromosomes.', 'Half a set, all attitude.'],
               q: 'A human body cell has 46 chromosomes. How many does a gamete have?', c: ['23', '46', '92', '12'], a: 0, hint: 'Meiosis halves the number.',
               more: [{ q: 'One cell goes through meiosis. How many gametes does it make?', c: ['Four', 'Two', 'One', 'Eight'], a: 0, hint: 'Two divisions in a row.' },
-                     { q: 'Why are brothers and sisters not identical?', c: ['Every gamete gets a different mix of chromosomes', 'They eat different food', 'Mitosis makes mistakes on purpose', 'Gametes have all 46 chromosomes'], a: 0, hint: 'Genetic variation.' }] }
+                     { q: 'A sperm and an egg join. How many chromosomes does the new human cell have?', c: ['46', '23', '92', '12'], a: 0, hint: '23 from each parent.' }] }
           ],
           doors: [{ id: 'grotto-up', at: [10, 12], exit: true, look: 'whirlpool', name: 'the whirlpool back up' }]
         },
