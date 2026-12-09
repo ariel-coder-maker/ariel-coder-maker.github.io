@@ -40,7 +40,7 @@ window.VOYAGE = {
           lines: ['Each mitosis monster drops a phase card. The sorting door wants them in order.', 'The pea garden out the back is where the Punnett grids are. The gardener swears her plants follow the maths. Mostly.'] }
       ],
       pal: [8, 11],
-      props: [{ kind: 'microscope', at: [12, 4] }, { kind: 'bush', at: [26, 9] }, { kind: 'bush', at: [20, 13] }],
+      props: [{ kind: 'microscope', at: [12, 4] }, { kind: 'bush', at: [26, 9] }, { kind: 'peas', at: [20, 9] }, { kind: 'peas', at: [21, 9] }, { kind: 'peas', at: [22, 9] }, { kind: 'peas', at: [19, 13] }, { kind: 'peas', at: [20, 13] }, { kind: 'peas', at: [22, 13] }, { kind: 'peas', at: [23, 13] }],
       things: [
         { id: 'gardensign', at: [19, 11], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Flower colour: P (purple) is dominant to p (white).', 'Scribbled underneath: “Last year 4 seeds from two purple parents gave 4 purple plants. Does that prove anything?”'] }
       ],
