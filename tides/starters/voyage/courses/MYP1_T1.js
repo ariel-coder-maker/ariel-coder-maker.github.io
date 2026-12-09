@@ -15,6 +15,13 @@ window.VOYAGE = {
   islands: [
     {
       id: 'L01', lessons: '4', uses: { 4: 'learning' }, name: 'Safety Harbour', map: 'harbour', pal: [6, 9],
+      challenges: [{ sp: 'gogglet', kind: 'gogglet', name: 'Gogglet', at: [8, 13], crew: 'pip', topic: 'Lab safety',
+        intro: ['✊ Halt! I’m Gogglet. Nobody gets past me without knowing the lab rules.', 'Beat me and I’ll join your crew. My goggles never come off.'],
+        joinLine: 'Goggles on, hair tied back. Let’s go explore!',
+        q: 'Why do we wear goggles in the lab?', c: ['To protect our eyes from splashes', 'To see the board better', 'To keep our hair tidy', 'Because they look cool'], a: 0, hint: 'Think about what could fly or splash into your face.',
+        more: [{ q: 'A hazard label on a bottle tells you…', c: ['how the chemical could harm you', 'how much the bottle costs', 'who made the bottle', 'what colour the liquid is'], a: 0, hint: 'Hazard means danger.' },
+               { q: 'Why is food never allowed in the lab?', c: ['It could get chemicals on it and be eaten', 'It makes the lab smell', 'Teachers want it for themselves', 'It attracts birds'], a: 0, hint: 'What could end up in your mouth?' },
+               { q: 'A lab is a controlled environment. That means…', c: ['conditions are kept steady so experiments are safe and fair', 'only teachers can go in', 'the doors are always locked', 'nobody is allowed to talk'], a: 0, hint: 'Controlled = kept the same, on purpose.' }] }],
       palQ: { q: 'Fizz wants to come into the lab with you. What does Fizz need to put on first?', c: ['Safety goggles', 'A hat', 'Sunglasses', 'Nothing'], a: 0, hint: 'Eyes are easy to hurt and hard to fix.' },
       start: [15, 17],
       brief: 'A laboratory is a controlled environment. Rules keep people safe and keep experiments fair. Goggles protect your eyes, long hair gets tied back, and food never comes into the lab. Hazard labels on bottles warn you how a chemical could harm you.',

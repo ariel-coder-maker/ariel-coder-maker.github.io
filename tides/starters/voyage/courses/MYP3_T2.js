@@ -28,6 +28,13 @@ window.VOYAGE = {
   islands: [
     {
       id: 'L04', lessons: '1–4', uses: { 1: 'review', 2: 'review', 3: 'review', 4: 'learning' }, name: 'the Gut Tower', theme: 'body', map: 'market', start: [15, 17],
+      challenges: [{ sp: 'enzymite', kind: 'enzymite', name: 'Enzymite', at: [20, 11], crew: 'pip', topic: 'Digestion and respiration',
+        intro: ['✊ Chomp! I’m Enzymite. I break big food molecules into small ones.', 'Beat me and I’ll join your crew. Just don’t ask me to digest you.'],
+        joinLine: 'My active site fits you perfectly. Let’s go!',
+        q: 'What does an enzyme do in chemical digestion?', c: ['Breaks big molecules into small ones', 'Chews food into a bolus', 'Pumps blood to the cells', 'Makes food bigger'], a: 0, hint: 'Chemical, not physical: it changes the molecules.',
+        more: [{ q: 'Where do small food molecules diffuse into the blood?', c: ['The small intestine', 'The mouth', 'The stomach', 'The rectum'], a: 0, hint: 'Long, folded and lined with villi.' },
+               { q: 'Which part of the cell finishes aerobic respiration?', c: ['The mitochondria', 'The nucleus', 'The cell wall', 'The chloroplast'], a: 0, hint: 'The cell’s power station.' },
+               { q: 'Aerobic respiration needs glucose and…', c: ['oxygen', 'carbon dioxide', 'light', 'chlorophyll'], a: 0, hint: 'Aerobic = with air.' }] }],
       brief: 'Digestion breaks food into small molecules, which diffuse into the blood in the small intestine. The blood carries glucose to every cell. In the cytoplasm, glycolysis splits glucose into pyruvate; with oxygen, the mitochondria finish the job in aerobic respiration, releasing energy as ATP and leaving carbon dioxide and water. Without oxygen, anaerobic respiration releases much less energy. Photosynthesis in plants is the reverse: chloroplasts use light, carbon dioxide and water to make glucose and oxygen. The two processes are complementary.',
       words: ['physical digestion', 'chemical digestion', 'enzyme', 'bolus', 'chyme', 'absorption', 'diffusion', 'cellular respiration', 'aerobic respiration', 'anaerobic respiration', 'glycolysis', 'pyruvate', 'mitochondria', 'ATP', 'photosynthesis', 'chlorophyll', 'chloroplasts', 'autotrophs', 'heterotrophs'],
       pages: 'Sciences textbook, chapter 3, pages 66–73 (figure 3.14, page 65)',

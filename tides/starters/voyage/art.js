@@ -189,6 +189,45 @@ window.VoyageArt = (function () {
       x.fillStyle = '#4fb3f0'; x.beginPath(); x.arc(cx + face2 * 4, oy + 12 + bob, 7, 0, 7); x.fill(); x.stroke();
       x.fillStyle = '#e8f8ff'; x.beginPath(); x.moveTo(cx + face2 * 1, oy + 6 + bob); x.quadraticCurveTo(cx + face2 * 5, oy + 0 + bob, cx + face2 * 9, oy + 5 + bob); x.quadraticCurveTo(cx + face2 * 5, oy + 4 + bob, cx + face2 * 4, oy + 7 + bob); x.closePath(); x.fill(); x.stroke();
       if (dir !== 'up') { eye(cx + face2 * 1, oy + 11 + bob, 2.3); eye(cx + face2 * 7, oy + 11 + bob, 2.3); x.fillStyle = INK; x.beginPath(); x.arc(cx + face2 * 4, oy + 15 + bob, 1.2, 0, 7); x.fill(); }
+    } else if (kind === 'gogglet') {   // safety: a round lab buddy in oversized goggles
+      x.fillStyle = '#ffd35c'; x.beginPath(); x.arc(cx, oy + 19 + bob, 10, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#ff8a3d'; x.fillRect(cx - 11, oy + 12 + bob, 22, 3);
+      if (dir !== 'up') { [[-5, 0], [5, 0]].forEach(function (g) { x.fillStyle = 'rgba(160,230,255,.85)'; x.beginPath(); x.arc(cx + g[0], oy + 16 + bob, 4.5, 0, 7); x.fill(); x.stroke(); }); x.fillStyle = INK; x.beginPath(); x.arc(cx - 5, oy + 16 + bob, 1.5, 0, 7); x.arc(cx + 5, oy + 16 + bob, 1.5, 0, 7); x.fill(); x.beginPath(); x.arc(cx, oy + 22 + bob, 2.5, 0.2, Math.PI - 0.2); x.stroke(); }
+    } else if (kind === 'enzymite') {   // digestion: a lumpy enzyme with a square active-site notch, a food molecule waiting to fit
+      x.fillStyle = '#ff7aa8'; x.beginPath(); x.moveTo(cx - 11, oy + 12 + bob); x.quadraticCurveTo(cx - 13, oy + 28, cx, oy + 28); x.quadraticCurveTo(cx + 13, oy + 28, cx + 11, oy + 12 + bob);
+      x.lineTo(cx + 4, oy + 12 + bob); x.lineTo(cx + 4, oy + 17 + bob); x.lineTo(cx - 4, oy + 17 + bob); x.lineTo(cx - 4, oy + 12 + bob); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#ffd35c'; rr(x, null, cx - 3, oy + (frame === 1 ? 7 : 9) + bob, 6, 5, 1); x.fill(); x.stroke();
+      if (dir !== 'up') { eye(cx - 6, oy + 20 + bob, 2.3); eye(cx + 6, oy + 20 + bob, 2.3); x.beginPath(); x.arc(cx, oy + 24 + bob, 2, 0.2, Math.PI - 0.2); x.stroke(); }
+    } else if (kind === 'glowmote') {   // periodic table: a noble-gas glow bubble with an electron ring
+      x.fillStyle = 'rgba(255,110,200,.3)'; x.beginPath(); x.arc(cx, oy + 17 + bob, 13, 0, 7); x.fill();
+      x.fillStyle = '#ff6ec8'; x.beginPath(); x.arc(cx, oy + 17 + bob, 8, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = '#ffe6f6'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(cx, oy + 17 + bob, 13, 5, -0.4, 0, 7); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5;
+      x.fillStyle = '#ffe6f6'; x.beginPath(); x.arc(cx + (frame === 1 ? 11 : -11), oy + 13 + bob, 1.8, 0, 7); x.fill();
+      if (dir !== 'up') { eye(cx - 3, oy + 16 + bob, 2.1); eye(cx + 3, oy + 16 + bob, 2.1); }
+    } else if (kind === 'rustling') {   // reactivity: a little iron bot, rust patches on its shell
+      x.fillStyle = '#8d97a6'; rr(x, null, cx - 10, oy + 9 + bob, 20, 18, 4); x.fill(); x.stroke();
+      x.fillStyle = '#b5612a'; [[-6, 13, 4], [4, 22, 3], [6, 12, 2]].forEach(function (r) { x.beginPath(); x.arc(cx + r[0], oy + r[1] + bob, r[2], 0, 7); x.fill(); });
+      x.strokeStyle = '#5f6875'; x.beginPath(); x.moveTo(cx, oy + 9 + bob); x.lineTo(cx, oy + 4 + bob); x.stroke(); x.strokeStyle = INK; x.fillStyle = '#ffc845'; x.beginPath(); x.arc(cx, oy + 4 + bob, 2, 0, 7); x.fill(); x.stroke();
+      if (dir !== 'up') { eye(cx - 4, oy + 16 + bob, 2.4); eye(cx + 4, oy + 16 + bob, 2.4); }
+    } else if (kind === 'taxbug') {   // taxonomy: a beetle with a key-shaped horn
+      var leg = frame === 1 ? 0 : (frame - 1) * 2;
+      x.strokeStyle = '#2c2440'; x.lineWidth = 1.8; [-1, 1].forEach(function (sd) { for (var l2 = 0; l2 < 3; l2++) { x.beginPath(); x.moveTo(cx + sd * 6, oy + 16 + l2 * 4); x.lineTo(cx + sd * 11, oy + 18 + l2 * 4 + (l2 % 2 ? leg : -leg)); x.stroke(); } });
+      x.strokeStyle = INK; x.lineWidth = 1.5;
+      x.fillStyle = '#3aa86b'; x.beginPath(); x.ellipse(cx, oy + 20 + bob, 8, 9, 0, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(cx, oy + 12 + bob); x.lineTo(cx, oy + 29); x.stroke();
+      x.fillStyle = '#ffc845'; x.beginPath(); x.arc(cx, oy + 6 + bob, 3, 0, 7); x.fill(); x.stroke(); x.fillRect(cx - 1, oy + 8 + bob, 2, 4);
+      if (dir !== 'up') { eye(cx - 3, oy + 14 + bob, 2); eye(cx + 3, oy + 14 + bob, 2); }
+    } else if (kind === 'bondling') {   // bonding: a cation and an anion stuck together
+      x.fillStyle = '#ff6b5e'; x.beginPath(); x.arc(cx - 5, oy + 19 + bob, 7, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#5aa9ff'; x.beginPath(); x.arc(cx + 6, oy + 18 + bob, 8, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#fff'; x.font = 'bold 9px sans-serif'; x.fillText('+', cx - 8, oy + 27 + bob); x.fillText('−', cx + 4, oy + 28 + bob);
+      if (dir !== 'up') { eye(cx - 6, oy + 16 + bob, 2.2); eye(cx + 6, oy + 15 + bob, 2.2); }
+    } else if (kind === 'boing') {   // forces: a coil spring with a face on top
+      var sq = frame === 1 ? 0 : (frame === 0 ? 2 : -2), top = oy + 15 + sq;
+      x.strokeStyle = '#8a93a3'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - 5, oy + 28);
+      for (var cz = 1; cz <= 6; cz++) x.lineTo(cx + (cz % 2 ? 5 : -5), oy + 28 - cz * (28 - (top - oy)) / 6);
+      x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5;
+      x.fillStyle = '#7fd36b'; x.beginPath(); x.arc(cx, top - 4, 7, 0, 7); x.fill(); x.stroke();
+      if (dir !== 'up') { eye(cx - 3, top - 5, 2.1); eye(cx + 3, top - 5, 2.1); }
     } else if (kind === 'electron') {   // sky: a spare electron, fizzing with negative charge
       x.fillStyle = 'rgba(111,195,255,.35)'; x.beginPath(); x.arc(cx, oy + 17 + bob, 13, 0, 7); x.fill();
       x.fillStyle = '#6fc3ff'; x.beginPath(); x.arc(cx, oy + 17 + bob, 9, 0, 7); x.fill(); x.stroke();
@@ -220,7 +259,7 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup', 'gogglet', 'enzymite', 'glowmote', 'rustling', 'taxbug', 'bondling', 'boing'];
   /* ---------- island themes ----------
      island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
      jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)

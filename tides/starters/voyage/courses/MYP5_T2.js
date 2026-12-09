@@ -40,12 +40,38 @@ window.VOYAGE = {
           lines: ['Each mitosis monster drops a phase card. The sorting door wants them in order.', 'The pea garden out the back is where the Punnett grids are. The gardener swears her plants follow the maths. Mostly.'] }
       ],
       pal: [8, 11],
+      // swim-only places (Dillon, 9 Dec 2026), same layout as MYP 2's Shrink Lab: an islet and a whirlpool down to the grotto
+      size: [30, 24],
+      stamp: [{ at: [20, 18], rows: [
+        '  ----  ',
+        ' -....- ',
+        '-..,,..-',
+        '-.,,F,.-',
+        ' -....- ',
+        '  ----  '] }],
+      challenges: [
+        { sp: 'peapod', kind: 'peapod', name: 'Podling', at: [25, 13], crew: 'kenji', requires: 'Mitosis model', topic: 'Genetics words',
+          intro: ['✊ I’m Podling. Every pea in my pod has a different genotype, and I know every one of them.', 'Beat me in a battle and I’ll join your crew. Ready?'],
+          joinLine: 'Dominant in battle, recessive in nothing. Let’s go!',
+          q: 'A pea plant is Pp. P (purple) is dominant to p (white). What is its phenotype?', c: ['Purple', 'White', 'Pale purple', 'Pp'], a: 0, hint: 'One dominant allele is enough to show.',
+          more: [{ q: 'Which genotype is homozygous recessive?', c: ['pp', 'PP', 'Pp', 'P'], a: 0, hint: 'Two copies of the recessive allele.' },
+                 { q: 'Pp × Pp: what fraction of the offspring are predicted to be white?', c: ['1 in 4', '2 in 4', '3 in 4', 'None'], a: 0, hint: 'Only pp is white.' },
+                 { q: 'A gamete is haploid. That means it has…', c: ['one set of chromosomes', 'two sets of chromosomes', 'no chromosomes', 'four sets of chromosomes'], a: 0, hint: 'Half of diploid.' },
+                 { q: 'Which word describes the alleles an organism has, like Pp?', c: ['Genotype', 'Phenotype', 'Haploid', 'Chiasma'], a: 0, hint: 'Geno = genes. Pheno = what shows.' }] },
+        { sp: 'tidepup', kind: 'tidepup', name: 'Tidepup', at: [6, 15], crew: 'pip', topic: 'Cell division (review)',
+          intro: ['✊ Splash! I’m Tidepup. I started as one diploid zygote, like you.', 'Beat me and I’ll carry you across the sea. There’s an islet out there, and a whirlpool that goes all the way down.'],
+          joinLine: 'Hop on! Walk into the water and I’ll swim you anywhere.',
+          q: 'Mitosis makes two daughter cells that are…', c: ['diploid and identical to the parent', 'haploid and all different', 'haploid and identical', 'diploid and all different'], a: 0, hint: 'Mitosis is for growth and repair: exact copies.',
+          more: [{ q: 'Where do homologous chromosomes swap pieces during crossing over?', c: ['At a chiasma', 'At the cell wall', 'At the centrosome', 'In the cytoplasm'], a: 0, hint: 'The point where the chromatids cross.' },
+                 { q: 'A tetrad is…', c: ['a homologous pair, four chromatids together', 'four cells after meiosis', 'a type of allele', 'a Punnett grid'], a: 0, hint: 'Tetra = four: four chromatids.' },
+                 { q: 'Which step splits the cytoplasm at the very end of cell division?', c: ['Cytokinesis', 'Crossing over', 'Interphase', 'Fertilisation'], a: 0, hint: 'Cyto = cell, kinesis = movement.' }] }
+      ],
       props: [{ kind: 'microscope', at: [12, 4] }, { kind: 'bush', at: [26, 9] }, { kind: 'peas', at: [20, 9] }, { kind: 'peas', at: [21, 9] }, { kind: 'peas', at: [22, 9] }, { kind: 'peas', at: [19, 13] }, { kind: 'peas', at: [20, 13] }, { kind: 'peas', at: [22, 13] }, { kind: 'peas', at: [23, 13] }],
       things: [
         { id: 'gardensign', at: [19, 11], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Flower colour: P (purple) is dominant to p (white).', 'Scribbled underneath: “Last year 4 seeds from two purple parents gave 4 purple plants. Does that prove anything?”'] }
       ],
-      glass: [[4, 8], [27, 11], [11, 14], [22, 14], [16, 3]],
-      potions: [[7, 13]],
+      glass: [[4, 8], [27, 11], [11, 14], [22, 14], [16, 3], [22, 20], [25, 21]],
+      potions: [[7, 13], [24, 19]],
       missions: [
         { id: 'cross', kind: 'punnett', at: [23, 10], station: 'forge', crew: 'kenji', requires: 'Mitosis model', locked: ['The garden comes after the cell. Sort the phase cards inside the cell first.'],
           title: 'Cross two purple plants', p1: 'Pp', p2: 'Pp', key: { P: 'purple (dominant)', p: 'white (recessive)' },
@@ -58,7 +84,19 @@ window.VOYAGE = {
           prompt: 'A purple plant could be PP or Pp. Cross it with a white plant (pp). Here’s the grid if the purple parent is Pp.',
           hint: 'Parent 2 can only give p. So every box has a p from the side.',
           then: { q: 'The real offspring were about half white. What was the purple parent’s genotype?', c: ['Pp', 'PP', 'pp', 'You can’t tell from offspring'], a: 0, hint: 'A PP parent can only give P. Could white offspring appear then?' },
-          makes: 'Test cross grid' }
+          makes: 'Test cross grid' },
+        { id: 'seeds', kind: 'vocab', at: [26, 11], station: 'beacon', crew: 'kenji', requires: 'Mitosis model', locked: ['The garden comes after the cell. Sort the phase cards inside the cell first.'],
+          title: 'Label the seed packets', prompt: 'The gardener’s seed packets lost their labels. Tap a word, then the meaning that matches it.', topic: 'Genetics words',
+          pairs: [['dominant', 'An allele that shows even with only one copy'], ['recessive', 'An allele that only shows with two copies'], ['genotype', 'The alleles an organism has, like Pp'],
+                  ['phenotype', 'The trait you can see, like purple flowers'], ['haploid', 'One set of chromosomes, like a gamete'], ['diploid', 'Two sets of chromosomes, like a body cell'],
+                  ['crossing over', 'Homologous chromosomes swap pieces in meiosis']],
+          hint: 'Clue words: shows, only with two, alleles, see, one set, two sets, swap.',
+          makes: 'Seed packets' },
+        { id: 'breeder', kind: 'punnett', at: [18, 12], station: 'forge', crew: 'kenji', requires: 'Mitosis model', locked: ['The garden comes after the cell. Sort the phase cards inside the cell first.'],
+          title: 'Pea breeder’s challenge', hint: 'Each box takes the allele above it and the allele beside it. Dominant allele first.',
+          key: { P: 'purple', p: 'white' },
+          crosses: [{ p1: 'PP', p2: 'pp' }, { p1: 'Pp', p2: 'pp' }, { p1: 'Pp', p2: 'Pp' }, { p1: 'pp', p2: 'Pp' }],
+          makes: 'Breeder’s badge' }
       ],
       stops: [
         { id: 'ratios', requires: 'Mitosis model', at: [19, 9], title: 'Logbook stop: prediction vs reality', minSeconds: 30, minChars: 60,
@@ -71,9 +109,27 @@ window.VOYAGE = {
         { name: 'Frequency Phantom', requires: 'Mitosis model', kind: 'cellblob', at: [25, 8], crew: 'kenji', tier: 3, intro: ["The Frequency Phantom. Every winter the white-furred hares survive and the brown ones don’t.", "Watch what happens to my numbers. And watch out: I’m the toughest thing in this garden."], more: [{q:  "Pp × Pp predicts 1 white in 4. A family of four has no white offspring. Why isn’t that surprising?", c:  ["Small samples often miss the predicted ratio", "The grid must be wrong", "The white allele disappeared", "One parent must be PP"], a:  0, hint:  "Think of tossing a coin only four times."}, {q:  "Why does a Punnett grid give probabilities, not exact counts?", c:  ["Each offspring is a separate chance event, like a coin toss", "Grids are only rough drawings", "Alleles change every generation", "Only half of the gametes have DNA"], a:  0, hint:  "Each fertilisation is a new toss."}, {q:  "Which gets closest to exactly half heads?", c:  ["1000 coin tosses", "10 coin tosses", "4 coin tosses", "1 coin toss"], a:  0, hint:  "Bigger samples get closer to the prediction."}], q: 'If one phenotype survives better each generation, what happens to its allele frequency?', c: ['It rises', 'It falls', 'It stays exactly the same', 'It drops to zero'], a: 0, hint: 'Survivors pass their alleles on.' }
       ],
       doors: [
+        { id: 'whirl', at: [17, 21], out: [17, 20], enter: 'grotto', look: 'whirlpool', swim: true, name: 'the whirlpool', crew: 'pip' },
         { id: 'lab-door', at: [9, 5], out: [9, 6], enter: 'lab', look: 'none', name: 'the Shrink Lab', after: true, crew: 'kenji', locked: 'Lab rules: clear the monsters out here first.' }
       ],
       rooms: {
+        grotto: {
+          name: 'the underwater grotto', map: 'grotto', theme: 'reef', start: [10, 11],
+          enterLine: 'Bubbles everywhere! We’re on the sea floor. Two cell monsters live down here: beat them for bonus sea glass.', enterCrew: 'pip',
+          glass: [[3, 3], [18, 2], [4, 10], [17, 9]],
+          things: [{ id: 'clam', at: [11, 2], look: 'goldchest', name: 'Giant clam', chest: true, glass: 4, lines: ['A giant clam, slowly opening…'], opened: ['Four pieces of sea glass inside!'] }],
+          fog: [
+            { name: 'Mitosis Mussel', bonus: true, kind: 'crab', at: [6, 5], crew: 'pip', tier: 2, intro: ['I split, and split, and split again. Every copy of me is diploid and identical.', 'Know how? Prove it.'],
+              q: 'In which phase of mitosis do the chromosomes line up across the middle of the cell?', c: ['Metaphase', 'Prophase', 'Anaphase', 'Telophase'], a: 0, hint: 'M for middle.',
+              more: [{ q: 'In which phase are the sister chromatids pulled to opposite poles?', c: ['Anaphase', 'Metaphase', 'Prophase', 'Interphase'], a: 0, hint: 'A for apart.' },
+                     { q: 'What is mitosis for?', c: ['Growth and repair', 'Making gametes', 'Crossing over', 'Making haploid cells'], a: 0, hint: 'New cells the same as the old ones.' }] },
+            { name: 'Gamete Jelly', bonus: true, kind: 'jelly', at: [15, 7], crew: 'pip', tier: 2, intro: ['I drift about with only one set of chromosomes.', 'Haploid, and proud of it.'],
+              q: 'Two haploid gametes join. What do they make?', c: ['A diploid zygote', 'A haploid zygote', 'Four gametes', 'A tetrad'], a: 0, hint: 'One set + one set = two sets.',
+              more: [{ q: 'Why are the four gametes from one meiosis all different?', c: ['Crossing over and the way the pairs separate', 'Mitosis makes mistakes', 'They lose all their DNA', 'They are all identical'], a: 0, hint: 'Swapping pieces, then shuffling the pairs.' },
+                     { q: 'A human body cell has 46 chromosomes. How many does a human gamete have?', c: ['23', '46', '92', '12'], a: 0, hint: 'Haploid: half.' }] }
+          ],
+          doors: [{ id: 'grotto-up', at: [10, 12], exit: true, look: 'whirlpool', name: 'the whirlpool back up' }]
+        },
         lab: {
           name: 'the Shrink Lab', map: 'room', start: [6, 8],
           enterLine: 'That’s the shrink microscope. Stand in front of the stage and step on.', enterCrew: 'mira',
