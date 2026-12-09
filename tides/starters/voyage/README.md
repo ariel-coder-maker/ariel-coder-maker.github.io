@@ -33,7 +33,7 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 - **Battles:** turn by turn. Right answers knock bars off the monster; wrong ones hurt Fizz, then hearts. No fights until you have Fizz
   (on islands with a `pal`). Each monster first **talks** (`intro: [lines]`: who it is, what it does, why it's here), then asks only
   **its own** questions: `q` first, then `more: [{ q, c, a, hint }]`. `tier` 1, 2 or 3 sets its HP (2, 3, 4; boss 5) and XP (10 per tier,
-  boss 30). XP also levels Fizz up (`SAVE.fxp`, kept across islands): each level adds one bar of HP. Older islands without `more` still
+  boss 30). XP also levels Fizz up (`SAVE.fxp`, kept across islands; see Stat battles below). Older islands without `more` still
   borrow other monsters' questions, and `story` still works as a one-line intro. `drops` may be one piece id or a list; a gold ◆ shows
   over a monster still holding something you need, and its intro says so. `tools/check_course.js` errors if two monsters ask the same
   question. Every monster beaten goes to the Google Form with how many wrong tries it took. Spark potions (`potions: [[x, y]]`) heal.
@@ -61,7 +61,10 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 - **Teacher-code gate:** the dungeon entrance stays locked until the teacher gives the class the code.
 - **Dungeon:** an indoor map of three rooms. Lock doors open with something in the backpack. The boss waits in the last room.
 - **Boss:** appears when the reading, every mission and stop, and all the fog (outside and in) are done.
-- Running out of hearts sends you back to the start of the island but keeps everything you collected and made.
+- Running out of hearts sends you back to the pier (or to the entrance of the dungeon or house you were in) with full hearts. Nothing is lost: beaten monsters stay beaten, and everything collected and made is kept. Progress autosaves every few seconds and whenever a monster is beaten or a mission done, so a reload carries on too, in the same room.
+- **Last chance:** at zero hearts the game asks one question from the island. Right = keep going from that spot with one heart; wrong = back to the checkpoint. Once per life.
+- **Accuracy:** every answer click counts, right or wrong, per topic. A topic is the room a question belongs to (each Gut Tower floor), or `topic: '…'` on the question. It rides in the result code; teacher.html shows each student's accuracy and weakest topic, the class's trouble areas worst first, and the most-missed questions. The Google Form gets an ACCURACY row when an island is cleared.
+- **Save code:** 💾 Save code (quest log or sea chart) gives a code that holds the whole course save. On another computer, open the sea chart, choose Load a save code and paste it. Nothing is overwritten: stars, items and answers merge.
 - Q quest log (with "My result code"), B backpack, M sea chart, R reading, P projector mode. Day and night drift by outdoors.
 - `?calm=1`, or the computer's reduced-motion setting, turns off drifting fog, fades and wobbles.
 
@@ -85,3 +88,17 @@ Positions are `[column, row]` on the map, counting from 0 at the top left. Put t
 - More templates (jungle, volcano, shipwreck), painted art through `art/manifest.js`.
 
 `window.__voyage` exposes the state and Grid Engine for automated tests.
+
+## Stat battles and the attack library (stage 2, Dec 2026)
+
+Once a student has Fizz, battles use real stats (`statsOf`). Pick an attack from the menu (click or tap), then
+answer. Right = the attack lands. Wrong = it misses; a wrong answer never costs health on its own. Then the monster
+swings back unless Fizz dodges (Evasion %). Faster than the monster = a chance to strike twice. Monsters sit below
+your level (tier 1 at 70%, tier 2 at 80%, tier 3 at 90%, boss at your level with 95% stats), and their health is set
+so a battle still takes about `foeHp` right answers. Knocked out = lose a heart, Fizz gets back up at half health.
+A win gives back 20% health; a spark potion heals 30%.
+
+`ATTACKS` in world.js is the shared attack library: name, kind (power, speed, magic, charge), and properties
+(`pow`, `pierce`, `twice`, `solo`, `store`, `drain`, `heal`). Each species lists what it learns and when, in
+`learns: [[id, level], ...]`; it starts with one attack and unlocks the rest as it levels. It knows at most 4 at a time (`known`); a new one with all 4 slots full waits in `pending` until the player picks an attack to forget, or skips it. To give a new creature
+its moves, add any new attacks to `ATTACKS` first, then list their ids in the species' `learns`.

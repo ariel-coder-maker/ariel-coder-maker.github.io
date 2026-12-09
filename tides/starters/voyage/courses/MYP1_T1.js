@@ -15,6 +15,22 @@ window.VOYAGE = {
   islands: [
     {
       id: 'L01', lessons: '4', uses: { 4: 'learning' }, name: 'Safety Harbour', map: 'harbour', pal: [6, 9],
+      // extra questions (Dillon, 9 Dec 2026): Star Trials and monsters without their own list draw from these
+      quiz: [
+        {"topic": "Lab safety", "q": "You spill a chemical on the bench. What do you do first?", "c": ["Tell the teacher straight away", "Wipe it with your sleeve", "Ignore it and carry on", "Smell it to see what it is"], "a": 0, "hint": "Adults deal with spills."},
+        {"topic": "Lab safety", "q": "Why do you tie long hair back in the lab?", "c": ["So it can’t catch fire or dip into chemicals", "So you look tidy", "So the teacher can see your face", "It makes you work faster"], "a": 0, "hint": "Think flames and beakers."},
+        {"topic": "Lab safety", "q": "A bottle has a hazard label with a flame on it. The chemical is…", "c": ["flammable: it catches fire easily", "safe to drink", "poisonous only to plants", "radioactive"], "a": 0, "hint": "Flame = fire."},
+        {"topic": "Lab safety", "q": "How should you smell a chemical if your teacher asks you to?", "c": ["Waft the air towards your nose with your hand", "Put your nose right over the beaker", "Breathe in deeply from the bottle", "Never, under any instructions"], "a": 0, "hint": "Move the air, not your nose."},
+        {"topic": "Lab safety", "q": "When should you wear goggles?", "c": ["Whenever chemicals, heat or glass are being used", "Only when the teacher is looking", "Only for fire", "Only at the end of the lesson"], "a": 0, "hint": "Eyes can’t be replaced."},
+        {"topic": "Controlled environment", "q": "Why do we keep conditions the same in an experiment?", "c": ["So the test is fair and the results can be trusted", "So it finishes faster", "So it looks neat", "So we use less equipment"], "a": 0, "hint": "A fair test changes only one thing."}
+      ],
+      challenges: [{ sp: 'gogglet', kind: 'gogglet', name: 'Gogglet', at: [8, 13], crew: 'pip', topic: 'Lab safety',
+        intro: ['✊ Halt! I’m Gogglet. Nobody gets past me without knowing the lab rules.', 'Beat me and I’ll join your crew. My goggles never come off.'],
+        joinLine: 'Goggles on, hair tied back. Let’s go explore!',
+        q: 'Why do we wear goggles in the lab?', c: ['To protect our eyes from splashes', 'To see the board better', 'To keep our hair tidy', 'Because they look cool'], a: 0, hint: 'Think about what could fly or splash into your face.',
+        more: [{ q: 'A hazard label on a bottle tells you…', c: ['how the chemical could harm you', 'how much the bottle costs', 'who made the bottle', 'what colour the liquid is'], a: 0, hint: 'Hazard means danger.' },
+               { q: 'Why is food never allowed in the lab?', c: ['It could get chemicals on it and be eaten', 'It makes the lab smell', 'Teachers want it for themselves', 'It attracts birds'], a: 0, hint: 'What could end up in your mouth?' },
+               { q: 'A lab is a controlled environment. That means…', c: ['conditions are kept steady so experiments are safe and fair', 'only teachers can go in', 'the doors are always locked', 'nobody is allowed to talk'], a: 0, hint: 'Controlled = kept the same, on purpose.' }] }],
       palQ: { q: 'Fizz wants to come into the lab with you. What does Fizz need to put on first?', c: ['Safety goggles', 'A hat', 'Sunglasses', 'Nothing'], a: 0, hint: 'Eyes are easy to hurt and hard to fix.' },
       start: [15, 17],
       brief: 'A laboratory is a controlled environment. Rules keep people safe and keep experiments fair. Goggles protect your eyes, long hair gets tied back, and food never comes into the lab. Hazard labels on bottles warn you how a chemical could harm you.',

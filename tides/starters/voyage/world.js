@@ -16,14 +16,14 @@
   if (!V) { document.body.innerHTML = '<main style="padding:24px"><h1>Course not found</h1><p>Check the ?course= part of the link.</p></main>'; return; }
 
   var params = new URLSearchParams(location.search);
-  var calm = params.get('calm') === '1' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var calm = params.get('calm') === '1';   // only when asked for: Windows "animation effects off" used to switch every battle effect off
   var quick = params.get('quick') === '1';            // teacher testing: timers wait 3 seconds instead of 30–60
   var unlockAll = params.get('unlock') === 'all';     // teacher testing: every island open on the sea chart
   var noCode = params.get('code') === 'off';          // homework links: skip the teacher-code gates
   var root = document.documentElement;
   if (calm) root.classList.add('calm');
   var SAVE_KEY = 'tides-voyage:' + V.id;
-  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things', 'potions'].forEach(function (k) { a[k] = a[k] || []; }); }
+  function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things', 'potions'].forEach(function (k) { a[k] = a[k] || []; }); a.challenges = [].concat(a.challenge || [], a.challenges || []); }
   V.islands.forEach(function (i) { norm(i); if (i.inside) norm(i.inside); if (i.rooms) for (var r in i.rooms) norm(i.rooms[r]); i.lessons = i.lessons || String(i.lesson || ''); });
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -52,6 +52,9 @@
       else if (kind === 'pop') tone(988, t, 0.09, 'sine', 0.06);
       else if (kind === 'hit') { tone(220, t, 0.12, 'square', 0.08); tone(147, t + 0.06, 0.16, 'square', 0.07); }
       else if (kind === 'ouch') { tone(330, t, 0.1, 'sawtooth', 0.06); tone(196, t + 0.09, 0.22, 'sawtooth', 0.06); }
+      else if (kind === 'zap') { [1400, 1800, 1200, 2000].forEach(function (f, i) { tone(f, t + i * 0.04, 0.06, 'square', 0.04); }); }
+      else if (kind === 'dash') { tone(600, t, 0.07, 'triangle', 0.08); tone(900, t + 0.05, 0.07, 'triangle', 0.08); }
+      else if (kind === 'charge') [262, 330, 392, 523, 659].forEach(function (f, i) { tone(f, t + i * 0.06, 0.1, 'sine', 0.06); });
       else if (kind === 'heal') [660, 880, 1175].forEach(function (f, i) { tone(f, t + i * 0.08, 0.2, 'sine', 0.07); });
       else if (kind === 'boom') {
         var n = AC.sampleRate * 0.8, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
@@ -67,15 +70,26 @@
     deep: { bpm: 92, mel: [69,0,72,0,71,0,69,0, 64,0,0,0,0,0,0,0, 74,0,72,0,71,0,69,0, 65,0,0,0,0,0,0,0, 68,0,71,0,74,0,72,71, 68,0,0,0,64,0,0,0, 69,0,72,76,75,76,72,69, 69,0,0,0,0,0,0,0],
            bass: [45,52,45,52, 45,52,45,52, 38,45,38,45, 38,45,38,45, 40,47,40,47, 40,47,40,47, 45,52,45,52, 45,52,45,52] }
   };
-  TUNES.battle = { bpm: 152, mel: [69,72,76,72,69,72,76,79, 77,76,74,72,74,76,72,0, 65,69,72,69,65,69,72,77, 76,74,72,71,72,74,71,0, 67,71,74,71,67,71,74,79, 77,76,74,76,77,79,81,0, 76,0,76,77,79,0,77,76, 75,0,71,0,68,0,64,0],
-    bass: [45,45,52,45, 45,45,52,45, 41,41,48,41, 41,41,48,41, 43,43,50,43, 43,43,50,43, 40,40,47,40, 40,40,47,40] };
+  /* Battle music (Dillon, 8 Dec 2026: intense). Driving eighth-note bass that jumps octaves, a drum kit (kick, snare,
+     hi-hat, all synthesised), and a faster tempo. Bosses get their own darker, faster track with a harsher lead.
+     roots = one bass note per bar of 8 eighths; drums = 8-step patterns, x = hit. */
+  TUNES.battle = { bpm: 172, lead: 'square', pump: true,
+    mel: [69,69,72,69,76,69,74,72, 69,69,72,69,77,76,74,72, 65,65,69,65,72,65,71,69, 67,67,71,67,74,72,71,67,
+          69,69,72,69,76,69,79,77, 76,74,72,74,76,77,79,81, 77,76,74,72,71,72,74,76, 75,0,71,0,68,0,64,0],
+    roots: [45, 45, 41, 43, 45, 45, 41, 40],
+    drums: { k: 'x...x.x.', s: '..x...x.', h: 'xxxxxxxx' } };
+  TUNES.boss = { bpm: 184, lead: 'sawtooth', pump: true,
+    mel: [62,62,74,62,73,62,72,71, 62,62,74,62,77,76,73,74, 65,65,77,65,76,65,74,73, 70,69,67,65,64,65,67,69,
+          62,62,74,62,73,62,72,71, 62,62,74,77,81,80,77,74, 82,81,77,74,81,80,76,73, 74,0,74,0,74,74,74,0],
+    roots: [38, 38, 41, 46, 38, 38, 46, 45],
+    drums: { k: 'x.xxx.xx', s: '..x...x.', h: 'xxxxxxxx' } };
   var mus = { on: false, step: 0, next: 0, timer: null, tune: null, gain: null };
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function music(on) {
     var want = on && !muted && !musicOff && !!island && !document.hidden;
     if (!want) { if (mus.timer) { clearInterval(mus.timer); mus.timer = null; } if (mus.gain) { try { mus.gain.gain.setTargetAtTime(0, AC.currentTime, 0.1); } catch (e) {} } return; }
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
-    var tune = TUNES[st.battle ? 'battle' : st.where && st.where !== 'o' && !(island.rooms && island.rooms[st.where]) ? 'deep' : 'sea'];
+    var tune = TUNES[st.battle ? (st.battle.boss ? 'boss' : 'battle') : st.where && st.where !== 'o' && !(island.rooms && island.rooms[st.where]) ? 'deep' : 'sea'];
     if (!mus.gain) { mus.gain = AC.createGain(); mus.gain.connect(AC.destination); }
     mus.gain.gain.setTargetAtTime(0.5, AC.currentTime, 0.2);
     if (mus.tune !== tune) { mus.tune = tune; mus.step = 0; mus.next = AC.currentTime + 0.1; }
@@ -85,11 +99,32 @@
       var t8 = 30 / mus.tune.bpm;   // one eighth note
       while (mus.next < AC.currentTime + 0.25) {
         var i = mus.step % mus.tune.mel.length, n = mus.tune.mel[i];
-        if (n) note(hz(n), mus.next, t8 * 0.9, 'square', 0.035);
-        if (i % 2 === 0) note(hz(mus.tune.bass[(i / 2) % mus.tune.bass.length]), mus.next, t8 * 1.8, 'triangle', 0.09);
+        var T = mus.tune;
+        if (n) note(hz(n), mus.next, t8 * 0.9, T.lead || 'square', T.lead === 'sawtooth' ? 0.028 : 0.035);
+        if (T.pump) {
+          var r = T.roots[Math.floor(i / 8) % T.roots.length];
+          note(hz(r + (i % 2 ? 12 : 0)), mus.next, t8 * 0.85, 'triangle', 0.13);
+          var j = i % 8;
+          if (T.drums.k[j] === 'x') drum('k', mus.next);
+          if (T.drums.s[j] === 'x') drum('s', mus.next);
+          if (T.drums.h[j] === 'x') drum('h', mus.next, j % 2 ? 0.025 : 0.045);
+        } else if (i % 2 === 0) note(hz(T.bass[(i / 2) % T.bass.length]), mus.next, t8 * 1.8, 'triangle', 0.09);
         mus.next += t8; mus.step++;
       }
     }, 80);
+  }
+  var NOISE = null;
+  function drum(kind, at, g) {
+    if (kind === 'k') {
+      var o = AC.createOscillator(), v = AC.createGain(); o.frequency.setValueAtTime(150, at); o.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+      v.gain.setValueAtTime(0.55, at); v.gain.exponentialRampToValueAtTime(0.001, at + 0.18); o.connect(v); v.connect(mus.gain); o.start(at); o.stop(at + 0.2); return;
+    }
+    if (!NOISE) { var n = AC.sampleRate * 0.25; NOISE = AC.createBuffer(1, n, AC.sampleRate); var d = NOISE.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+    var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g2 = AC.createGain(), len = kind === 's' ? 0.13 : 0.03;
+    s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = kind === 's' ? 1200 : 7000;
+    g2.gain.setValueAtTime(kind === 's' ? 0.22 : (g || 0.04), at); g2.gain.exponentialRampToValueAtTime(0.001, at + len);
+    s.connect(f); f.connect(g2); g2.connect(mus.gain); s.start(at); s.stop(at + len + 0.02);
+    if (kind === 's') { var o2 = AC.createOscillator(), v2 = AC.createGain(); o2.frequency.value = 190; v2.gain.setValueAtTime(0.12, at); v2.gain.exponentialRampToValueAtTime(0.001, at + 0.08); o2.connect(v2); v2.connect(mus.gain); o2.start(at); o2.stop(at + 0.1); }
   }
   function note(f, at, d, type, g) { var o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(0.0001, at); v.gain.linearRampToValueAtTime(g, at + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, at + d); o.connect(v); v.connect(mus.gain); o.start(at); o.stop(at + d + 0.05); }
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -99,10 +134,175 @@
      notes = typed answers from logbook stops, fb = play-test feedback. The CQ1 code carries all of it to the teacher page. */
   function blank() { return { d: {}, x: 0, g: 0, items: [], notes: {}, fb: {}, run: {} }; }
   var SAVE = (function () { var s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {} s = s || {}; var b = blank(); for (var k in b) if (s[k] == null) s[k] = b[k]; return s; })();
-  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true; } catch (e) { return false; } }
+  /* ---------- the crew: ONE per browser, shared by every island and every course on the site ----------
+     tides-profile = { pal: met Fizz, crew: { fizz: { sp, xp, form, evo: [lvl, lvl, lvl?], at } }, active }
+     Every creature belongs to a SPECIES with its own stat profile (Dillon, 8 Dec 2026: no stat tree to fill in).
+     Stats start low and grow by themselves each level: base + growth x (level - 1), so +1 HP a level for most.
+     Each evolution multiplies everything by 1.15. Evasion never goes above 25%.
+     Evolution levels are rolled once per creature: the 1st between 8 and 12, the 2nd between 18 and 24, the 3rd
+     (only species with three forms) between 38 and 42. XP to reach level L: 5 x L x (L - 1) in total, up to 100 (Dillon, 9 Dec 2026: slower).
+     A win gives more XP the higher the monster's level is next to your fighter's (foeXp). */
+  var PROF_KEY = 'tides-profile', MAX_LVL = 100, STATS = ['hp', 'str', 'def', 'spd', 'eva'];
+  var STAT_INFO = { hp: ['Health', 'hit points'], str: ['Strength', 'how hard it hits'], def: ['Defense', 'how little damage it takes'], spd: ['Speed', 'a chance to attack twice'], eva: ['Evasion', 'a chance to dodge'] };
+  var SPECIES = {
+    fizz: { type: 'Speed', forms: ['Fizz', 'Voltwisp', 'Stormcaller', 'Tempest Prime'],
+      blurb: 'A spark of static electricity that never sits still.',
+      base: { hp: 12, str: 3, def: 2, spd: 5, eva: 4 }, grow: { hp: 1, str: 0.5, def: 0.35, spd: 0.8, eva: 0.4 },
+      learns: [['spark_dash', 1], ['static_slam', 4], ['ion_beam', 8], ['capacitor_charge', 13], ['arc_flash', 20], ['superconductor', 30]] },
+    // ✊ challenge crewmates: beat one on its island and it joins you (Dillon, 8-9 Dec 2026)
+    peapod: { type: 'Defense', kind: 'peapod', forms: ['Podling', 'Podguard', 'Pod Titan'],
+      blurb: 'A pea pod that guards its seeds like treasure. Every pea inside is a little different.',
+      base: { hp: 14, str: 3, def: 4, spd: 2, eva: 2 }, grow: { hp: 1, str: 0.45, def: 0.6, spd: 0.3, eva: 0.2 },
+      learns: [['enzyme_bite', 1], ['photosynthesis', 5], ['osmosis_drain', 9], ['catalyst_boost', 14], ['exothermic_burst', 22], ['acid_splash', 30]] },
+    // swim: true = a water crewmate. With one in your crew you can walk into the sea and dive into whirlpools.
+    tidepup: { type: 'Health', kind: 'tidepup', swim: true, forms: ['Tidepup', 'Riptide', 'Maelstrom Warden'],
+      blurb: 'A seal pup made of seawater. With it in your crew you can swim across the sea and dive into whirlpools.',
+      base: { hp: 16, str: 3, def: 3, spd: 3, eva: 3 }, grow: { hp: 1.2, str: 0.45, def: 0.45, spd: 0.45, eva: 0.3 },
+      learns: [['bubble_barrage', 1], ['pressure_jet', 6], ['current_shield', 11], ['tidal_crash', 16], ['sound_wave', 24], ['refraction_ray', 32]] },
+    // one ✊ crewmate per island (Dillon, 9 Dec 2026: updates for every island)
+    gogglet: { type: 'Defense', kind: 'gogglet', forms: ['Gogglet', 'Lensguard', 'Visor Sentinel'],
+      blurb: 'Never seen without its goggles. Safety first, always, even in a battle.',
+      base: { hp: 14, str: 3, def: 4, spd: 2, eva: 3 }, grow: { hp: 1, str: 0.45, def: 0.6, spd: 0.3, eva: 0.25 },
+      learns: [['refraction_ray', 1], ['friction_guard', 5], ['momentum_ram', 10], ['sound_wave', 16], ['superconductor', 26], ['tidal_crash', 34]] },
+    enzymite: { type: 'Strength', kind: 'enzymite', forms: ['Enzymite', 'Catalyx', 'Lysozor'],
+      blurb: 'An enzyme with a perfectly shaped active site. It breaks big molecules into small ones.',
+      base: { hp: 12, str: 5, def: 2, spd: 3, eva: 2 }, grow: { hp: 1, str: 0.7, def: 0.3, spd: 0.4, eva: 0.2 },
+      learns: [['enzyme_bite', 1], ['acid_splash', 5], ['catalyst_boost', 10], ['osmosis_drain', 16], ['exothermic_burst', 24], ['photosynthesis', 32]] },
+    glowmote: { type: 'Evasion', kind: 'glowmote', forms: ['Glowmote', 'Neonflare', 'Radiant Argent'],
+      blurb: 'A puff of noble gas with a full outer shell. It hardly reacts to anything, so it is hard to hit.',
+      base: { hp: 11, str: 3, def: 2, spd: 4, eva: 6 }, grow: { hp: 1, str: 0.45, def: 0.3, spd: 0.5, eva: 0.4 },
+      learns: [['ion_beam', 1], ['refraction_ray', 6], ['capacitor_charge', 11], ['spark_dash', 16], ['superconductor', 24], ['arc_flash', 32]] },
+    rustling: { type: 'Strength', kind: 'rustling', forms: ['Rustling', 'Oxidrake', 'Galvanox'],
+      blurb: 'A little iron bot. Leave it in the rain and it rusts; coat it in zinc and it gets tougher.',
+      base: { hp: 13, str: 5, def: 3, spd: 2, eva: 1 }, grow: { hp: 1, str: 0.65, def: 0.45, spd: 0.3, eva: 0.15 },
+      learns: [['static_slam', 1], ['acid_splash', 6], ['friction_guard', 11], ['exothermic_burst', 16], ['momentum_ram', 24], ['arc_flash', 32]] },
+    taxbug: { type: 'Speed', kind: 'taxbug', forms: ['Taxbug', 'Phylumite', 'Kingdom Scarab'],
+      blurb: 'A beetle that sorts everything it meets: kingdom, phylum, class, all the way down to species.',
+      base: { hp: 12, str: 3, def: 3, spd: 5, eva: 3 }, grow: { hp: 1, str: 0.45, def: 0.4, spd: 0.75, eva: 0.3 },
+      learns: [['spark_dash', 1], ['enzyme_bite', 5], ['sound_wave', 10], ['catalyst_boost', 15], ['momentum_ram', 22], ['osmosis_drain', 30]] },
+    bondling: { type: 'Defense', kind: 'bondling', forms: ['Bondling', 'Ionclaw', 'Lattice Lord'],
+      blurb: 'A cation and an anion that will not let go of each other. Together they are very hard to break.',
+      base: { hp: 15, str: 3, def: 4, spd: 2, eva: 1 }, grow: { hp: 1.1, str: 0.45, def: 0.65, spd: 0.25, eva: 0.15 },
+      learns: [['ion_beam', 1], ['capacitor_charge', 6], ['static_slam', 10], ['acid_splash', 16], ['superconductor', 24], ['exothermic_burst', 32]] },
+    boing: { type: 'Speed', kind: 'boing', forms: ['Boing', 'Coilback', 'Tensionator'],
+      blurb: 'A spring that obeys Hooke’s law: the further you stretch it, the harder it snaps back.',
+      base: { hp: 12, str: 4, def: 2, spd: 5, eva: 3 }, grow: { hp: 1, str: 0.5, def: 0.3, spd: 0.7, eva: 0.3 },
+      learns: [['momentum_ram', 1], ['sound_wave', 5], ['friction_guard', 10], ['refraction_ray', 16], ['tidal_crash', 24], ['arc_flash', 32]] }
+  };
+  /* ---------- the attack library (Dillon, 8 Dec 2026) ----------
+     Every attack any creature can learn. A species lists the ones it learns and the level each unlocks (learns:
+     [[id, level], …]); it starts with one. kind sets the icon and animation: power, speed, magic, charge.
+       pow    damage multiplier on Strength          pierce  share of the monster's Defense ignored (0 to 1)
+       twice  extra chance to strike twice           solo    never strikes twice
+       store  stores energy: guards this turn, next attack x2.5
+       drain  heals the attacker by this share of the damage   heal  heals this share of max Health, no damage
+     New creatures pick from this list; add an attack here first, then add its id to a species' learns. */
+  var ATTACKS = {
+    spark_dash:       { name: 'Spark Dash', kind: 'speed', pow: 0.9, twice: 0.3, science: 'electricity', blurb: 'Fast as a current: a good chance to strike twice.' },
+    static_slam:      { name: 'Static Slam', kind: 'power', pow: 1.3, solo: true, science: 'electricity', blurb: 'A big jolt of built-up static charge. Hits hard, never twice.' },
+    ion_beam:         { name: 'Ion Beam', kind: 'magic', pow: 1, pierce: 1, science: 'electricity', blurb: 'Charged particles pass straight through armour: ignores Defense.' },
+    capacitor_charge: { name: 'Capacitor Charge', kind: 'charge', store: true, science: 'electricity', blurb: 'Stores energy: guards this turn, then the next attack hits 2.5 times as hard.' },
+    arc_flash:        { name: 'Arc Flash', kind: 'power', pow: 1.6, solo: true, science: 'electricity', blurb: 'Current jumps through the air in a blinding arc.' },
+    superconductor:   { name: 'Superconductor', kind: 'magic', pow: 1.25, pierce: 1, science: 'electricity', blurb: 'Zero resistance: all the energy reaches the target.' },
+    acid_splash:      { name: 'Acid Splash', kind: 'magic', pow: 1.1, pierce: 0.5, science: 'chemistry', blurb: 'A low-pH splash that eats through half the armour.' },
+    exothermic_burst: { name: 'Exothermic Burst', kind: 'power', pow: 1.45, solo: true, science: 'chemistry', blurb: 'A reaction that releases its energy as heat, all at once.' },
+    catalyst_boost:   { name: 'Catalyst Boost', kind: 'charge', store: true, science: 'chemistry', blurb: 'Speeds the next reaction up: guards now, next attack 2.5 times as hard.' },
+    enzyme_bite:      { name: 'Enzyme Bite', kind: 'power', pow: 1.2, drain: 0.3, science: 'biology', blurb: 'Breaks the target down and absorbs some of it: heals 30% of the damage.' },
+    photosynthesis:   { name: 'Photosynthesis', kind: 'charge', heal: 0.3, science: 'biology', blurb: 'Turns light into stored energy: heals 30% of Health.' },
+    osmosis_drain:    { name: 'Osmosis Drain', kind: 'magic', pow: 0.8, pierce: 1, drain: 0.5, science: 'biology', blurb: 'Water moves across, and so does energy: heals half the damage.' },
+    momentum_ram:     { name: 'Momentum Ram', kind: 'power', pow: 1.4, solo: true, science: 'physics', blurb: 'Mass times velocity: the heavier the hit, the harder it lands.' },
+    sound_wave:       { name: 'Sound Wave', kind: 'speed', pow: 0.8, twice: 0.45, science: 'physics', blurb: 'Vibrations travel fast: a big chance to strike twice.' },
+    refraction_ray:   { name: 'Refraction Ray', kind: 'magic', pow: 1.05, pierce: 0.75, science: 'physics', blurb: 'Light bends round the armour and finds a gap.' },
+    bubble_barrage:   { name: 'Bubble Barrage', kind: 'speed', pow: 0.75, twice: 0.5, science: 'physics', blurb: 'A stream of bubbles: half the time it strikes twice.' },
+    pressure_jet:     { name: 'Pressure Jet', kind: 'magic', pow: 1, pierce: 0.8, science: 'physics', blurb: 'Water under pressure cuts through most of the armour.' },
+    current_shield:   { name: 'Current Shield', kind: 'charge', store: true, science: 'physics', blurb: 'Swirls water round itself: guards now, next attack 2.5 times as hard.' },
+    tidal_crash:      { name: 'Tidal Crash', kind: 'power', pow: 1.5, solo: true, science: 'physics', blurb: 'A whole wave of moving water lands at once.' },
+    friction_guard:   { name: 'Friction Guard', kind: 'charge', store: true, science: 'physics', blurb: 'Digs in and builds up force: guards now, next attack 2.5 times as hard.' }
+  };
+  var KIND_ICON = { power: '💥', speed: '⚡', magic: '✨', charge: '🔋' };
+  /* At most 4 attacks known at once (Dillon, 8 Dec 2026). m.known = the 4 (or fewer) it can use. A new attack with
+     all 4 slots full waits in m.pending until the player picks one to forget, or skips it (learnPrompt). */
+  var MAX_MOVES = 4;
+  function knownOf(id) {
+    var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, L = lvlOf(m.xp);
+    if (!m.known) { m.known = S.learns.filter(function (x) { return x[1] <= L; }).map(function (x) { return x[0]; }).slice(-MAX_MOVES); m.pending = []; }
+    m.pending = m.pending || [];
+    return m.known;
+  }
+  // all = the species' whole list (profile page); otherwise only the attacks it knows now
+  function movesOf(id, all) {
+    var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, L = lvlOf(m.xp), K = knownOf(id);
+    if (!all) return K.map(function (k) { var at = (S.learns.filter(function (x) { return x[0] === k; })[0] || [k, 1])[1]; return { id: k, at: at, a: ATTACKS[k], open: true }; });
+    return S.learns.map(function (x) { return { id: x[0], at: x[1], a: ATTACKS[x[0]], open: x[1] <= L, known: K.indexOf(x[0]) >= 0 }; });
+  }
+  function learnPrompt(id, after) {
+    var m = mon(id), K = knownOf(id), nu = m.pending[0];
+    if (!nu || !ATTACKS[nu]) { m.pending = []; persist(); return after && after(); }
+    if (K.indexOf(nu) >= 0) { m.pending.shift(); persist(); return learnPrompt(id, after); }
+    if (K.length < MAX_MOVES) { K.push(nu); m.pending.shift(); persist(); toast(monName(id) + ' learned ' + ATTACKS[nu].name + '!'); return learnPrompt(id, after); }
+    var A = ATTACKS[nu];
+    open('<span class="tag">New attack</span><h2>' + esc(monName(id)) + ' wants to learn ' + esc(A.name) + '</h2>' +
+      '<p><span aria-hidden="true">' + KIND_ICON[A.kind] + '</span> <b>' + esc(A.name) + '</b>: ' + esc(A.blurb) + '</p>' +
+      '<p>It already knows 4 attacks. Choose one to forget, or keep the ones it has.</p>' +
+      '<div class="choices">' + K.map(function (k, i) { var B = ATTACKS[k]; return '<button class="choice" data-i="' + i + '"><span aria-hidden="true">' + KIND_ICON[B.kind] + '</span> Forget <b>' + esc(B.name) + '</b> <span class="muted small">' + esc(B.blurb) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="row"><button class="btn ghost" id="skipLearn">Don’t learn ' + esc(A.name) + '</button></div>');
+    say(monName(id) + ' wants to learn ' + A.name + '. Choose an attack to forget, or skip.');
+    $$('#sheet .choice[data-i]').forEach(function (b) {
+      b.onclick = function () { var old = ATTACKS[K[+b.dataset.i]].name; K[+b.dataset.i] = nu; m.pending.shift(); persist(); close(); toast(monName(id) + ' forgot ' + old + ' and learned ' + A.name + '!'); learnPrompt(id, after); };
+    });
+    $('#skipLearn').onclick = function () { m.pending.shift(); persist(); close(); toast(monName(id) + ' did not learn ' + A.name + '.'); learnPrompt(id, after); };
+  }
+  /* Wild monsters and bosses use one shared profile, levelled to sit BELOW your crewmate (Dillon, 8 Dec 2026):
+     tier 1 at 70% of your level, tier 2 at 80%, tier 3 at 90%, a boss at your level with 95% stats. */
+  var WILD = { base: { hp: 10, str: 3, def: 2, spd: 3, eva: 0 }, grow: { hp: 1, str: 0.45, def: 0.4, spd: 0.6, eva: 0 } };
+  function lvlOf(xp) { var l = 1; while (l < MAX_LVL && xp >= 5 * (l + 1) * l) l++; return l; }
+  function xpFor(l) { return 5 * l * (l - 1); }
+  function rollEvo(sp) { var r = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }; var e = [r(8, 12), r(18, 24)]; if ((SPECIES[sp] || SPECIES.fizz).forms.length > 3) e.push(r(38, 42)); return e; }
+  function blankMon(sp, lvl) { sp = sp || 'fizz'; return { sp: sp, xp: xpFor(lvl || 1), form: 0, evo: rollEvo(sp) }; }
+  var PROF = (function () {
+    var p = null; try { p = JSON.parse(localStorage.getItem(PROF_KEY)); } catch (e) {}
+    p = p || { pal: false, crew: {}, active: 'fizz' }; p.crew = p.crew || {};
+    var f = p.crew.fizz = p.crew.fizz || blankMon('fizz');
+    if (!p.xv) { Object.keys(p.crew).forEach(function (k) { p.crew[k].xp = Math.round((p.crew[k].xp || 0) * 5 / 3); }); p.xv = 2; }   // old 3L(L-1) curve: keep every level
+    if (!f.sp) { f.sp = 'fizz'; f.form = f.form || 0; f.evo = f.evo || rollEvo('fizz'); delete f.pts; delete f.st; }   // from the first stat-tree build
+    // first time: pick up Fizz from any island save already on this browser
+    if (!p.seeded) { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('tides-voyage:') === 0) { var o = JSON.parse(localStorage.getItem(k)) || {}; if (o.pal) p.pal = true; if ((o.fxp || 0) > f.xp) f.xp = o.fxp; } } } catch (e) {} p.seeded = true; }
+    return p;
+  })();
+  function mon(id) { return PROF.crew[id || 'fizz'] = PROF.crew[id || 'fizz'] || blankMon(id); }
+  function statsOf(id) {
+    var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, L = lvlOf(m.xp), boost = Math.pow(1.15, m.form || 0), o = { lvl: L };
+    STATS.forEach(function (k) { o[k] = Math.floor((S.base[k] + S.grow[k] * (L - 1)) * boost); });
+    o.eva = Math.min(25, o.eva); return o;
+  }
+  /* the crew: Fizz plus every ✊ challenge crewmate won. PROF.active = who fights. Each has its own health this island. */
+  function spOf(id) { return SPECIES[mon(id).sp] || SPECIES.fizz; }
+  function kindOf(id) { return spOf(id).kind || 'fizz'; }
+  function owned(id) { return id === 'fizz' ? !!SAVE.pal : !!(PROF.crew[id] && PROF.crew[id].own); }
+  function crewIds() { return Object.keys(PROF.crew).filter(owned); }
+  function fighter() { return owned(PROF.active) ? PROF.active : 'fizz'; }
+  function swimmer() { return crewIds().filter(function (c) { return spOf(c).swim; })[0]; }
+  function canSwim() { return !!SAVE.pal && !!swimmer(); }
+  function swimOn() {   // a water crewmate just joined: open the water on this map straight away
+    if (!scene || !scene.layer || scene.indoor) return;
+    scene.layer.forEachTile(function (t) { if (t.index === 0 || t.index === 1) t.properties = { ge_collide: false }; });
+    setTimeout(function () { toast('You can swim now! Walk into the water and ' + monName(swimmer()) + ' carries you.'); }, 1200);
+  }
+  function hpOf(id) { if (id === 'fizz') return st.fizz; st.hp = st.hp || {}; var mx = statsOf(id).hp; if (st.hp[id] == null || st.hp[id] > mx) st.hp[id] = mx; return st.hp[id]; }
+  function setHp(id, v) { if (id === 'fizz') st.fizz = v; else { st.hp = st.hp || {}; st.hp[id] = v; } }
+  function formName(id) { var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz; return S.forms[Math.min(m.form || 0, S.forms.length - 1)]; }
+  function monName(id) { return mon(id).nick || formName(id); }   // a name the student chose, else the species form
+  function cleanName(t) { return String(t || '').replace(/[<>"&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
+  if (!SAVE.xv) { SAVE.fxp = Math.round((SAVE.fxp || 0) * 5 / 3); SAVE.xv = 2; }
+  SAVE.pal = SAVE.pal || PROF.pal; SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
+  function persist() {
+    PROF.pal = PROF.pal || !!SAVE.pal; mon('fizz').xp = Math.max(mon('fizz').xp, SAVE.fxp || 0);
+    if (typeof cloudDirty !== 'undefined') cloudDirty = true;
+    try { localStorage.setItem(PROF_KEY, JSON.stringify(PROF)); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true; } catch (e) { return false; }
+  }
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   function makeCode() {
-    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, d: SAVE.d, x: SAVE.x, g: SAVE.g, i: SAVE.items, n: SAVE.notes, f: SAVE.fb, t: new Date().toISOString().slice(0, 10) })));
+    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, d: SAVE.d, x: SAVE.x, g: SAVE.g, i: SAVE.items, n: SAVE.notes, f: SAVE.fb, a: SAVE.acc || {}, m: SAVE.qm || {}, t: new Date().toISOString().slice(0, 10) })));
     return 'CQ1-' + body + '-' + hash('cq|' + body);
   }
   function codeBox() {
@@ -112,10 +312,138 @@
     var b = $('#copy'); if (!b) return;
     b.onclick = function () { var c = $('#code'); c.select(); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(null, function () { document.execCommand('copy'); }); b.textContent = 'Copied'; };
   }
+  /* Save code (CS1): the whole save for this course, so a student can carry on on another device or browser.
+     Paste it into "Load a save code" on the sea chart. It merges: the best stars, every item and answer, the latest island runs. */
+  function makeSaveCode() {
+    saveRun();
+    var body = btoa(encodeURIComponent(JSON.stringify({ c: V.id, s: SAVE, p: PROF })));
+    return 'CS1-' + body + '-' + hash('cs|' + body);
+  }
+  function loadSaveCode(code) {
+    var m = /^CS1-([A-Za-z0-9+/=]+)-([0-9a-z]+)$/.exec(String(code).replace(/\s+/g, ''));
+    if (!m || hash('cs|' + m[1]) !== m[2]) return 'That isn’t a whole save code. Copy all of it, from CS1- to the end.';
+    var data; try { data = JSON.parse(decodeURIComponent(atob(m[1]))); } catch (e) { return 'That code is damaged. Copy it again.'; }
+    if (data.c !== V.id) return 'That code is for a different course.';
+    mergeIn(data.s, data.p);
+    // the island open right now picks up the loaded run at once, so the next autosave can't overwrite it
+    if (island && SAVE.run[island.id] && scene) { st = resumeRun(SAVE.run[island.id]); scene.scene.restart(); }
+    return '';
+  }
+  // merge another copy of this course's save (and the character) into this browser's: keep the best of both
+  function mergeIn(S, Pr) {
+    S = S || {};
+    if (S.fxp && !S.xv) S.fxp = Math.round(S.fxp * 5 / 3);   // saved before the slower level curve
+    if (Pr && Pr.crew && !Pr.xv) Object.keys(Pr.crew).forEach(function (k) { Pr.crew[k].xp = Math.round((Pr.crew[k].xp || 0) * 5 / 3); });
+    Object.keys(S.d || {}).forEach(function (k) { SAVE.d[k] = Math.max(SAVE.d[k] || 0, S.d[k]); });
+    ['x', 'g', 'fxp', 'sp'].forEach(function (k) { SAVE[k] = Math.max(SAVE[k] || 0, S[k] || 0); });
+    (S.items || []).forEach(function (i) { if (SAVE.items.indexOf(i) < 0) SAVE.items.push(i); });
+    // answer accuracy per island and topic: keep the bigger tally of each (both copies only ever count up)
+    SAVE.acc = SAVE.acc || {}; Object.keys(S.acc || {}).forEach(function (i) { var A = SAVE.acc[i] = SAVE.acc[i] || {}; Object.keys(S.acc[i]).forEach(function (t) { var a = A[t] || [0, 0], b = S.acc[i][t]; A[t] = [Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }); });
+    SAVE.qm = SAVE.qm || {}; Object.keys(S.qm || {}).forEach(function (k) { SAVE.qm[k] = Math.max(SAVE.qm[k] || 0, S.qm[k]); });
+    ['notes', 'fb'].forEach(function (k) { SAVE[k] = SAVE[k] || {}; for (var j in (S[k] || {})) SAVE[k][j] = S[k][j]; });
+    // an island in progress: keep whichever copy got further (a cleared island has no run left to keep)
+    var far = function (r) { return r ? Object.keys(r.beaten || {}).length + Object.keys(r.done || {}).length + Object.keys(r.got || {}).length + (r.bag || []).length : -1; };
+    SAVE.run = SAVE.run || {};
+    Object.keys(S.run || {}).forEach(function (j) { if (!(SAVE.d[j] > 0 && !SAVE.run[j]) && far(S.run[j]) > far(SAVE.run[j])) SAVE.run[j] = S.run[j]; });
+    if (S.pal) SAVE.pal = S.pal; if (S.name && !SAVE.name) SAVE.name = S.name;
+    // the character: keep whichever copy is further along
+    if (Pr && Pr.crew) Object.keys(Pr.crew).forEach(function (id) { var a = Pr.crew[id]; if (!PROF.crew[id] || (a.xp || 0) > PROF.crew[id].xp) PROF.crew[id] = a; });
+    if (Pr && Pr.pal) PROF.pal = true;
+    SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
+    persist();
+  }
+
+  /* ---------- class saves: GAME PIN + class nickname (Dillon, 9 Dec 2026) ----------
+     window.VOYAGE_CLOUD (courses/_shared.js) is the teacher's Apps Script web app (tools/cloud/Code.gs). The game PIN
+     picks the class; each class has its own spreadsheet in the teacher's account with every student's save point
+     (carried to new islands and terms) and every answer picked, right or wrong. No game PIN = nothing saved online,
+     and nothing goes to the old Google Form either. Empty VOYAGE_CLOUD = the old Form behaviour.
+     Signing in merges the online copy with this browser's (best of both), so any laptop carries on where the last
+     one stopped. Saves go up at most every 90 s while something changed, at once when an island is cleared, and
+     when the tab closes. No real names, no emails: the nickname is the class nickname; the PIN is stored hashed. */
+  var CLOUD = window.VOYAGE_CLOUD || '', LOGIN_KEY = 'tides-login', cloudDirty = false, cloudBusy = false, cloudState = '';
+  var WHO = (function () { try { var w = JSON.parse(localStorage.getItem(LOGIN_KEY)); return w && w.gpin ? w : null; } catch (e) { return null; } })();   // old nickname+PIN logins don't count
+  // every answer picked waits here (kept across reloads) until the next save takes it to the class spreadsheet
+  var ANS_KEY = 'tides-answers', ANSQ = (function () { try { return JSON.parse(localStorage.getItem(ANS_KEY)) || []; } catch (e) { return []; } })();
+  function logAnswer(row) {
+    if (!CLOUD || !WHO) return;
+    row.t = new Date().toISOString(); row.island = row.island || (island ? island.name + ' (lesson ' + island.lessons + ')' : '');
+    ANSQ.push(row); if (ANSQ.length > 1500) ANSQ.splice(0, ANSQ.length - 1500);
+    try { localStorage.setItem(ANS_KEY, JSON.stringify(ANSQ)); } catch (e) {}
+    cloudDirty = true;
+  }
+  var sentN = 0;
+  function cloudBody(a) { sentN = a === 'save' ? Math.min(ANSQ.length, 400) : 0; return JSON.stringify({ a: a, name: WHO.name, gpin: WHO.gpin, course: V.id, save: a === 'save' ? SAVE : undefined, profile: a === 'save' ? PROF : undefined, answers: a === 'save' ? ANSQ.slice(0, sentN) : undefined }); }
+  function answersSent(n) { ANSQ.splice(0, n); try { localStorage.setItem(ANS_KEY, JSON.stringify(ANSQ)); } catch (e) {} if (ANSQ.length) cloudDirty = true; }
+  function cloudCall(a) { return fetch(CLOUD, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: cloudBody(a) }).then(function (r) { return r.json(); }); }
+  function cloudMark(s) { cloudState = s; var el = $('#cloud'); if (el) { el.hidden = !CLOUD || !WHO; el.textContent = '☁ ' + (WHO ? (WHO.cls ? WHO.cls + ' · ' : '') + WHO.name + ' · ' : '') + s; el.className = 'cloud ' + (s === 'saved' ? 'ok' : s === 'offline' ? 'bad' : ''); } }
+  function cloudPush(force) {
+    if (!CLOUD || !WHO) return;
+    if (!force && !cloudDirty) return;
+    if (cloudBusy) { cloudDirty = true; return; }
+    cloudDirty = false; cloudBusy = true; cloudMark('saving…');
+    var n = 0; cloudCall('save').then(function (r) { cloudBusy = false; if (r && r.ok) { answersSent(r.got || 0); cloudMark('saved'); } else { cloudDirty = true; cloudMark(r && r.err === 'gpin' ? 'game PIN changed: sign in again' : 'offline'); } },
+      function () { cloudBusy = false; cloudDirty = true; cloudMark('offline'); });
+  }
+  setInterval(function () { cloudPush(false); }, 90000);
+  window.addEventListener('pagehide', function () {
+    if (!CLOUD || !WHO || !cloudDirty || !navigator.sendBeacon) return;
+    try { if (navigator.sendBeacon(CLOUD, new Blob([cloudBody('save')], { type: 'text/plain;charset=utf-8' }))) { answersSent(sentN); cloudDirty = false; } } catch (e) {}
+  });
+  function signIn(after) {
+    open('<span class="tag">Join your class</span><h2>Type your game PIN</h2>' +
+      '<p>Your teacher gives your class a <b>game PIN</b>. With it, your progress and answers save for your teacher, and every laptop carries on where you left off, island after island.</p>' +
+      '<div class="signin"><label for="inPin"><b>Game PIN</b></label><input id="inPin" name="gamepin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" class="pin">' +
+      '<label for="inName"><b>Class nickname</b></label><input id="inName" name="crewname" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" value="' + esc(SAVE.name || '') + '"></div>' +
+      '<p id="inMsg" class="bad" aria-live="polite"></p>' +
+      '<div class="row"><button class="btn" id="inGo">Join</button><button class="btn ghost" id="inSkip">Play without a game PIN</button></div>' +
+      '<p class="muted small">Without a game PIN you can still play, but nothing is saved for your teacher and progress stays on this computer only.</p>');
+    var go = function () {
+      var p = $('#inPin').value.replace(/\D/g, ''), n = $('#inName').value.trim();
+      if (!/^\d{6}$/.test(p)) { $('#inMsg').textContent = 'The game PIN is 6 numbers. Ask your teacher for it.'; return; }
+      if (n.length < 2) { $('#inMsg').textContent = 'Type your class nickname too.'; return; }
+      $('#inGo').disabled = true; $('#inMsg').className = 'muted'; $('#inMsg').textContent = 'Joining…';
+      WHO = { name: n, gpin: p };
+      cloudCall('load').then(function (r) {
+        $('#inGo').disabled = false; $('#inMsg').className = 'bad';
+        if (!r || !r.ok) { WHO = null; $('#inMsg').textContent = r && r.err === 'gpin' ? 'That game PIN isn’t right. Check it with your teacher.' : 'Something went wrong. Try again.'; return; }
+        WHO.cls = r.cls; try { localStorage.setItem(LOGIN_KEY, JSON.stringify(WHO)); } catch (e) {}
+        if (r.save || r.profile) mergeIn(r.save, r.profile);
+        SAVE.name = n;
+        persist(); cloudPush(true);
+        toast(r.isNew ? 'Welcome aboard, ' + n + '! You’re in ' + (r.cls || 'your class') + '. Your voyage saves for your teacher now.' : 'Welcome back, ' + n + '! Your progress is loaded.');
+        close(); after && after();
+      }, function () { WHO = null; $('#inGo').disabled = false; $('#inMsg').className = 'bad'; $('#inMsg').textContent = 'Can’t reach the save server. Check the wifi and try again, or play without a game PIN for now.'; });
+    };
+    $('#inGo').onclick = go; $('#inName').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('#inSkip').onclick = function () { close(); after && after(); };
+    setTimeout(function () { if ($('#inPin')) $('#inPin').focus(); }, 50);
+  }
+  function signOut() { try { localStorage.removeItem(LOGIN_KEY); } catch (e) {} WHO = null; cloudMark(''); }
+  function saveCodeBox() {
+    return '<p class="muted small">Your save code. Paste it somewhere safe (your process journal or an email to yourself). On another computer, open the sea chart and choose “Load a save code”.</p>' +
+      '<div class="code"><input id="scode" readonly value="' + makeSaveCode() + '"><button class="btn ghost" id="scopy">Copy</button></div>';
+  }
+  function wireSaveCopy() {
+    var b = $('#scopy'); if (!b) return;
+    b.onclick = function () { var c = $('#scode'); c.select(); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(null, function () { document.execCommand('copy'); }); b.textContent = 'Copied'; };
+  }
+  function loadBox() {
+    $('#codeHere').innerHTML = '<label class="muted" for="lcode">Paste your save code</label><div class="code"><input id="lcode" name="savecode" type="text" autocomplete="off" spellcheck="false" placeholder="CS1-…"><button class="btn" id="lgo">Load</button></div><p id="lmsg" class="bad" aria-live="polite"></p>';
+    $('#lgo').onclick = function () {
+      var err = loadSaveCode($('#lcode').value);
+      if (err) { $('#lmsg').textContent = err; return; }
+      toast('Save loaded. Pick an island to carry on.'); chart();
+    };
+  }
   function unlocked(i) { return unlockAll || i === 0 || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }
   function hasItem(name) { return SAVE.items.indexOf(name) >= 0; }
   // x.requires: a monster, logbook stop or mission that waits for something made earlier (lesson 3 review first, then lesson 4)
-  function ready(x) { return !x.requires || hasItem(x.requires); }
+  /* An island you've already cleared stays open on a replay (Dillon, 9 Dec 2026): nothing inside is locked behind
+     something you'd have to make again, so you can go straight to the part you want. */
+  function isleDone() { return !!island && (SAVE.d[island.id] || 0) > 0; }
+  function has(name) { return hasItem(name) || isleDone(); }
+  function ready(x) { return !x.requires || has(x.requires); }
 
   /* ---------- run state ---------- */
   var island = null, idx = 0, game = null, scene = null, ge = null;
@@ -124,37 +452,61 @@
   function areaOf(k) { return k === 'o' ? island : k === 'i' ? island.inside : island.rooms[k]; }
   function here() { return areaOf(st.where); }
   function bossArea() { return island.boss.inside && island.inside ? 'i' : 'o'; }
-  function allFog() { var n = 0; areas().forEach(function (a) { n += a[1].fog.length; }); return n; }
-  // Progress on an island (elements, missions, stops, doors, glass, reading) survives running out of hearts; only the fog comes back.
+  function allFog() { var n = 0; areas().forEach(function (a) { n += a[1].fog.filter(function (f) { return !f.bonus; }).length; }); return n; }   // bonus monsters (swim-only places) are optional
+  // Progress on an island (elements, missions, stops, doors, glass, reading, beaten monsters) survives running out of hearts.
   function fresh(keep) {
     return {
-      hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
-      held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
+      hearts: V.hearts || 3, lost: 0, xp: keep ? keep.xp || 0 : 0, left: allFog(), beaten: {}, modal: true, boss: false, finished: false,
+      held: null, pendingTalk: null, cool: {}, talked: keep ? keep.talked || {} : {}, readLeft: keep ? keep.readLeft : null, warned: false, timer: null, where: 'o', spawn: null,
       potions: keep ? keep.potions || 0 : 0, fizz: fizzMax(), battle: null,
-      glass: keep ? keep.glass : 0, got: keep ? keep.got : {}, bag: keep ? keep.bag : [], done: keep ? keep.done : {}, met: keep ? keep.met : false, read: keep ? keep.read : false
+      glass: keep ? keep.glass || 0 : 0, got: keep ? keep.got || {} : {}, bag: keep ? keep.bag || [] : [], done: keep ? keep.done || {} : {}, met: keep ? keep.met : isleDone(), read: keep ? keep.read : isleDone()
     };
   }
   var st = { modal: true, hearts: 0, xp: 0, glass: 0, left: 0, where: 'o' };
+  // sea glass: SAVE.g = banked on cleared islands, st.glass = found on this one, SAVE.sp = spent at the shop (all only grow)
+  function glassLeft() { return Math.max(0, (SAVE.g || 0) + (st.glass || 0) - (SAVE.sp || 0)); }
   var LITE = params.get('lite') === '1';
   /* Fizz grows: every monster beaten gives Fizz experience (SAVE.fxp, kept across islands). Each level adds one bar of HP. */
-  var FIZZ_LEVELS = [0, 20, 50, 90, 140, 200, 270, 350];
-  function fizzLevel() { var x = SAVE.fxp || 0, l = 0; while (l + 1 < FIZZ_LEVELS.length && x >= FIZZ_LEVELS[l + 1]) l++; return l + 1; }
-  function fizzMax() { return 2 + fizzLevel(); }
+  function fizzLevel() { return lvlOf(SAVE.fxp || 0); }
+  function fizzMax() { return statsOf('fizz').hp; }
+  function gainXp(id, n) {
+    if (id === 'fizz') return fizzGain(n);
+    var m = mon(id), before = lvlOf(m.xp); m.xp += n; var now = lvlOf(m.xp);
+    if (now > before) {
+      var learnt = [], K = knownOf(id);
+      movesOf(id, true).forEach(function (x) { if (x.at > before && x.at <= now && !x.known) { if (K.length < MAX_MOVES) { K.push(x.id); learnt.push(x.a.name); } else m.pending.push(x.id); } });
+      persist();
+      setTimeout(function () { toast('Level up! ' + monName(id) + ' is level ' + now + '.' + (learnt.length ? ' It learned ' + learnt.join(' and ') + '!' : '')); }, 2400);
+      return ' ' + monName(id) + ' grew to level ' + now + '!';
+    }
+    persist();
+    return now < MAX_LVL ? ' ' + monName(id) + ': ' + (xpFor(now + 1) - m.xp) + ' XP to level ' + (now + 1) + '.' : '';
+  }
   function fizzGain(n) {
-    var before = fizzLevel(); SAVE.fxp = (SAVE.fxp || 0) + n; persist();
+    var before = fizzLevel(); SAVE.fxp = (SAVE.fxp || 0) + n;
     var now = fizzLevel();
-    if (now > before) { st.fizz = fizzMax(); return ' Fizz grew to level ' + now + ': ' + fizzMax() + ' HP, fully charged!'; }
-    var next = FIZZ_LEVELS[now]; return next != null ? ' Fizz: ' + (next - SAVE.fxp) + ' XP to level ' + (now + 1) + '.' : '';
+    if (now > before) {
+      persist();
+      var m = mon('fizz'), evoNow = m.evo[m.form || 0] != null && now >= m.evo[m.form || 0];
+      var learnt = [], K = knownOf('fizz');
+      movesOf('fizz', true).forEach(function (x) { if (x.at > before && x.at <= now && !x.known) { if (K.length < MAX_MOVES) { K.push(x.id); learnt.push(x.a.name); } else mon('fizz').pending.push(x.id); } });
+      persist();
+      setTimeout(function () { toast('Level up! ' + monName('fizz') + ' is level ' + now + ' and grew stronger.' + (learnt.length ? ' It learned ' + learnt.join(' and ') + '!' : '') + ' See its profile in the backpack (B).' + (evoNow ? ' Something is happening to it…' : '')); }, 2400);
+      return ' ' + monName('fizz') + ' grew to level ' + now + '!';
+    }
+    persist();
+    return now < MAX_LVL ? ' Fizz: ' + (xpFor(now + 1) - SAVE.fxp) + ' XP to level ' + (now + 1) + '.' : '';
   }
   /* Progress inside an island is saved every few seconds and when the tab closes, so a student who closes the
      tab or reloads carries on where they were (same browser). Cleared islands keep their result code too. */
   function saveRun() {
     if (!island || !st.done || st.finished) return;
-    SAVE.run[island.id] = { xp: st.xp, glass: st.glass, got: st.got, bag: st.bag, done: st.done, met: st.met, read: st.read, talked: st.talked, readLeft: st.readLeft, beaten: st.beaten, potions: st.potions, fizz: st.fizz };
+    SAVE.run[island.id] = { xp: st.xp, glass: st.glass, got: st.got, bag: st.bag, done: st.done, met: st.met, read: st.read, talked: st.talked, readLeft: st.readLeft, beaten: st.beaten, potions: st.potions, fizz: st.fizz, hp: st.hp || {}, where: st.where };
     persist();
   }
   function resumeRun(run) {
-    var s = fresh(run); s.beaten = run.beaten || {}; if (run.fizz != null) s.fizz = run.fizz; s.left = Math.max(0, allFog() - Object.keys(s.beaten).length); s.resumed = true; return s;
+    var s = fresh(run); s.beaten = run.beaten || {}; if (run.fizz != null) s.fizz = run.fizz; s.hp = run.hp || {}; s.left = Math.max(0, allFog() - Object.keys(s.beaten).length); if (run.where && (run.where === 'o' || (run.where === 'i' ? island.inside : (island.rooms || {})[run.where]))) s.where = run.where;   // room checkpoint: carry on in the dungeon or house you were in
+    s.resumed = true; return s;
   }
   setInterval(saveRun, 4000);
   window.addEventListener('pagehide', saveRun);
@@ -178,7 +530,7 @@
     $('#hearts').textContent = '♥'.repeat(Math.max(0, st.hearts)) + '♡'.repeat(Math.max(0, (V.hearts || 3) - st.hearts));
     $('#hearts').setAttribute('aria-label', st.hearts + ' hearts');
     $('#xp').textContent = SAVE.x + st.xp;
-    $('#glass').textContent = SAVE.g + st.glass;
+    $('#glass').textContent = glassLeft();
     $('#fogLeft').textContent = st.left + (st.boss && !st.finished ? ' + boss' : '');
     $('#tasks').textContent = tasksDone() + '/' + tasks().length;
   }
@@ -189,16 +541,24 @@
     create: function () {
       scene = this; ge = this.gridEngine;
       var area = here(), MAP = window.MAPS[area.map], W = st.where;
+      /* area.size [w, h] grows the map (new space is water, or wall indoors); area.stamp [{ at: [x, y], rows: [...] }]
+         paints extra land on top, e.g. an islet you can only swim to. A space in a stamp row leaves the tile alone. */
+      if (area.size || area.stamp) {
+        var M0 = MAP, rowsN = []; MAP = Object.assign({}, M0); MAP.width = (area.size || [])[0] || M0.width; MAP.height = (area.size || [])[1] || M0.height;
+        for (var rr0 = 0; rr0 < MAP.height; rr0++) rowsN.push((M0.rows[rr0] || '').padEnd(MAP.width, M0.indoor ? 'W' : '~').slice(0, MAP.width).split(''));
+        (area.stamp || []).forEach(function (sp0) { sp0.rows.forEach(function (line, dy) { var rw = rowsN[sp0.at[1] + dy]; if (rw) line.split('').forEach(function (ch, dx) { if (ch !== ' ' && sp0.at[0] + dx < MAP.width) rw[sp0.at[0] + dx] = ch; }); }); });
+        MAP.rows = rowsN.map(function (r) { return r.join(''); });
+      }
       st.cool = {};   // character ids (fog0, d1…) are reused in each area, so cooldowns from the last area don't carry over
       var tex = this.textures;
-      var theme = params.get('theme') || island.theme || 'sea', TH = ART.THEMES[theme] || ART.THEMES.sea;   // island.theme: sea, reef, sky, jungle
+      var theme = params.get('theme') || area.theme || island.theme || 'sea', TH = ART.THEMES[theme] || ART.THEMES.sea;   // island.theme: sea, reef, sky, jungle
       if (!tex.exists('tiles-' + theme)) tex.addCanvas('tiles-' + theme, ART.tileset(theme));
       ['hero', 'pip', 'oldsaw', 'mira', 'tavi', 'kenji', 'fog', 'boss'].concat(ART.CRITTERS).forEach(function (k) {
         if (tex.exists(k)) return;
         var t = tex.addCanvas(k, ART.sheet(k));
         for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T);
       });
-      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board'].forEach(function (k) {
+      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'whirlpool'].forEach(function (k) {
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
@@ -212,7 +572,9 @@
       var map = this.make.tilemap({ data: data, tileWidth: T, tileHeight: T });
       var ts = map.addTilesetImage('tiles-' + theme, 'tiles-' + theme, T, T, 0, 0);
       var layer = map.createLayer(0, ts, 0, 0);
-      layer.forEachTile(function (t) { t.properties = { ge_collide: ART.BLOCK.indexOf(t.index) >= 0 }; });
+      var swim = canSwim();   // a water crewmate carries you over shallow and deep water (Dillon, 9 Dec 2026)
+      layer.forEachTile(function (t) { t.properties = { ge_collide: ART.BLOCK.indexOf(t.index) >= 0 && !(swim && !MAP.indoor && (t.index === 0 || t.index === 1)) }; });
+      this.layer = layer; this.indoor = !!MAP.indoor;
       this.mapW = MAP.width * T; this.mapH = MAP.height * T;
 
       // props: big scenery drawn over the tiles (mountain, huge tree, furniture). Their footprint can't be walked on.
@@ -257,14 +619,62 @@
       var taken = {}; [].concat(area.people, area.missions, area.stops, area.doors, area.fog, area.things).forEach(function (e) { taken[e.at] = 1; });
       if (SAVE.pal) { var h0 = st.spawn || area.start; [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1]].some(function (d) { var q = [h0[0] + d[0], h0[1] + d[1]]; if (walkable(q[0], q[1]) && !taken[q]) { palAt = [h0[0] + d[0], h0[1] + d[1]]; return true; } return false; }); }
       else if (area.pal) palAt = area.pal;
+      /* glow under everything you can walk into or use (Dillon, 9 Dec 2026): doors and entrances teal, the rest gold */
+      if (!tex.exists('glow')) {
+        var gc = document.createElement('canvas'); gc.width = gc.height = 96; var gx = gc.getContext('2d'), gr = gx.createRadialGradient(48, 48, 4, 48, 48, 46);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 96, 96); tex.addCanvas('glow', gc);
+      }
+      scene.glows = [];
+      function glow(at, col) {
+        var g = scene.add.image(at[0] * T + 16, at[1] * T + 18, 'glow').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.5).setAlpha(0.7);
+        if (!calm) scene.tweens.add({ targets: g, alpha: 0.25, scale: 0.8, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        scene.glows.push(g); return g;
+      }
+      area.doors.forEach(function (d) { if (!(d.item && st.done['d:' + d.id])) glow(d.at, 0x5ff2e0); });
+      area.missions.forEach(function (m) { if (!st.done['m:' + m.id]) glow(m.at, 0xffd166); });
+      area.stops.forEach(function (s) { if (ready(s) && !st.done['s:' + s.id]) glow(s.at, 0xffd166); });
+      area.things.forEach(function (t) { glow(t.at, 0xffe9a8); });
       area.missions.forEach(function (m, i) { add('m' + i, 'st-' + (m.station || 'forge'), m.at, 'down', 1, true); });
       area.stops.forEach(function (s, i) { if (ready(s)) add('s' + i, 'st-stone', s.at, 'down', 1, true); });
       area.things.forEach(function (t, i) { add('t' + i, 'st-' + t.look, t.at, 'down', 1, true); });
       area.doors.forEach(function (d, i) { if (d.item && st.done['d:' + d.id]) return; add('d' + i, 'st-' + (d.look || (d.exit ? 'ladder' : d.item ? 'lock' : 'mine')), d.at, 'down', 1, true); });
       area.fog.forEach(function (f, i) { if (!st.beaten[W + i] && ready(f)) add('fog' + i, f.kind || 'fog', f.at, 'down', 1.5); });
+      area.challenges.forEach(function (c, i) { if (SAVE.pal && !owned(c.sp) && ready(c)) add('ch' + i, c.kind || kindOf(c.sp), c.at, 'down', 1, true); });
+      /* ⚕ Tide Station near where you land (Dillon, 9 Dec 2026): the clinic heals the whole crew for free, the stall
+         sells crewmates you missed and spark potions for sea glass. Placed on its own next to the start, on two
+         tiles that never cut off any part of the island; area.station: [x, y] puts it somewhere else, false hides it. */
+      scene.stationAt = null;
+      if (SAVE.pal && W === 'o' && area.station !== false) {
+        var blk = {}; [].concat(area.missions, area.stops, area.doors, area.things, area.challenges).forEach(function (e) { blk[e.at] = 1; });
+        var free = {}; [].concat(area.people, area.fog).forEach(function (e) { free[e.at] = 1; });
+        [].concat(area.glass, area.potions).forEach(function (g) { free[g] = 1; }); area.pieces.forEach(function (pc) { if (pc.at) free[pc.at] = 1; });
+        if (palAt) free[palAt] = 1; if (island.boss && island.boss.at) free[island.boss.at] = 1;
+        var start0 = area.start, N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        var reach = function (extra) {
+          var seen = {}, q = [start0], n = 0; seen[start0] = 1;
+          while (q.length) { var c0 = q.shift(); n++; N4.forEach(function (d) { var t2 = [c0[0] + d[0], c0[1] + d[1]]; if (!seen[t2] && walkable(t2[0], t2[1]) && !blk[t2] && !extra[t2]) { seen[t2] = 1; q.push(t2); } }); }
+          return { n: n, seen: seen };
+        };
+        var base = reach({}), okSpot = function (a, b) {
+          if (!base.seen[a] || !base.seen[b] || blk[a] || blk[b] || free[a] || free[b]) return false;
+          var open6 = [[a[0], a[1] - 1], [a[0], a[1] + 1], [a[0] - 1, a[1]], [b[0], b[1] - 1], [b[0], b[1] + 1], [b[0] + 1, b[1]]].filter(function (q) { return walkable(q[0], q[1]) && !blk[q]; }).length;
+          if (open6 < 5) return false;   // open ground, not the end of a pier or a corridor
+          var ex = {}; ex[a] = 1; ex[b] = 1; return reach(ex).n === base.n - 2;
+        };
+        if (area.station) { if (walkable(area.station[0], area.station[1])) scene.stationAt = [area.station, [area.station[0] + 1, area.station[1]]]; }
+        else {   // walk outwards from the start and take the first good pair, at least 2 steps away
+          var dist = {}, q2 = [start0]; dist[start0] = 0;
+          while (q2.length && !scene.stationAt) {
+            var c1 = q2.shift();
+            if (dist[c1] >= 2 && dist[c1] <= 9) { var nb = [c1[0] + 1, c1[1]]; if (okSpot(c1, nb)) { scene.stationAt = [c1, nb]; break; } }
+            N4.forEach(function (d) { var t3 = [c1[0] + d[0], c1[1] + d[1]]; if (dist[t3] == null && base.seen[t3]) { dist[t3] = dist[c1] + 1; q2.push(t3); } });
+          }
+        }
+        if (scene.stationAt) { add('cure', 'st-heal', scene.stationAt[0], 'down', 1, true); add('kshop', 'st-shop', scene.stationAt[1], 'down', 1, true); glow(scene.stationAt[0], 0xff8fa3); glow(scene.stationAt[1], 0x5ff2e0); }
+      }
       if (palAt) {   // the companion walks through you, so it never traps you in a corridor
         var ps = scene.add.sprite(0, 0, 'fizz', 1); sprites.pal = ps;
-        chars.push({ id: 'pal', sprite: ps, startPosition: { x: palAt[0], y: palAt[1] }, facingDirection: 'down', speed: 4.5, walkingAnimationMapping: ART.mapping, collides: { collidesWithTiles: true, collisionGroups: ['pal'] } });
+        chars.push({ id: 'pal', sprite: ps, startPosition: { x: palAt[0], y: palAt[1] }, facingDirection: 'down', speed: 4.5, walkingAnimationMapping: ART.mapping, collides: { collidesWithTiles: !swim, collisionGroups: ['pal'] } });
       }
       ge.create(map, { characters: chars, numberOfDirections: 4, characterCollisionStrategy: 'BLOCK_ONE_TILE_AHEAD' });
       this.sprites = sprites;
@@ -277,6 +687,9 @@
       area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i)) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });
       if (!calm) area.fog.forEach(function (f, i) { if (sprites['fog' + i]) scene.tweens.add({ targets: sprites['fog' + i], alpha: 0.75, duration: 900, yoyo: true, repeat: -1 }); });
       ge.positionChangeFinished().subscribe(function (e) { if (e.charId === 'hero') pickup(e.enterTile.x, e.enterTile.y); });
+      // riding: while you're on water the water crewmate shows under you and the follower hides
+      scene.surf = null;
+      area.doors.forEach(function (d, i) { if (d.look === 'whirlpool' && sprites['d' + i] && !calm) scene.tweens.add({ targets: sprites['d' + i], angle: 360, duration: 2200, repeat: -1 }); });
       if (st.boss && !st.finished && bossArea() === W) addBoss(false);
 
       // quest markers: a gold ! over anyone or anything that still has something for you
@@ -292,6 +705,8 @@
       area.missions.forEach(function (m, i) { mark('m' + i, '!', function () { return !st.done['m:' + m.id]; }); });
       area.stops.forEach(function (s, i) { mark('s' + i, '✎', function () { return !st.done['s:' + s.id]; }); });
       if (palAt && !SAVE.pal) mark('pal', '♥', function () { return !SAVE.pal; });
+      if (scene.stationAt) { mark('cure', '+', function () { return crewIds().some(function (c) { return hpOf(c) < statsOf(c).hp; }); }); mark('kshop', '◆', function () { return forSale().length > 0 && glassLeft() >= CREW_PRICE; }); }
+      area.challenges.forEach(function (c, i) { if (!sprites['ch' + i]) return; mark('ch' + i, '✊', function () { return !owned(c.sp); }); if (!calm) scene.tweens.add({ targets: sprites['ch' + i], y: '-=4', duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
       area.fog.forEach(function (f, i) { if (f.drops) mark('fog' + i, '◆', function () { return holds(f).some(function (p) { return st.bag.indexOf(p.id) < 0; }); }); });
 
       // day and night drift by on their own outdoors (looks only: nothing changes in the game)
@@ -361,6 +776,14 @@
       // slow laptop: if the game runs under ~35 frames a second for a while, drop the drifting fog wisps and day/night
       if (!this.lite && this.game.loop.actualFps < 35 && this.time.now > 4000) { this.slow = (this.slow || 0) + 1; if (this.slow > 120) { this.lite = LITE = true; this.wisps.forEach(function (w) { w.destroy(); }); this.wisps = []; if (this.night) { this.night.destroy(); this.night = null; } } } else if (!this.lite) this.slow = 0;
       radar(this);
+      if (!this.surf && !this.indoor && ge && canSwim()) { var sw = swimmer(), tx2 = this.textures; if (!tx2.exists(kindOf(sw))) { var tt = tx2.addCanvas(kindOf(sw), ART.sheet(kindOf(sw))); for (var q9 = 0; q9 < 12; q9++) tt.add(q9, 0, (q9 % 3) * T, Math.floor(q9 / 3) * T, T, T); } this.surf = this.add.sprite(0, 0, kindOf(sw), 1).setVisible(false); }
+      // the water crewmate is drawn in front of your legs while you're on water: you're riding it
+      if (this.surf && ge && ge.hasCharacter('hero')) {
+        var hs = ge.getSprite('hero'), hp0 = ge.getPosition('hero'), tl = this.layer.getTileAt(hp0.x, hp0.y), wet = !!tl && (tl.index === 0 || tl.index === 1);
+        this.surf.setVisible(wet); if (wet) { this.surf.setPosition(hs.x + 16, hs.y + 22 + (calm ? 0 : Math.sin(Date.now() / 200) * 1.5)).setDepth(hs.depth + 0.00001); this.surf.setFrame(ge.getFacingDirection('hero') === 'left' ? 4 : ge.getFacingDirection('hero') === 'up' ? 10 : ge.getFacingDirection('hero') === 'right' ? 7 : 1); hs.setY(hs.y); }
+        if (this.sprites.pal) this.sprites.pal.setAlpha(wet ? 0 : 1);
+        if (wet && !st.toldSwim) { st.toldSwim = true; toast(monName(swimmer()) + ' carries you across the water!'); }
+      }
       if (this.night && !calm) { var t = (Date.now() / 1000 % 300) / 300; this.night.fillAlpha = 0.34 * (1 - Math.cos(t * Math.PI * 2)) / 2; }
       if (!ge || st.modal || st.finished) return;
       var k = this.keys, dir = st.held ||
@@ -391,7 +814,7 @@
         if (st.boss && ge.hasCharacter('boss') && scene.sprites.boss) targets.push([scene.sprites.boss.x, scene.sprites.boss.y, 'b']);
       }
     }
-    var cam = sc.cameras.main, v = cam.worldView, z = cam.zoom, w = sc.scale.width, h = sc.scale.height, cx = w / 2, cy = h / 2, pad = 20, html = '';
+    var cam = sc.cameras.main, v = cam.worldView, z = cam.zoom, w = sc.scale.width, h = sc.scale.height, cx = w / 2, cy = h / 2, pad = 34, html = '';
     targets.forEach(function (t) {
       var x = (t[0] - v.x) * z, y = (t[1] - v.y) * z;
       if (x > 0 && x < w && y > 0 && y < h) return;   // on screen already: its own marker shows
@@ -432,6 +855,9 @@
     }
     else if (id === 'pal') befriend();
     else if (id === 'boss') battle('boss', island.boss, true);
+    else if (id === 'cure') healCrew();
+    else if (id === 'kshop') crewShop();
+    else if (/^ch\d+$/.test(id)) { var C = area.challenges[+id.slice(2)]; if (!needsReading(C)) battle(id, Object.assign({}, C, { challenge: true, tier: C.tier || 3 }), false); }
     else if (id.indexOf('fog') === 0) { if (!needsReading(area.fog[+id.slice(3)])) battle(id, area.fog[+id.slice(3)], false); }
     else if (id[0] === 'm') mission(+id.slice(1));
     else if (id[0] === 's') logStop(+id.slice(1));
@@ -510,7 +936,7 @@
       if (calm) l.bits.forEach(function (b) { b.destroy(); });
       else scene.tweens.add({ targets: l.bits, y: '-=18', alpha: 0, duration: 350, onComplete: function () { l.bits.forEach(function (b) { b.destroy(); }); } });
       sfx('pop');
-      if (key.split(':')[1][0] === 'g') { st.glass++; say('Sea glass. You have ' + (SAVE.g + st.glass) + '.'); }
+      if (key.split(':')[1][0] === 'g') { st.glass++; say('Sea glass. You have ' + glassLeft() + '.'); }
       else if (key.split(':')[1][0] === 'h') { st.potions++; toast('Found a spark potion! Open your backpack (B) to use it. It heals ' + (SAVE.pal ? 'Fizz' : 'a heart') + '.'); }
       else {
         var p = here().pieces[+key.split(':')[1].slice(1)];
@@ -557,13 +983,42 @@
     st.hearts--; st.lost++; hud();
     if ($('#nudge')) $('#nudge').innerHTML = nudge(who || 'pip', hint);
     say('Not quite. You lose a heart. ' + crewName(who) + ' says: ' + hint);
-    if (st.hearts <= 0) { setTimeout(lost, calm ? 900 : 1400); return true; }
+    if (st.hearts <= 0) { setTimeout(lastChance, calm ? 900 : 1400); return true; }
     return false;
   }
   function choicesHtml(c) { return '<div class="choices">' + shuffle(c.map(function (x, i) { return i; })).map(function (k) { return '<button class="choice" data-k="' + k + '">' + esc(c[k]) + '</button>'; }).join('') + '</div>'; }
+  /* Accuracy (Dillon, 8 Dec 2026): every answer click is counted, right or wrong, by island and topic.
+     topic = the question's own topic if it has one, otherwise the room it was asked in (in the Gut Tower each floor
+     is a topic: the mouth, the stomach…), otherwise the island. Wrong answers are also counted per question (by a
+     short hash of its text) so the teacher page can list the most-missed questions. All of it rides in the result code. */
+  // a question's home: the room whose monster (or mission) asks it, so a question borrowed into another fight still counts for its own topic
+  function homeOf(q) {
+    var home = null;
+    areas().forEach(function (a) {
+      var name = a[0] === 'o' ? island.name : a[1].name || island.name;
+      a[1].fog.forEach(function (f) { if (f === q || (f.more || []).indexOf(q) >= 0) home = home || name; });
+      a[1].missions.forEach(function (m) { if (m.then === q) home = home || name; });
+    });
+    if (!home && island.boss && (island.boss === q || (island.boss.more || []).indexOf(q) >= 0)) home = island.boss.inside && island.inside ? island.inside.name : island.name;
+    return home;
+  }
+  function topicOf(q) { return q.topic || homeOf(q) || (st.where && st.where !== 'o' && areaOf(st.where) && areaOf(st.where).name) || island.name; }
+  function tally(q, right, k) {
+    if (!island || !q || !q.q) return;
+    logAnswer({ topic: topicOf(q), q: q.q, pick: k != null && q.c ? String(q.c[k]) : (q.pick || ''), ok: !!right });
+    SAVE.acc = SAVE.acc || {}; var A = SAVE.acc[island.id] = SAVE.acc[island.id] || {}, t = topicOf(q);
+    var c = A[t] = A[t] || [0, 0]; c[right ? 0 : 1]++;
+    if (!right) { SAVE.qm = SAVE.qm || {}; var k = hash('q|' + q.q).slice(0, 6); SAVE.qm[k] = (SAVE.qm[k] || 0) + 1; }
+    persist();
+  }
+  function accuracy(id) {
+    var r = 0, w = 0; Object.keys(SAVE.acc || {}).forEach(function (i) { if (id && i !== id) return; for (var t in SAVE.acc[i]) { r += SAVE.acc[i][t][0]; w += SAVE.acc[i][t][1]; } });
+    return { r: r, w: w, pct: r + w ? Math.round(100 * r / (r + w)) : null };
+  }
   function wireChoices(item, who, onRight) {
     $$('.choice').forEach(function (b) {
       b.onclick = function () {
+        tally(item, +b.dataset.k === item.a, +b.dataset.k);
         if (+b.dataset.k === item.a) {
           b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; });
           onRight();
@@ -625,22 +1080,50 @@
       '<div class="chips">' + island.words.map(function (w) { return '<span class="chip">' + esc(w) + '</span>'; }).join('') + '</div>' +
       '<p class="muted">Look in: ' + esc(island.pages) + '</p>' +
       '<div class="row"><button class="btn" id="ok" data-close>Got it</button>' + (island.reading && st.read ? '<button class="btn ghost" id="toRead">📄 Reading</button>' : '') +
-      '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button></div><div id="codeHere"></div>');
+      '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button></div><div id="codeHere"></div>');
     $('#ok').onclick = close; $('#toBag').onclick = bag; $('#toChart').onclick = chart;
+    $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = '<p class="muted small">This code holds your answers so far. Hand it in even if you haven’t finished.</p>' + codeBox(); wireCopy(); };
     if ($('#toRead')) $('#toRead').onclick = function () { reading(true); };
   }
 
+  /* a creature's profile page: type, level, stats as bars, strengths and weaknesses, and its evolution line */
+  function profile(id) {
+    var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, T = statsOf(id), L = T.lvl, next = L < MAX_LVL ? xpFor(L + 1) : null;
+    var bar = next ? Math.round(100 * (m.xp - xpFor(L)) / (next - xpFor(L))) : 100;
+    var rank = STATS.slice().sort(function (a, b) { return S.grow[b] / S.base[b] - S.grow[a] / S.base[a] || S.grow[b] - S.grow[a]; });
+    var top = STATS.slice().sort(function (a, b) { return (S.grow[b] * 10 + S.base[b]) / (k(b)) - (S.grow[a] * 10 + S.base[a]) / (k(a)); });
+    function k(x) { return x === 'hp' ? 3 : 1; }   // health numbers run bigger, so compare it fairly
+    var strong = top.slice(0, 2).map(function (x) { return STAT_INFO[x][0]; }), weak = STATS_INFO_LOW(top);
+    function STATS_INFO_LOW(t) { return STAT_INFO[t[t.length - 1]][0]; }
+    var max = { hp: 90, str: 30, def: 30, spd: 40, eva: 25 };
+    var evo = S.forms.map(function (f, i) { return i === 0 ? '<b' + (m.form === 0 ? ' class="now"' : '') + '>' + esc(f) + '</b>' : '<span>→</span><b' + (m.form === i ? ' class="now"' : '') + '>' + (m.form >= i ? esc(f) : '???') + '</b>'; }).join(' ');
+    var nextEvo = m.evo[m.form || 0];
+    return '<div class="monpro"><h3>' + esc(monName(id)) + (m.nick ? ' <small>the ' + esc(formName(id)) + '</small>' : '') + ' <small>Lv ' + L + ' · ' + esc(S.type) + ' type</small></h3><p class="muted small">' + esc(S.blurb) + '</p>' +
+      '<p class="muted small">' + (next ? (next - m.xp) + ' XP to level ' + (L + 1) : 'Top level') + '</p>' +
+      '<div class="xpbar" role="img" aria-label="' + bar + '% of the way to the next level"><span style="width:' + bar + '%"></span></div>' +
+      '<table class="stats">' + STATS.map(function (x) { var w = Math.min(100, Math.round(100 * T[x] / max[x])); return '<tr><th scope="row">' + STAT_INFO[x][0] + '</th><td class="mono">' + T[x] + (x === 'eva' ? '%' : '') + '</td><td><div class="sbar"><span style="width:' + w + '%"></span></div></td></tr>'; }).join('') + '</table>' +
+      '<p><b>Strong in</b> ' + strong.join(' and ') + ' · <b>Weak in</b> ' + weak + '</p>' +
+      '<p><b>Attacks</b></p><ul class="atklist">' + movesOf(id, true).map(function (x) {
+        return '<li class="' + (x.known ? '' : 'locked') + '"><span aria-hidden="true">' + (x.known ? KIND_ICON[x.a.kind] : x.open ? '–' : '🔒') + '</span> <b>' + esc(x.a.name) + '</b> ' + (x.known ? '<span class="muted small">' + esc(x.a.blurb) + '</span>' : x.open ? '<span class="muted small">not in its 4 attacks</span>' : '<span class="muted small">unlocks at level ' + x.at + '</span>') + '</li>';
+      }).join('') + '</ul><p class="muted small">It can know 4 attacks at a time. When it learns a 5th, you choose one to forget.</p>' +
+      '<p class="evo">' + evo + '</p>' +
+      (nextEvo != null ? '<p class="muted small">' + (L >= nextEvo ? 'Ready to evolve!' : 'Evolves somewhere between level ' + (m.form === 0 ? '8 and 12' : m.form === 1 ? '18 and 24' : '38 and 42') + '. Battling makes it stronger.') + '</p>' : '<p class="muted small">Fully evolved.</p>') +
+      '<p class="muted small">Its level and stats travel with you to every island. They grow by themselves each level.</p></div>';
+  }
   function bag() {
     var els = st.bag ? st.bag.map(function (id) { var p = findPiece(id); return '<span class="chip piece-chip">' + esc(p.charge != null ? ion(p) : p.label) + ' · ' + esc(p.name) + '</span>'; }).join('') : '';
     open('<span class="tag">Backpack</span><h2>What you’re carrying</h2>' +
-      '<p><b>Sea glass:</b> ' + (SAVE.g + (st.glass || 0)) + ' ◆</p>' +
-      '<p><b>Spark potions:</b> ' + (st.potions || 0) + (SAVE.pal ? ' · <b>Fizz</b> level ' + fizzLevel() + ' (' + (SAVE.fxp || 0) + ' XP) ' + hpBar(st.fizz, fizzMax(), 'pal') : ' · <b>Hearts</b> ' + st.hearts + ' of ' + (V.hearts || 3)) + '</p>' +
+      '<p><b>Sea glass:</b> ' + glassLeft() + ' ◆</p>' +
+      '<p><b>Spark potions:</b> ' + (st.potions || 0) + (SAVE.pal ? ' · <b>' + esc(monName(fighter())) + '</b> ' + hpBar(hpOf(fighter()), statsOf(fighter()).hp, 'pal') : ' · <b>Hearts</b> ' + st.hearts + ' of ' + (V.hearts || 3)) + '</p>' +
       (st.potions ? '<p><button class="btn small" id="drink">♥ Use a spark potion</button></p>' : '') +
       '<p><b>Elements and pieces found here:</b></p><div class="chips">' + (els || '<span class="muted">Nothing yet. Look for glowing orbs.</span>') + '</div>' +
       '<p><b>Things you’ve made</b> (they stay in your backpack across islands):</p><div class="chips">' + (SAVE.items.length ? SAVE.items.map(function (i) { return '<span class="chip made">' + esc(i) + '</span>'; }).join('') : '<span class="muted">Nothing yet. The forge and missions make things.</span>') + '</div>' +
+      (SAVE.pal ? crewIds().map(function (c) { return '<div class="crewcard' + (c === fighter() ? ' on' : '') + '">' + profile(c) + '<p><button class="btn small ghost renamecrew" data-c="' + c + '">✎ Name ' + esc(monName(c)) + '</button></p>' + (crewIds().length > 1 ? (c === fighter() ? '<p class="good small">Fighting now · ' + hpOf(c) + ' of ' + statsOf(c).hp + ' HP</p>' : '<button class="btn small usecrew" data-c="' + c + '">Fight with ' + esc(monName(c)) + '</button>') : '') + '</div>'; }).join('') : '') +
       '<div class="row"><button class="btn" id="ok" data-close>Close</button></div>');
     $('#ok').onclick = close;
+    $$('.usecrew').forEach(function (b) { b.onclick = function () { PROF.active = b.dataset.c; persist(); toast(monName(b.dataset.c) + ' will fight next.'); bag(); }; });
+    $$('.renamecrew').forEach(function (b) { b.onclick = function () { nameIt(b.dataset.c, bag); }; });
     if ($('#drink')) $('#drink').onclick = function () { var m = drink(); bag(); toast(m); };
   }
 
@@ -654,13 +1137,19 @@
         return '<button class="isle-card" data-n="' + n + '"' + (isOpen ? '' : ' disabled') + '><span class="num">' + (n + 1) + '</span><span class="nm"><b>' + esc(i.name) + '</b><small>Lessons ' + esc(i.lessons) + (i.inside ? ' · dungeon: ' + esc(i.inside.name) : '') + '</small></span>' +
           '<span class="st" aria-label="' + s + ' of 3 stars">' + (isOpen ? stars : '🔒 Clear island ' + n + ' first') + '</span></button>';
       }).join('') + '</div>' +
-      '<p>Renown <b class="mono">' + SAVE.x + '</b> · Sea glass <b class="mono">' + SAVE.g + '</b> ◆ · Made <b class="mono">' + SAVE.items.length + '</b></p>' +
+      (function () { var t = V.islands.map(function (i, n) { var s = SAVE.d[i.id] || 0; return s > 0 && s < 3 ? '<button class="btn small trialbtn" data-n="' + n + '">⭐ Star Trial: ' + esc(i.name) + ' (' + s + '★)</button>' : ''; }).join(''); return t ? '<p class="muted small">Win missing stars back: 4 of 5 right first try, starting with the questions you missed.</p><div class="row">' + t + '</div>' : ''; })() +
+      '<p>Renown <b class="mono">' + SAVE.x + '</b> · Sea glass <b class="mono">' + glassLeft() + '</b> ◆ · Made <b class="mono">' + SAVE.items.length + '</b></p>' +
       (all ? '<p class="good">Every island cleared. Copy your result code for your teacher.</p>' : '') +
       '<div class="row">' + (island ? '<button class="btn" id="ok" data-close>Back to ' + esc(island.name) + '</button>' : '') +
-      '<button class="btn ghost" id="myCode">My result code</button>' + (V.playtest ? '<button class="btn ghost" id="tell2">💬 Tell us</button>' : '') + '</div><div id="codeHere"></div>');
+      '<button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button><button class="btn ghost" id="myLoad">Load a save code</button>' + (CLOUD ? (WHO ? '<button class="btn ghost" id="signOut">☁ ' + esc(WHO.name) + ': sign out</button>' : '<button class="btn ghost" id="signIn">☁ Sign in to save online</button>') : '') + (V.playtest ? '<button class="btn ghost" id="tell2">💬 Tell us</button>' : '') + '</div><div id="codeHere"></div>');
     $$('.isle-card').forEach(function (b) { b.onclick = function () { go(+b.dataset.n); }; });
+    $$('.trialbtn').forEach(function (b) { b.onclick = function () { starTrial(+b.dataset.n, chart); }; });
     if ($('#ok')) $('#ok').onclick = close;
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = codeBox(); wireCopy(); };
+    $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
+    $('#myLoad').onclick = loadBox;
+    if ($('#signIn')) $('#signIn').onclick = function () { signIn(chart); };
+    if ($('#signOut')) $('#signOut').onclick = function () { cloudPush(true); signOut(); toast('Signed out. This browser still has your game; sign in again on any laptop to carry on.'); chart(); };
     if ($('#tell2')) $('#tell2').onclick = feedback;
   }
 
@@ -687,7 +1176,7 @@
   /* what's still to do in one area (reading, its monsters, missions and stops): door.after waits for this to be empty */
   function areaLeft(k) {
     var a = areaOf(k), out = [], fog = a.fog.filter(function (f, i) { return !st.beaten[k + i] && ready(f); }).length;
-    var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !hasItem(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id] && ready(x); }).length;
+    var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !has(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id] && ready(x); }).length;
     if (island.reading && !st.read) out.push('the reading');
     if (fog) out.push(fog + ' monster' + (fog > 1 ? 's' : ''));
     if (ms) out.push(ms + ' mission' + (ms > 1 ? 's' : ''));
@@ -696,12 +1185,13 @@
   }
   function door(n) {
     var d = here().doors[n];
-    if (d.after) { var left = areaLeft(st.where); if (left.length) return talk(d.crew || 'pip', [d.locked || ('This way stays shut until everything here is done.'), 'Still to do here: ' + left.join(', ') + '.']); }
-    if (d.needs && !hasItem(d.needs)) return talk(d.crew || 'pip', d.needsLines || ['Not this way yet. We need the ' + d.needs + ' first.']);
+    if (d.after && !isleDone()) { var left = areaLeft(st.where); if (left.length) return talk(d.crew || 'pip', [d.locked || ('This way stays shut until everything here is done.'), 'Still to do here: ' + left.join(', ') + '.']); }
+    if (d.swim && !canSwim()) return talk(d.crew || 'pip', d.swimLines || ['A whirlpool! It goes all the way down.', 'Only a water crewmate could dive in there. Look for one on the beach, or at the Tide Station shop.']);
+    if (d.needs && !has(d.needs)) return talk(d.crew || 'pip', d.needsLines || ['Not this way yet. We need the ' + d.needs + ' first.']);
     if (d.exit) return travel('o');
     if (d.code && !st.done['d:' + d.id] && !noCode) return codeGate(n, d);
     if (d.item && !st.done['d:' + d.id]) {
-      if (!hasItem(d.item)) return talk(d.crew || 'pip', d.locked || ['This door has a slot shaped for ' + d.item + '. We don’t have that yet.']);
+      if (!has(d.item)) return talk(d.crew || 'pip', d.locked || ['This door has a slot shaped for ' + d.item + '. We don’t have that yet.']);
       st.done['d:' + d.id] = true;
       var s = scene.sprites['d' + n];
       s.setFrame(1);
@@ -714,7 +1204,7 @@
   }
   function codeGate(n, d) {
     open('<span class="tag">Teacher code</span><h2>' + esc(d.name) + ' is locked</h2><p>' + esc(d.prompt || 'Your teacher will give you the code when the class is ready to go on.') + '</p>' +
-      '<label for="gateIn"><b>Code</b></label><div class="code"><input id="gateIn" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="gateGo">Open</button></div>' +
+      '<label for="gateIn"><b>Code</b></label><div class="code"><input id="gateIn" name="gatepass" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="20"><button class="btn" id="gateGo">Open</button></div>' +
       '<p id="gateMsg" class="muted" aria-live="polite"></p><div class="row"><button class="btn ghost" id="ok" data-close>Later</button></div>');
     $('#gateIn').focus();
     $('#ok').onclick = close;
@@ -731,8 +1221,8 @@
 
   /* ---------- fog battles ---------- */
   /* ---------- monster battles ----------
-     Turn by turn, like a classic monster RPG. A right answer knocks one bar off the monster (foe.hp, default 2, boss 3).
-     A wrong answer hurts Fizz if Fizz is with you; once Fizz is worn out (or if you have no Fizz) it costs a heart.
+     heartFight() is the battle before you meet Fizz: a right answer knocks one bar off the monster (foe.hp, default 2,
+     boss 3) and a wrong answer costs a heart. With Fizz, fight() runs the stat battle further down.
      The first question is the monster's own; later turns borrow other questions from this island (and island.quiz).
      Spark potions, found on the map, heal Fizz (or a heart) from the backpack or mid-battle. */
   function hpBar(v, max) {
@@ -741,7 +1231,8 @@
   }
   function drink() {
     if (!st.potions) return 'No spark potions. Look for the glowing ♥ orbs.';
-    if (SAVE.pal && st.fizz < fizzMax()) { st.fizz = fizzMax(); st.potions--; sfx('heal'); hud(); return 'Fizz drinks the spark potion and fizzes back to full power!'; }
+    var F = fighter(), mx = statsOf(F).hp;
+    if (SAVE.pal && hpOf(F) < mx) { var heal = Math.max(1, Math.round(mx * 0.3)); setHp(F, Math.min(mx, hpOf(F) + heal)); st.potions--; sfx('heal'); hud(); return monName(F) + ' drinks the spark potion: +' + heal + ' health.'; }
     if (st.hearts < (V.hearts || 3)) { st.hearts++; st.potions--; sfx('heal'); hud(); return 'You drink the spark potion. One heart back.'; }
     return 'Everyone is at full health. Keep it for later.';
   }
@@ -756,16 +1247,20 @@
   }
   function foeHp(foe, isBoss) { return foe.hp || (isBoss ? (foe.more ? 5 : 3) : (foe.tier || 1) + 1); }
   function foeXp(foe, isBoss) { return isBoss ? 30 : 10 * (foe.tier || 1); }
+  /* crewmate XP from a win: higher-level monster = more XP. Scaled by (monster level / your level) squared, so a
+     monster at 70% of your level gives about half, one at your level the full amount, a stronger one up to double. */
+  function battleXp(foeLvl, myLvl, isBoss) { var r = Math.max(0.2, Math.min(2, Math.pow(foeLvl / Math.max(1, myLvl), 2))); return Math.max(1, Math.round((6 + 3 * foeLvl) * r * (isBoss ? 1.5 : 1))); }
   function holds(foe) { return [].concat(foe.drops || []).map(findPiece); }
   function foeIntro(foe, isBoss) {
     var lines = (foe.intro || (foe.story ? [foe.story] : [])).slice();
     var h = holds(foe).filter(function (p) { return st.bag.indexOf(p.id) < 0; });
     if (h.length) lines.push('I’m holding ' + h.map(function (p) { return p.name; }).join(' and ') + '. Beat me if you want ' + (h.length > 1 ? 'them' : 'it') + '!');
     var t = foe.tier || 1;
-    if (!isBoss && foe.more) lines.push(t >= 3 ? 'I’m one of the toughest down here. ' + foeHp(foe) + ' hits to beat me.' : t === 2 ? 'I’m tougher than I look. ' + foeHp(foe) + ' hits to beat me.' : 'Answer ' + foeHp(foe) + ' questions about me to win.');
+    var nq = foe.more ? 1 + foe.more.length : foeHp(foe, isBoss);
+    if (!isBoss && foe.more) lines.push((t >= 3 ? 'I’m one of the toughest down here. ' : t === 2 ? 'I’m tougher than I look. ' : '') + 'I have ' + nq + ' question' + (nq > 1 ? 's' : '') + ' for you. Get them right to beat me.');
     return lines;
   }
-  function foePicSrc(foe, isBoss) { return isBoss || !foe.kind || foe.kind === 'fog' ? null : ART.portrait(foe.kind); }
+  function foePicSrc(foe, isBoss) { return isBoss || !foe.kind || foe.kind === 'fog' ? null : ART.portrait(foe.kind); }   // a challenge crewmate carries its kind too
   function battle(id, foe, isBoss) {
     if (st.modal) return;
     ge.stopMovement(id); ge.stopMovement('hero'); faceTo(id);
@@ -779,9 +1274,353 @@
     }
     fight(id, foe, isBoss);
   }
+  /* ---------- stat battles (stage 2, Dillon 8 Dec 2026) ----------
+     With a crewmate: pick one of its four attacks, then answer. Right = the attack lands. Wrong = the attack misses
+     (a wrong answer never costs health by itself). Then the monster swings back, unless your crewmate dodges
+     (evasion %). Faster than the monster: a chance to strike twice. Monster health is set so a battle still takes
+     about the same number of right answers as before (foeHp), whatever your level. If your crewmate is knocked
+     out you lose a heart and it gets back up with half its health. Without a crewmate the old heart battle runs. */
+
+  /* ---------- battle effects (Dillon, 8 Dec 2026) ----------
+     Light DOM particles over the arena, moved with the Web Animations API: no canvas, no images, cheap on old laptops.
+     Each attack kind has its own look: power = lunge + explosion, speed = streaks, magic = beam, charge = rings in.
+     The monster lunges and slashes back; misses fly past; dodges leave an afterimage; knock-outs fall over;
+     beaten monsters flash white and burst; level-ups rise in gold. ?calm=1 switches all of it off. */
+  var FX = (function () {
+    function arena() { return $('.arena'); }
+    function layer() { var a = arena(); if (!a) return null; var l = a.querySelector('.fx'); if (!l) { l = document.createElement('div'); l.className = 'fx'; a.appendChild(l); } return l; }
+    function spr(who) { return $(who === 'me' ? '#meSide img, #meSide > span' : '#foeSide img, #foeSide > svg'); }
+    function at(who) { var a = arena(), s = spr(who); if (!a || !s) return null; var A = a.getBoundingClientRect(), r = s.getBoundingClientRect(); return { x: r.left - A.left + r.width / 2, y: r.top - A.top + r.height / 2 }; }
+    function dot(cls, p, css) { var l = layer(); if (!l) return null; var d = document.createElement('i'); d.className = 'p ' + cls; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; if (css) for (var k in css) d.style[k] = css[k]; l.appendChild(d); return d; }
+    function go(el, frames, ms, delay) { if (!el) return; var a = el.animate(frames, { duration: ms, delay: delay || 0, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }); a.onfinish = function () { if (el.classList.contains('p')) el.remove(); }; return a; }
+    function burst(p, color, n, dist, size) {
+      for (var i = 0; i < n; i++) {
+        var ang = Math.random() * Math.PI * 2, r = (dist || 50) * (0.5 + Math.random() * 0.7), s = (size || 8) * (0.6 + Math.random() * 0.8);
+        var d = dot('spark', p, { background: color, width: s + 'px', height: s + 'px', boxShadow: '0 0 8px ' + color });
+        go(d, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(ang) * r + 'px), calc(-50% + ' + Math.sin(ang) * r + 'px)) scale(.2)', opacity: 0 }], 450 + Math.random() * 250);
+      }
+    }
+    function ring(p, color, from, to, ms, delay) {
+      var d = dot('ring', p, { borderColor: color, boxShadow: '0 0 12px ' + color });
+      go(d, [{ transform: 'translate(-50%,-50%) scale(' + from + ')', opacity: 0.95 }, { transform: 'translate(-50%,-50%) scale(' + to + ')', opacity: 0 }], ms || 450, delay);
+    }
+    function flash(who, color) { var s = spr(who); if (s) go(s, [{ filter: 'none' }, { filter: 'brightness(2.6) drop-shadow(0 0 10px ' + (color || '#fff') + ')' }, { filter: 'none' }], 260); }
+    function shake(el, px) { if (el) go(el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + -px + 'px,' + px / 2 + 'px)' }, { transform: 'translate(' + px + 'px,' + -px / 2 + 'px)' }, { transform: 'translate(' + -px / 2 + 'px,0)' }, { transform: 'translate(0,0)' }], 320); }
+    function lunge(who, toward, ms) {
+      var s = spr(who), a = at(who), b = at(toward); if (!s || !a || !b) return;
+      var dx = (b.x - a.x) * 0.35, dy = (b.y - a.y) * 0.35;
+      go(s, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + -dx * 0.15 + 'px,' + -dy * 0.15 + 'px) scale(.92)', offset: 0.3 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)', offset: 0.6 }, { transform: 'translate(0,0) scale(1)' }], ms || 420);
+    }
+    function label(p, text, cls) {
+      var d = dot('label ' + (cls || ''), p); if (!d) return; d.textContent = text;
+      go(d, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-70%) scale(1.3)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-90%) scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 0 }], 1100);
+    }
+    function screen(color, a) { var l = layer(); if (!l) return; var d = document.createElement('i'); d.className = 'p screen'; d.style.background = color; l.appendChild(d); go(d, [{ opacity: a || 0.5 }, { opacity: 0 }], 380); }
+    function hitOn(who, dmg, color, big) {
+      var p = at(who); if (!p) return;
+      flash(who, color); shake($(who === 'me' ? '#meSide' : '#foeSide'), big ? 9 : 5);
+      if (dmg != null) label({ x: p.x, y: p.y + 6 }, '-' + dmg, who === 'me' ? 'bad' : big ? 'crit' : '');
+    }
+    var on = !calm;
+    return {
+      power: function (dmg) { if (!on) return; lunge('me', 'foe', 420); var p = at('foe'); setTimeout(function () { if (!p) return; screen('#fff3b0', 0.45); burst(p, '#ffc845', 22, 110, 14); burst(p, '#ff6b5e', 12, 70, 11); ring(p, '#fff3b0', 0.3, 3.4, 500); ring(p, '#ffc845', 0.2, 2.4, 500, 80); hitOn('foe', dmg, '#ffc845', true); shake(arena(), 6); }, 230); },
+      speed: function (dmg) {
+        if (!on) return; var a = at('me'), b = at('foe'); if (!a || !b) return;
+        var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, len = Math.hypot(b.x - a.x, b.y - a.y);
+        for (var i = 0; i < 3; i++) {
+          var off = (i - 1) * 14, d = dot('streak', { x: a.x + off, y: a.y }, { width: len + 'px', transform: 'rotate(' + ang + 'deg) scaleX(0)' });
+          go(d, [{ transform: 'rotate(' + ang + 'deg) scaleX(0)', opacity: 1, transformOrigin: '0 50%' }, { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 1, transformOrigin: '0 50%', offset: 0.5 }, { transform: 'rotate(' + ang + 'deg) scaleX(1) translateX(' + len * 0.3 + 'px)', opacity: 0, transformOrigin: '0 50%' }], 280, i * 70);
+        }
+        setTimeout(function () { burst(b, '#fff36b', 14, 70, 9); ring(b, '#fff36b', 0.3, 2, 300); hitOn('foe', dmg, '#fff36b'); }, 200);
+      },
+      magic: function (dmg) {
+        if (!on) return; var a = at('me'), b = at('foe'); if (!a || !b) return;
+        var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, len = Math.hypot(b.x - a.x, b.y - a.y);
+        ring(a, '#a98bff', 0.4, 1.8, 350);
+        var d = dot('beam', a, { width: len + 'px', transform: 'rotate(' + ang + 'deg) scaleX(0)' });
+        go(d, [{ transform: 'rotate(' + ang + 'deg) scaleX(0)', opacity: 1, transformOrigin: '0 50%' }, { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 1, transformOrigin: '0 50%', offset: 0.35 }, { transform: 'rotate(' + ang + 'deg) scaleX(1) scaleY(.2)', opacity: 0, transformOrigin: '0 50%' }], 900, 150);
+        for (var i = 0; i < 6; i++) { var t = Math.random(); var s = dot('spark star', { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, { background: '#d9ccff', boxShadow: '0 0 10px #a98bff' }); go(s, [{ transform: 'translate(-50%,-50%) scale(0) rotate(0deg)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.4) rotate(90deg)', opacity: 1, offset: 0.4 }, { transform: 'translate(-50%,-50%) scale(0) rotate(180deg)', opacity: 0 }], 600, 200 + i * 40); }
+        setTimeout(function () { screen('#a98bff', 0.35); ring(b, '#a98bff', 0.4, 3, 550); burst(b, '#c7b4ff', 18, 90, 11); hitOn('foe', dmg, '#a98bff'); }, 330);
+      },
+      charge: function () {
+        if (!on) return; var a = at('me'); if (!a) return;
+        for (var i = 0; i < 4; i++) ring(a, '#ffc845', 3.4, 0.5, 460, i * 130);
+        for (var j = 0; j < 10; j++) { var ang = Math.random() * Math.PI * 2, r = 60 + Math.random() * 20; var s = dot('spark', { x: a.x + Math.cos(ang) * r, y: a.y + Math.sin(ang) * r }, { background: '#ffe27a', boxShadow: '0 0 8px #ffc845' }); go(s, [{ transform: 'translate(-50%,-50%)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: 0.2 }, { transform: 'translate(calc(-50% + ' + -Math.cos(ang) * r + 'px), calc(-50% + ' + -Math.sin(ang) * r + 'px))', opacity: 0 }], 520, j * 30); }
+        setTimeout(function () { flash('me', '#ffc845'); }, 480);
+      },
+      heal: function (n) { if (!on) return; var a = at('me'); if (!a) return; for (var i = 0; i < 8; i++) { var s = dot('label good small', { x: a.x - 30 + Math.random() * 60, y: a.y + 10 }); s.textContent = '+'; go(s, [{ transform: 'translate(-50%,0)', opacity: 0 }, { transform: 'translate(-50%,-20px)', opacity: 1, offset: 0.3 }, { transform: 'translate(-50%,-60px)', opacity: 0 }], 800, i * 60); } flash('me', '#4cd07d'); if (n) label({ x: a.x - 80, y: a.y }, '+' + n, 'good'); },
+      miss: function () {
+        if (!on) return; var a = at('me'), b = at('foe'); if (!a || !b) return;
+        var s = dot('spark', a, { background: '#c9c3e6', width: '12px', height: '12px' });
+        go(s, [{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (b.x - a.x + 90) + 'px), calc(-50% + ' + (b.y - a.y - 20) + 'px))', opacity: 0 }], 450);
+        var f = spr('foe'); if (f) go(f, [{ transform: 'translateX(0)' }, { transform: 'translateX(-16px)' }, { transform: 'translateX(0)' }], 350, 150);
+        setTimeout(function () { label({ x: b.x, y: b.y + 6 }, 'MISS', 'miss'); }, 250);
+      },
+      foeHit: function (dmg, guard) {
+        if (!on) return; lunge('foe', 'me', 380); var p = at('me'); if (!p) return;
+        setTimeout(function () {
+          for (var i = 0; i < 3; i++) { var d = dot('slash', { x: p.x - 18 + i * 14, y: p.y }); go(d, [{ transform: 'translate(-50%,-50%) rotate(35deg) scaleY(0)', opacity: 1 }, { transform: 'translate(-50%,-50%) rotate(35deg) scaleY(1)', opacity: 1, offset: 0.5 }, { transform: 'translate(-50%,-50%) rotate(35deg) scaleY(1)', opacity: 0 }], 360, i * 50); }
+          if (guard) ring(p, '#ffc845', 1.6, 1.2, 350);
+          screen('#ff6b5e', 0.3); hitOn('me', dmg, '#ff6b5e'); burst(p, '#ff6b5e', 10, 60, 9);
+        }, 200);
+      },
+      dodge: function () {
+        if (!on) return; lunge('foe', 'me', 380); var s = spr('me'), p = at('me'); if (!s || !p) return;
+        var ghost = s.cloneNode(true); ghost.className = 'p ghost'; ghost.style.left = p.x + 'px'; ghost.style.top = p.y + 'px'; layer().appendChild(ghost);
+        go(ghost, [{ transform: 'translate(-50%,-50%)', opacity: 0.6 }, { transform: 'translate(-50%,-50%)', opacity: 0 }], 500, 150);
+        go(s, [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(36px)', opacity: 0.5, offset: 0.35 }, { transform: 'translateX(0)', opacity: 1 }], 520, 150);
+        setTimeout(function () { label({ x: p.x - 80, y: p.y }, 'DODGE', 'miss'); }, 250);
+      },
+      faint: function () { if (!on) return; var s = spr('me'); if (s) go(s, [{ transform: 'rotate(0) translateY(0)', filter: 'none' }, { transform: 'rotate(80deg) translateY(10px)', filter: 'grayscale(1) brightness(.6)', offset: 0.5 }, { transform: 'rotate(80deg) translateY(10px)', filter: 'grayscale(1) brightness(.6)', offset: 0.8 }, { transform: 'rotate(0) translateY(0)', filter: 'none' }], 1400); },
+      defeat: function () {
+        if (!on) return; var s = spr('foe'), p = at('foe'); if (!s || !p) return;
+        go(s, [{ filter: 'none', transform: 'scale(1)', opacity: 1 }, { filter: 'brightness(4)', transform: 'scale(1.15)', opacity: 1, offset: 0.3 }, { filter: 'brightness(4)', transform: 'scale(0)', opacity: 0 }], 600);
+        setTimeout(function () { screen('#ffffff', 0.5); burst(p, '#ffffff', 24, 120, 13); burst(p, '#ffc845', 14, 90, 10); ring(p, '#ffffff', 0.3, 4, 600); }, 250);
+      },
+      levelUp: function () {
+        if (!on) return; var p = at('me'); if (!p) return;
+        label({ x: p.x - 110, y: p.y }, 'LEVEL UP!', 'gold');
+        ring(p, '#ffc845', 0.4, 2.8, 600); ring(p, '#fff3b0', 0.4, 2.2, 600, 150);
+        for (var i = 0; i < 14; i++) { var s = dot('spark', { x: p.x - 40 + Math.random() * 80, y: p.y + 20 }, { background: '#ffe27a', boxShadow: '0 0 8px #ffc845' }); go(s, [{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,' + (-60 - Math.random() * 40) + 'px)', opacity: 0 }], 900, i * 40); }
+        flash('me', '#ffc845');
+      },
+      hit: function () { if (!on) return; var p = at('foe'); if (!p) return; burst(p, '#ffc845', 10, 50, 8); hitOn('foe', null, '#ffc845'); }
+    };
+  })();
+  function foeStats(foe, isBoss, F) {
+    var me = statsOf(F || 'fizz'), f = isBoss ? 1 : [0, 0.7, 0.8, 0.9][Math.min(3, foe.tier || 1)];
+    var L = Math.max(1, Math.round(me.lvl * f)), mult = isBoss ? 0.95 : 1, o = { lvl: L };
+    ['hp', 'str', 'def', 'spd', 'eva'].forEach(function (k) { o[k] = Math.floor((WILD.base[k] + WILD.grow[k] * (L - 1)) * mult); });
+    var hits = foeHp(foe, isBoss);
+    o.hp = Math.max(hits, Math.round(hits * dmgOf(me.str, o.def, 1) * 1.15));
+    return o;
+  }
+  function dmgOf(att, def, pow) { return Math.max(1, Math.round(att * pow - def * 0.4)); }
   function fight(id, foe, isBoss) {
+    if (!SAVE.pal) return heartFight(id, foe, isBoss);
+    var F = fighter();
+    if (knownOf(F) && mon(F).pending.length) return learnPrompt(F, function () { fight(id, foe, isBoss); });
+    var me, MV, byId, fo = foeStats(foe, isBoss, F);
+    var HP = { get v() { return hpOf(F); }, set v(x) { setHp(F, x); } };
+    function setF(nf) { F = nf; me = statsOf(F); MV = movesOf(F); byId = {}; MV.forEach(function (x) { byId[x.id] = x.a; }); hpOf(F); if (B) { B.move = byId[st.lastMove] ? st.lastMove : MV[0].id; B.charged = false; } }
+    var B = null; setF(F);
+    var B = st.battle = { boss: !!isBoss, hp: fo.hp, max: fo.hp, queue: [foe].concat(battlePool(foe)), turn: 0, move: byId[st.lastMove] ? st.lastMove : MV[0].id, charged: false, busy: false,
+      log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    music(true);
+    var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
+    function bars() {
+      if ($('#foeSide')) $('#foeSide').querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
+      if ($('#meSide')) $('#meSide').querySelector('.hp').outerHTML = hpBar(HP.v, me.hp);
+    }
+    function pop(side, text, cls) {
+      var el = $(side); if (!el || calm) return;
+      var d = document.createElement('span'); d.className = 'dmg ' + (cls || ''); d.textContent = text; el.appendChild(d);
+      setTimeout(function () { d.remove(); }, 900);
+    }
+    function anim(side, cls) { var el = $(side); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+    function render() {
+      var q = B.queue[Math.min(B.turn, B.queue.length - 1)];
+      open('<div class="arena">' +
+        '<div class="side" id="foeSide">' + foePic + '<div class="who"><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + ' · Lv ' + fo.lvl + '</span><h2>' + esc(foe.name) + '</h2>' + hpBar(B.hp, B.max) + '</div></div>' +
+        '<div class="side me' + (B.charged ? ' charged' : '') + '" id="meSide"><img alt="" class="hop" src="' + ART.portrait(kindOf(F)) + '"><div class="who"><span class="tag">Your crewmate · Lv ' + me.lvl + '</span><h2>' + esc(monName(F)) + '</h2>' + hpBar(HP.v, me.hp) + '</div></div>' +
+        '</div><p class="battle-log" id="blog" aria-live="polite">' + esc(B.log) + '</p>' +
+        (crewIds().length > 1 ? '<div class="fighters" role="radiogroup" aria-label="Who fights?"><span class="muted small">Who fights?</span>' + crewIds().map(function (c) { return '<button class="fighter' + (c === F ? ' on' : '') + '" data-f="' + c + '" role="radio" aria-checked="' + (c === F) + '"><img alt="" src="' + ART.portrait(kindOf(c)) + '"> ' + esc(monName(c)) + ' <small>Lv ' + statsOf(c).lvl + ' · ' + hpOf(c) + ' HP</small></button>'; }).join('') + '</div>' : '') +
+        '<p class="muted small" style="margin:6px 0 0">Choose an attack, then answer to use it.</p>' +
+        '<div class="moves" role="radiogroup" aria-label="Choose an attack">' + MV.concat(movesOf(F, true).filter(function (x) { return !x.open; })).slice(0, MAX_MOVES).map(function (x) {
+          if (!x.open) return '<button class="move locked" disabled aria-disabled="true"><span aria-hidden="true">🔒</span> Lv ' + x.at + '</button>';
+          return '<button class="move k-' + x.a.kind + (B.move === x.id ? ' on' : '') + '" data-m="' + x.id + '" role="radio" aria-checked="' + (B.move === x.id) + '" title="' + esc(x.a.blurb) + '"><span aria-hidden="true">' + KIND_ICON[x.a.kind] + '</span> ' + esc(x.a.name) + '</button>';
+        }).join('') + '</div><p class="muted small" id="mvhint">' + esc(byId[B.move].blurb) + '</p>' +
+        '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
+        (st.potions ? '<div class="row"><button class="btn ghost small" id="bdrink">♥ Spark potion (' + st.potions + ')</button></div>' : ''));
+      say(B.log + ' ' + q.q);
+      $$('.fighter[data-f]').forEach(function (fb) {
+        fb.onclick = function () { if (B.busy || fb.dataset.f === F) return; PROF.active = fb.dataset.f; persist(); setF(fb.dataset.f); B.log = monName(F) + ' steps up to fight!'; sfx('pop'); render(); };
+      });
+      $$('.move[data-m]').forEach(function (m) {
+        m.onclick = function () {
+          B.move = st.lastMove = m.dataset.m;
+          $$('.move[data-m]').forEach(function (x) { x.classList.toggle('on', x === m); x.setAttribute('aria-checked', x === m); });
+          $('#mvhint').textContent = byId[B.move].blurb;
+        };
+      });
+      if ($('#bdrink')) $('#bdrink').onclick = function () { if (B.busy) return; B.log = drink(); render(); };
+      $$('.choice').forEach(function (b) {
+        b.onclick = function () {
+          if (B.busy) return;
+          var right = +b.dataset.k === q.a; tally(q, right, +b.dataset.k);
+          B.busy = true;
+          var ar = $('.arena'); if (ar && ar.getBoundingClientRect().top < 0) $('#sheet').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });   // bring the fight into view on small screens
+          if (right) { b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); attack(); }
+          else {
+            b.classList.add('wrong'); b.disabled = true; B.wrong = (B.wrong || 0) + 1;
+            var hint = q.hint || foe.hint, who = q.crew || foe.crew || 'pip';
+            $('#nudge').innerHTML = nudge(who, hint);
+            $('#blog').textContent = byId[B.move].name + ' missed! Not quite right.'; sfx('ouch'); if (calm) pop('#foeSide', 'MISS', 'miss'); FX.miss();
+            say('Not quite. The attack missed. ' + hint);
+            setTimeout(counter, calm ? 500 : 900);
+          }
+        };
+      });
+    }
+    function attack() {
+      var A = byId[B.move], k = A.kind, name = A.name;
+      // its own questions are all answered: this one finishes it, whatever the attack (no question is ever asked twice)
+      var last = !!foe.more && B.turn >= B.queue.length - 1;
+      B.guard = false;
+      if (A.store && !last) {
+        B.charged = true; B.guard = true; anim('#meSide', 'atk-charge'); sfx('charge'); FX.charge();
+        $('#blog').textContent = name + '! Energy stored. The next attack hits much harder.'; say(name + '. Energy stored.');
+        return setTimeout(counter, calm ? 500 : 900);
+      }
+      if (A.heal) {
+        var h = Math.max(1, Math.round(me.hp * A.heal)); HP.v = Math.min(me.hp, HP.v + h); sfx('heal'); FX.heal(h); if (calm) pop('#meSide', '+' + h, 'good'); bars();
+        $('#blog').textContent = name + '! +' + h + ' health.'; say(name + '. Plus ' + h + ' health.');
+        if (!last) return setTimeout(counter, calm ? 500 : 900);
+      }
+      var pow = A.pow || 1, def = fo.def * (1 - (A.pierce || 0));
+      if (B.charged) { pow *= 2.5; B.charged = false; }
+      var d = dmgOf(me.str, def, pow * (0.9 + Math.random() * 0.2));
+      if (last && d < B.hp) d = B.hp;
+      var msg = name + '! ' + d + ' damage.' + (last ? ' A finishing blow!' : ''), total = d;
+      B.hp -= d; sfx(k === 'speed' ? 'dash' : k === 'magic' ? 'zap' : 'hit'); if (calm) pop('#foeSide', '-' + d); (FX[k] || FX.power)(d);
+      var foeBar = B.hp; setTimeout(function () { if ($('#foeSide')) $('#foeSide').querySelector('.hp').outerHTML = hpBar(foeBar, B.max); }, 300);
+      var twice = Math.max(0, (me.spd - fo.spd) / me.spd) * 0.6 + (A.twice || 0);
+      if (B.hp > 0 && !A.solo && Math.random() < Math.min(0.6, twice)) {
+        var d2 = dmgOf(me.str, def, pow * 0.6); B.hp -= d2; total += d2; msg += ' So fast it strikes again: ' + d2 + ' more!';
+        setTimeout(function () { sfx('dash'); if (calm) pop('#foeSide', '-' + d2); FX.speed(d2); }, 520);
+      }
+      if (A.drain) { var dr = Math.max(1, Math.round(total * A.drain)); HP.v = Math.min(me.hp, HP.v + dr); msg += ' +' + dr + ' health.'; }
+      if (calm) bars(); else setTimeout(bars, 820); $('#blog').textContent = msg;
+      if (B.hp <= 0) return setTimeout(won, calm ? 0 : 700);
+      setTimeout(counter, calm ? 600 : 1000);
+    }
+    function counter() {
+      if (!$('#meSide')) return;
+      var guard = B.guard; B.guard = false;
+      if (Math.random() * 100 < me.eva) {
+        sfx('pop'); if (calm) pop('#meSide', 'DODGE', 'miss'); FX.dodge();
+        $('#blog').textContent = foe.name + ' attacks… ' + monName(F) + ' dodges!';
+      } else {
+        var d = dmgOf(fo.str * 0.85, me.def, 1); if (guard) d = Math.max(1, Math.floor(d / 2));
+        HP.v = Math.max(0, HP.v - d); sfx('ouch'); if (calm) { anim('#meSide', 'hurt'); pop('#meSide', '-' + d, 'bad'); } FX.foeHit(d, guard); setTimeout(bars, calm ? 0 : 300);
+        $('#blog').textContent = foe.name + ' hits back: ' + d + ' damage' + (guard ? ' (guarded)' : '') + '.';
+        if (HP.v <= 0) {
+          $('#blog').textContent = monName(F) + ' is knocked out! You lose a heart.'; FX.faint();
+          HP.v = Math.ceil(me.hp / 2);
+          var dead = loseHeart(null, 'pip', 'Your crewmate got back up with half its health. A spark potion would help.');
+          hud(); if (dead) return;
+        }
+      }
+      hud();
+      setTimeout(function () {
+        if (!$('#meSide')) return;
+        B.busy = false;
+        if ($$('.choice.right').length) { B.turn = Math.min(B.turn + 1, B.queue.length - 1); B.log = $('#blog').textContent + ' Next question!'; render(); }
+        else $('#blog').textContent += ' Try again.';   // same question, the wrong choice stays crossed out
+      }, calm ? 600 : 1100);
+    }
+    function won() {
+      toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
+      st.xp += foeXp(foe, isBoss);   // renown for the island result stays fixed
+      var gain = battleXp(fo.lvl, statsOf(F).lvl, isBoss), grow = gainXp(F, gain);
+      $('#blog').textContent = foe.name + ' (Lv ' + fo.lvl + ') is beaten! Plus ' + gain + ' XP.' + grow;
+      say(foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win'); hud(); FX.defeat(); bars();
+      if (grow.indexOf('grew') >= 0) setTimeout(FX.levelUp, 650);
+      if (foe.challenge) return setTimeout(function () { close(); joinCrew(id, foe); }, calm ? 600 : 1500);
+      setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); if (mon(F).pending && mon(F).pending.length) learnPrompt(F); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2600 : 1500));
+    }
+    render();
+  }
+  /* ✊ challenge crewmate (island.challenge / area.challenge): { sp, kind, name, at, requires?, intro, q, c, a, hint, more }
+     Beat it and it joins your crew at about the level of this island's monsters (85% of your fighter's level).
+     Once it's yours it doesn't appear again. Pick who fights at the top of any battle, or in the backpack. */
+  function joinCrew(id, foe) {
+    var s = scene.sprites[id]; if (ge.hasCharacter(id)) ge.removeCharacter(id); if (s) s.destroy();
+    var lvl = Math.max(1, Math.round(statsOf(fighter()).lvl * 0.85));
+    var m = PROF.crew[foe.sp] = blankMon(foe.sp, lvl); m.own = true; knownOf(foe.sp); st.done['ch:' + foe.sp] = true;
+    persist(); saveRun(); if (typeof cloudPush === 'function') cloudPush(true); sfx('win');
+    if (SPECIES[foe.sp] && SPECIES[foe.sp].swim) swimOn();
+    open('<span class="tag">✊ New crewmate</span><h2>' + esc(monName(foe.sp)) + ' joins your crew!</h2>' +
+      '<p><img alt="" class="joinpic" src="' + ART.portrait(kindOf(foe.sp)) + '"> “' + esc(foe.joinLine || 'You beat me fair and square. I’m coming with you!') + '”</p>' +
+      nameBox(foe.sp) + profile(foe.sp) +
+      '<div class="row"><button class="btn" id="useNew">Make it my fighter</button><button class="btn ghost" id="ok" data-close>Keep ' + esc(monName(fighter())) + ' fighting</button></div>');
+    $('#useNew').onclick = function () { takeName(foe.sp); PROF.active = foe.sp; persist(); close(); toast(monName(foe.sp) + ' will fight next. Swap any time at the top of a battle or in your backpack (B).'); };
+    $('#ok').onclick = function () { takeName(foe.sp); persist(); close(); };
+  }
+
+  /* ---------- names (Dillon, 9 Dec 2026): any crewmate can get a name. Max 14 letters, no symbols. ---------- */
+  function nameBox(id) {
+    return '<p class="namebox"><label for="nick">Give it a name <span class="muted small">(optional, up to 14 letters)</span></label>' +
+      '<input id="nick" name="crewmate-name" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + esc(formName(id)) + '" value="' + esc(mon(id).nick || '') + '"></p>';
+  }
+  function takeName(id) { var i = $('#nick'); if (!i) return; var n = cleanName(i.value); if (n && n !== formName(id)) mon(id).nick = n; else delete mon(id).nick; }
+  function nameIt(id, after) {
+    open('<span class="tag">Name your crewmate</span><div class="foe"><img class="foe-pic" alt="" src="' + ART.portrait(kindOf(id)) + '"><div><h2>' + esc(monName(id)) + '</h2><p class="muted small">' + esc(formName(id)) + ' · Lv ' + statsOf(id).lvl + '</p></div></div>' + nameBox(id) +
+      '<div class="row"><button class="btn" id="saveNick">Save name</button><button class="btn ghost" id="ok">Cancel</button></div>');
+    var done = function (save) { if (save) { takeName(id); persist(); saveRun(); toast(mon(id).nick ? 'Your ' + formName(id) + ' is called ' + mon(id).nick + ' now.' : 'Name cleared.'); } close(); if (after) after(); };
+    $('#saveNick').onclick = function () { done(true); }; $('#ok').onclick = function () { done(false); };
+    $('#nick').onkeydown = function (e) { if (e.key === 'Enter') done(true); };
+    setTimeout(function () { if ($('#nick')) $('#nick').focus(); }, 50);
+  }
+
+  /* ---------- Tide Station (Dillon, 9 Dec 2026) ---------- */
+  var CREW_PRICE = 15, POTION_PRICE = 3;
+  function healCrew() {
+    var ids = crewIds(), hurt = ids.filter(function (c) { return hpOf(c) < statsOf(c).hp; });
+    ids.forEach(function (c) { setHp(c, statsOf(c).hp); });
+    saveRun(); hud(); sfx('heal');
+    var sp = scene.sprites.cure; if (sp) { sp.setFrame(1); setTimeout(function () { if (sp.active) sp.setFrame(0); }, 1500); }
+    open('<span class="tag">Tide Station · clinic</span><h2>' + (hurt.length ? 'Your crew is fully healed' : 'Everyone is already healthy') + '</h2>' +
+      '<p>' + (hurt.length ? 'They soak in the warm tide pool and come out sparkling.' : 'Come back after a tough fight. Health doesn’t come back by itself after a battle or a level up, only here or with a spark potion.') + '</p>' +
+      ids.map(function (c) { return '<p><b>' + esc(monName(c)) + '</b> ' + hpBar(hpOf(c), statsOf(c).hp) + '</p>'; }).join('') +
+      '<div class="row"><button class="btn" id="ok">Back to the island</button></div>');
+    say(hurt.length ? 'Your crew is fully healed.' : 'Everyone is already healthy.');
+    $('#ok').onclick = close;
+  }
+  // crewmates you missed: the ✊ of any island you have cleared (this course, or PROF.missed from any course) that isn't yours yet
+  function forSale() {
+    var out = {}; Object.keys(PROF.missed || {}).forEach(function (k) { out[k] = 1; });
+    V.islands.forEach(function (isl) {
+      if (!((SAVE.d[isl.id] || 0) > 0)) return;
+      [isl, isl.inside].concat(isl.rooms ? Object.keys(isl.rooms).map(function (k) { return isl.rooms[k]; }) : []).forEach(function (a) { if (a) [].concat(a.challenge || [], a.challenges || []).forEach(function (c) { out[c.sp] = 1; }); });
+    });
+    return Object.keys(out).filter(function (sp) { return SPECIES[sp] && sp !== 'fizz' && !owned(sp); });
+  }
+  function crewShop(msg) {
+    var have = glassLeft(), list = forSale(), lvl = Math.max(1, Math.round(statsOf(fighter()).lvl * 0.7));
+    open('<span class="tag">Tide Station · crew shop</span><h2>Spend your sea glass</h2>' +
+      '<p>You have <b class="mono">' + have + '</b> ◆ sea glass.' + (msg ? ' <span class="good">' + esc(msg) + '</span>' : '') + '</p>' +
+      '<h3>Crewmates you missed</h3>' +
+      (list.length ? list.map(function (sp) {
+        var S = SPECIES[sp];
+        return '<div class="shoprow"><img alt="" src="' + ART.portrait(S.kind || sp) + '"><div><b>' + esc(S.forms[0]) + '</b> <span class="muted small">' + esc(S.type) + ' type · joins at Lv ' + lvl + '</span><p class="muted small">' + esc(S.blurb) + '</p></div>' +
+          '<button class="btn small buycrew" data-sp="' + sp + '"' + (have < CREW_PRICE ? ' disabled' : '') + '>' + CREW_PRICE + ' ◆</button></div>';
+      }).join('') : '<p class="muted">Nobody yet. A ✊ crewmate you don’t beat on an island turns up here once that island is cleared.</p>') +
+      '<h3>Supplies</h3><div class="shoprow"><span class="potion-ic" aria-hidden="true">⚗</span><div><b>Spark potion</b> <span class="muted small">you have ' + (st.potions || 0) + '</span><p class="muted small">Heals 30% of your fighter’s health, even mid-battle.</p></div>' +
+      '<button class="btn small" id="buyPotion"' + (have < POTION_PRICE ? ' disabled' : '') + '>' + POTION_PRICE + ' ◆</button></div>' +
+      '<div class="row"><button class="btn ghost" id="ok">Leave the shop</button></div>');
+    say('Crew shop. You have ' + have + ' sea glass.');
+    $('#ok').onclick = close;
+    $('#buyPotion').onclick = function () { if (glassLeft() < POTION_PRICE) return; SAVE.sp = (SAVE.sp || 0) + POTION_PRICE; st.potions = (st.potions || 0) + 1; persist(); saveRun(); hud(); sfx('pop'); crewShop('Bought a spark potion.'); };
+    $$('.buycrew').forEach(function (b) {
+      b.onclick = function () {
+        var sp = b.dataset.sp; if (glassLeft() < CREW_PRICE || owned(sp)) return;
+        SAVE.sp = (SAVE.sp || 0) + CREW_PRICE;
+        var m = PROF.crew[sp] = blankMon(sp, lvl); m.own = true; knownOf(sp);
+        here().challenges.forEach(function (c, i) { if (c.sp === sp && ge.hasCharacter('ch' + i)) { ge.removeCharacter('ch' + i); if (scene.sprites['ch' + i]) scene.sprites['ch' + i].destroy(); } });
+        if (SPECIES[sp].swim) swimOn();
+        persist(); saveRun(); hud(); cloudPush(true); sfx('win');
+        open('<span class="tag">✊ New crewmate</span><h2>' + esc(SPECIES[sp].forms[0]) + ' joins your crew!</h2>' +
+          '<p><img alt="" class="joinpic" src="' + ART.portrait(kindOf(sp)) + '"> It hops off the shelf and looks up at you.</p>' + nameBox(sp) +
+          '<div class="row"><button class="btn" id="useNew">Make it my fighter</button><button class="btn ghost" id="ok">Back to the shop</button></div>');
+        $('#useNew').onclick = function () { takeName(sp); PROF.active = sp; persist(); close(); toast(monName(sp) + ' will fight next.'); };
+        $('#ok').onclick = function () { takeName(sp); persist(); crewShop(monName(sp) + ' joined your crew.'); };
+      };
+    });
+  }
+  function heartFight(id, foe, isBoss) {
     var max = foeHp(foe, isBoss);
-    var B = st.battle = { hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    var B = st.battle = { boss: !!isBoss, hp: max, max: max, queue: [foe].concat(battlePool(foe)), turn: 0, log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
     music(true);
     var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
     function render() {
@@ -797,17 +1636,18 @@
       if ($('#bdrink')) $('#bdrink').onclick = function () { B.log = drink(); render(); };
       $$('.choice').forEach(function (b) {
         b.onclick = function () {
+          tally(q, +b.dataset.k === q.a, +b.dataset.k);
           if (+b.dataset.k === q.a) {
             b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; });
-            B.hp--; sfx('hit');
-            var fs = $('#foeSide'); fs.classList.add('hit'); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
+            B.hp--; if (foe.more && B.turn >= B.queue.length - 1) B.hp = 0; sfx('hit');
+            var fs = $('#foeSide'); FX.hit(); fs.querySelector('.hp').outerHTML = hpBar(B.hp, B.max);
             if (B.hp <= 0) {
               toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
               var gain = foeXp(foe, isBoss); st.xp += gain;
               var grow = SAVE.pal ? fizzGain(gain) : '';
               $('#blog').textContent = foe.name + ' is beaten! Plus ' + gain + ' XP.' + grow;
               say('Right. ' + foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win');
-              setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) loot(foe); }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1100));
+              setTimeout(function () { close(); defeat(id, isBoss); if (!isBoss) { loot(foe); saveRun(); } }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2200 : 1100));
             } else {
               $('#blog').textContent = 'Correct! ' + foe.name + ' takes a hit.';
               setTimeout(function () { B.turn++; B.log = foe.name + ' is still standing. Next question!'; render(); }, calm ? 600 : 1000);
@@ -839,7 +1679,7 @@
     if (calm || !s) gone(); else scene.tweens.add({ targets: s, alpha: 0, scale: 1.6, duration: 300, onComplete: gone });
     if (isBoss) return cleared();
     st.beaten[st.where + id.slice(3)] = true;
-    st.left--;
+    var fz = here().fog[+id.slice(3)]; if (!(fz && fz.bonus)) st.left--;
     scene.tweens.add({ targets: scene.fog, alpha: 0.1 + 0.22 * (st.left / Math.max(1, allFog())), duration: 600 });
     hud();
     checkBoss();
@@ -881,10 +1721,12 @@
     var m = here().missions[n];
     if (needsReading()) return;
     if (st.done['m:' + m.id]) return missionDone(n, true);
-    if (m.requires && !hasItem(m.requires)) return talk(m.crew || 'pip', m.locked || ['Not yet. Come back once you have the ' + m.requires + '.']);
+    if (m.requires && !has(m.requires)) return talk(m.crew || 'pip', m.locked || ['Not yet. Come back once you have the ' + m.requires + '.']);
     if (m.kind === 'spring') return springMission(n, m);
     if (m.kind === 'forge') return forgeMission(n, m);
+    if (m.kind === 'punnett' && m.crosses) return crossMission(n, m);
     if (m.kind === 'punnett') return punnettMission(n, m);
+    if (m.kind === 'vocab') return vocabMission(n, m);
     if (m.kind === 'key') return keyMission(n, m);
     return assemble(n, m);
   }
@@ -892,7 +1734,7 @@
   function missionDone(n, already) {
     var m = here().missions[n];
     if (!already) {
-      st.done['m:' + m.id] = true; st.xp += 20; sfx('win');
+      st.done['m:' + m.id] = true; st.xp += 20; sfx('win'); saveRun();
       if (m.makes && !hasItem(m.makes)) SAVE.items.push(m.makes);
       persist();
       scene.sprites['m' + n].setFrame(1);
@@ -948,7 +1790,56 @@
        m.gametes    true = only fill in the gametes each parent can make (meiosis splits the pair)
        m.given      box numbers (0-3) filled in already, as a worked example
        m.key        { B: 'purple', b: 'white' } shown under the grid. m.then = a follow-up question */
-  function punnettMission(n, m) {
+  /* vocab: match each word to its meaning. m.pairs [[word, meaning], …]. Tap a word, then its meaning. */
+  function vocabMission(n, m) {
+    var left = shuffle(m.pairs.map(function (p, i) { return i; })), right = shuffle(m.pairs.map(function (p, i) { return i; })), got = {}, pick = null;
+    function draw(note) {
+      open('<span class="tag">Mission · ' + Object.keys(got).length + ' of ' + m.pairs.length + ' matched</span><h2>' + esc(m.title) + '</h2><p class="q-text">' + esc(m.prompt) + '</p>' +
+        '<div class="vmatch"><div class="vcol">' + left.map(function (i) { return '<button class="choice vword' + (got[i] ? ' right' : pick === i ? ' picked' : '') + '" data-i="' + i + '"' + (got[i] ? ' disabled' : '') + '>' + esc(m.pairs[i][0]) + '</button>'; }).join('') + '</div>' +
+        '<div class="vcol">' + right.map(function (i) { return '<button class="choice vmean' + (got[i] ? ' right' : '') + '" data-i="' + i + '"' + (got[i] ? ' disabled' : '') + '>' + esc(m.pairs[i][1]) + '</button>'; }).join('') + '</div></div>' +
+        '<div id="nudge">' + (note || '') + '</div><div class="row"><button class="btn ghost" id="ok" data-close>Later</button></div>');
+      $('#ok').onclick = close;
+      $$('.vword:not([disabled])').forEach(function (b) { b.onclick = function () { pick = +b.dataset.i; sfx('pop'); draw(); }; });
+      $$('.vmean:not([disabled])').forEach(function (b) {
+        b.onclick = function () {
+          if (pick == null) return draw('<p class="muted">Tap a word on the left first.</p>');
+          var i = +b.dataset.i, w = m.pairs[pick][0];
+          tally({ q: m.title + ': ' + w, topic: m.topic || 'Vocabulary', pick: m.pairs[i][1] }, i === pick);
+          if (i !== pick) { var keep = pick; pick = null; draw(); loseHeart($('#nudge'), m.crew, 'Not “' + w + '”. ' + (m.hint || 'Read both again: which meaning fits that word exactly?')); return; }
+          got[i] = true; pick = null; sfx('pop');
+          if (Object.keys(got).length < m.pairs.length) return draw('<p class="good">Yes: ' + esc(w) + '.</p>');
+          toForm(m.title, 'all ' + m.pairs.length + ' matched');
+          if (!m.then) return missionDone(n);
+          open('<span class="tag">Mission · last step</span><h2>' + esc(m.title) + '</h2><p class="good">All matched.</p><p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>');
+          wireChoices(m.then, m.crew, function () { setTimeout(function () { missionDone(n); }, calm ? 300 : 700); });
+        };
+      });
+    }
+    draw();
+  }
+  /* a run of Punnett crosses (m.crosses [{ p1, p2 }, …]): fill every box, then one question about what the square
+     shows. The questions are worked out from the square itself, so new crosses need no new text. m.key (e.g.
+     { P: 'purple', p: 'white' }) adds questions about what the offspring look like. */
+  function crossMission(n, m) {
+    var N = m.crosses.length;
+    function step(i) {
+      if (i >= N) return missionDone(n);
+      var c = m.crosses[i], A = c.p1.split(''), Pp = c.p2.split('');
+      var big = A.concat(Pp).filter(function (x) { return x === x.toUpperCase(); })[0] || A[0].toUpperCase(), small = big.toLowerCase();
+      var grid = [[A[0], Pp[0]], [A[1], Pp[0]], [A[0], Pp[1]], [A[1], Pp[1]]].map(function (g) { return g[0] === g[1] ? g[0] + g[1] : big + small; });
+      var count = function (f) { return grid.filter(f).length; }, opts = ['0 of 4', '1 of 4', '2 of 4', '3 of 4', '4 of 4'];
+      var kinds = m.key ? ['look', 'het', 'hom'] : ['het', 'hom', 'small'], k = kinds[i % kinds.length], q, ans;
+      if (k === 'het') { q = 'How many of the 4 boxes are heterozygous (' + big + small + ')?'; ans = count(function (g) { return g === big + small; }); }
+      else if (k === 'hom') { q = 'How many of the 4 boxes are homozygous (' + big + big + ' or ' + small + small + ')?'; ans = count(function (g) { return g !== big + small; }); }
+      else if (k === 'small') { q = 'How many of the 4 boxes are ' + small + small + '?'; ans = count(function (g) { return g === small + small; }); }
+      else { q = 'How many of the 4 offspring could have ' + m.key[big] + ' flowers?'; ans = count(function (g) { return g.indexOf(big) >= 0; }); }
+      var then = { q: q, c: opts.slice(), a: ans, hint: 'Count the boxes in your square, one by one.', topic: m.topic || 'Punnett squares' };
+      punnettMission(n, Object.assign({}, m, c, { crosses: null, given: [], title: m.title + ' · cross ' + (i + 1) + ' of ' + N, prompt: (c.prompt || 'Parent 1 is ' + c.p1 + ', parent 2 is ' + c.p2 + '. Fill in all four boxes.'), then: then }), function () { step(i + 1); });
+    }
+    step(0);
+  }
+  function punnettMission(n, m, onDone) {
+    var fin = function () { if (onDone) onDone(); else missionDone(n); };
     var A = m.p1.split(''), P = m.p2.split('');
     var big = A.concat(P).filter(function (c) { return c === c.toUpperCase(); })[0] || A[0].toUpperCase(), small = big.toLowerCase();
     var geno = function (a, b) { return a === b ? a + b : big + small; };
@@ -977,9 +1868,9 @@
         var right = m.gametes ? sorted(boxes.slice(0, 2)) === sorted(A) && sorted(boxes.slice(2)) === sorted(P) : boxes.join() === answer.join();
         if (!right) { boxes = fresh(); draw(); loseHeart($('#nudge'), m.crew, m.hint); return; }
         toForm(m.title, (m.gametes ? 'gametes: ' : 'grid: ') + boxes.join(' '));
-        if (!m.then) return missionDone(n);
+        if (!m.then) return fin();
         open('<span class="tag">Mission · last step</span><h2>' + esc(m.title) + '</h2><p class="good">Yes, that’s right: ' + esc(boxes.join(', ')) + '.</p><p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>');
-        wireChoices(m.then, m.crew, function () { setTimeout(function () { missionDone(n); }, calm ? 300 : 700); });
+        wireChoices(m.then, m.crew, function () { setTimeout(fin, calm ? 300 : 700); });
       };
     }
     draw();
@@ -1187,12 +2078,13 @@
      form: { action: 'https://docs.google.com/forms/d/e/…/formResponse', name: 'entry.1', island: 'entry.2', question: 'entry.3', answer: 'entry.4' }
      Sent quietly in the background; if it fails (offline, school filter) the answer is still in the result code. */
   function toForm(question, answer) {
+    if (CLOUD) return logAnswer({ topic: 'Written / result', q: question, pick: answer, ok: null });   // game PIN players only; others save nothing
     var F = V.form; if (!F || !F.action || !window.fetch) return;
     var body = new URLSearchParams();
     body.append(F.name, SAVE.name || '?'); body.append(F.island, (V.grade ? 'MYP' + V.grade + ' · ' : '') + (island ? island.name + ' (lesson ' + island.lessons + ')' : '')); body.append(F.question, question); body.append(F.answer, answer);
     try { fetch(F.action, { method: 'POST', mode: 'no-cors', body: body }).catch(function () {}); } catch (e) {}
   }
-  function nameField() { return V.form && !SAVE.name ? '<label for="who"><b>Your class nickname</b> (the nickname your teacher gave your class, so you get credit for this work)</label><input id="who" autocomplete="off" maxlength="40" placeholder="Class nickname">' : ''; }
+  function nameField() { return !CLOUD && V.form && !SAVE.name ? '<label for="who"><b>Your class nickname</b> (the nickname your teacher gave your class, so your teacher can see this work)</label><input id="who" name="crewname" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Class nickname">' : ''; }
 
   /* ---------- play-test feedback ---------- */
   function feedback() {
@@ -1226,11 +2118,46 @@
     say(t); setTimeout(function () { d.remove(); }, 4000);
   }
 
+  /* Out of hearts: nothing is lost. Every monster you beat stays beaten, everything collected and made is kept,
+     hearts and Fizz are full again, and you start again at the pier (Dillon, 7 Dec 2026). */
   function lost() {
-    open('<span class="tag">Out of hearts</span><h2>The fog pushed you back to the Lantern</h2><p>You keep your elements, sea glass, the things you made, and finished missions. The fog creatures come back, though. Have another look at the reading, then try again.</p>' +
-      '<div class="row"><button class="btn" id="again">Try again</button>' + (island.reading ? '<button class="btn ghost" id="rd">Reading</button>' : '') + '</div>');
+    st.battle = null; saveRun();
+    open('<span class="tag">Out of hearts</span><h2>' + (st.where === 'o' ? 'Back to the pier' : 'Back to the entrance') + '</h2><p>Nothing is lost. Every monster you beat stays beaten, and you keep your elements, sea glass, the things you made and your finished missions. Your hearts' + (SAVE.pal ? ' and Fizz are' : ' are') + ' full again.</p><p>Have another look at the reading, then carry on where you left off.</p>' +
+      '<div class="row"><button class="btn" id="again">' + (st.where === 'o' ? 'Back to the pier' : 'Back to the entrance') + '</button>' + (island.reading ? '<button class="btn ghost" id="rd">Reading</button>' : '') + '</div>');
     $('#again').onclick = function () { restart(true); };
     if ($('#rd')) $('#rd').onclick = function () { reading(); $('#readDone').onclick = function () { restart(true); }; };
+  }
+
+  /* Last chance (Dillon, 8 Dec 2026): at zero hearts, one challenge question from this island. Right = back on your
+     feet with one heart, right where you are. Wrong = back to the checkpoint (the pier, or the entrance of the room).
+     One last chance per life, so it can't be used forever. */
+  function lastChance() {
+    if (st.rescued) return lost();
+    var pool = [];
+    areas().forEach(function (a) { a[1].fog.forEach(function (f) { if (f.q) pool.push(f); (f.more || []).forEach(function (m) { pool.push(m); }); }); });
+    pool = pool.concat(island.quiz || [], (island.boss && island.boss.more) || []).filter(function (q) { return q.c && q.c.length > 1 && q.a != null; });
+    if (!pool.length) return lost();
+    var q = shuffle(pool)[0];
+    st.battle = null;
+    open('<span class="tag">Last chance</span><h2>Out of hearts! One question to stay on your feet</h2>' +
+      '<p class="muted">Get it right and you keep going from here with one heart. Get it wrong and you go back to ' + (st.where === 'o' ? 'the pier' : 'this room’s entrance') + '. You won’t lose anything either way.</p>' +
+      '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>');
+    say('Out of hearts. Last chance: ' + q.q);
+    $$('.choice').forEach(function (b) {
+      b.onclick = function () {
+        $$('.choice').forEach(function (x) { x.disabled = true; });
+        tally(q, +b.dataset.k === q.a, +b.dataset.k);
+        if (+b.dataset.k === q.a) {
+          b.classList.add('right'); sfx('win');
+          st.rescued = true; st.hearts = 1; hud(); saveRun();
+          setTimeout(function () { close(); toast('Saved! You’re back on your feet with one heart. Next time you run out, it’s back to the checkpoint.'); }, calm ? 500 : 1000);
+        } else {
+          b.classList.add('wrong'); sfx('ouch');
+          if (q.hint) $('#nudge').innerHTML = nudge(q.crew || 'pip', q.hint);
+          setTimeout(lost, calm ? 1200 : 2200);
+        }
+      };
+    });
   }
 
   function cleared() {
@@ -1241,7 +2168,12 @@
     SAVE.x = (SAVE.x || 0) + st.xp; SAVE.g = (SAVE.g || 0) + st.glass;
     var gained = st.xp, glass = st.glass; st.xp = 0; st.glass = 0;
     delete SAVE.run[island.id];
-    var saved = persist();
+    PROF.missed = PROF.missed || {}; areas().forEach(function (a) { a[1].challenges.forEach(function (c) { if (!owned(c.sp)) PROF.missed[c.sp] = true; }); });   // shows up in the crew shop
+    var saved = persist(); cloudPush(true);   // a cleared island goes online straight away
+    var acc = accuracy(island.id), A = SAVE.acc && SAVE.acc[island.id] || {};
+    var byTopic = Object.keys(A).map(function (t) { var c = A[t]; return { t: t, pct: Math.round(100 * c[0] / (c[0] + c[1])), n: c[0] + c[1] }; }).sort(function (a, b) { return a.pct - b.pct; });
+    toForm('ACCURACY · ' + island.name, (acc.pct == null ? 'no answers' : acc.pct + '% (' + acc.r + ' right, ' + acc.w + ' wrong)') + (byTopic.length ? ' · ' + byTopic.map(function (x) { return x.t + ' ' + x.pct + '%'; }).join(' · ') : ''));
+    if (feedbackFor(island)) toForm('FEEDBACK · ' + island.name, feedbackFor(island));
     toForm('RESULT CODE · ' + island.name + ' cleared, ' + stars + ' star' + (stars > 1 ? 's' : ''), makeCode());   // the teacher gets it even if the student forgets to copy it
     var last = V.islands.every(function (i) { return SAVE.d[i.id]; });
     var next = idx + 1 < V.islands.length ? V.islands[idx + 1] : null;
@@ -1251,13 +2183,16 @@
       open('<span class="tag">Island cleared</span><h2>The fog lifts over ' + esc(island.name) + '</h2>' +
         '<div class="stars" role="img" aria-label="' + stars + ' of 3 stars">' + starHtml + '</div>' +
         '<p>' + (st.lost ? 'You lost ' + st.lost + ' heart' + (st.lost > 1 ? 's' : '') + '. Three stars means no hearts lost.' : 'Not a single heart lost.') + ' +' + gained + ' renown, +' + glass + ' sea glass.</p>' +
+        (acc.pct != null ? '<p><b>Accuracy ' + acc.pct + '%</b>: ' + acc.r + ' right, ' + acc.w + ' wrong.' + (byTopic.length > 1 && byTopic[0].pct < 70 ? ' Worth another look: <b>' + esc(byTopic[0].t) + '</b> (' + byTopic[0].pct + '%).' : '') + '</p>' : '') +
+        (feedbackFor(island) ? '<div class="nudge good-nudge">' + face('pip', 'happy') + '<p><b>Pip’s feedback:</b> ' + esc(feedbackFor(island)) + '</p></div>' : '') +
         (saved ? '' : '<p class="bad">This browser wouldn’t save. Keep the code below.</p>') +
         (ask ? '<div class="nudge good-nudge">' + face('pip', 'happy') + '<p><b>Pip:</b> You’re one of the first crews to sail this. Tell us what to fix and what to add. It takes two minutes.</p></div>' : '') +
         codeBox() +
         '<div class="row">' + (ask ? '<button class="btn" id="tell3">💬 Give feedback</button>' : '') +
         (next ? '<button class="btn' + (ask ? ' ghost' : '') + '" id="sail">Sail to ' + esc(next.name) + ' ▸</button>' : '') +
-        '<button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="again">Play again</button></div>');
+        '<button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="again">Play again</button>' + trialButton(idx) + '</div>');
       wireCopy();
+      if ($('#trial')) $('#trial').onclick = function () { starTrial(idx, chart); };
       if ($('#tell3')) $('#tell3').onclick = feedback;
       if ($('#sail')) $('#sail').onclick = function () { go(idx + 1); };
       $('#toChart').onclick = chart;
@@ -1266,7 +2201,80 @@
     }, calm ? 300 : 1400);
   }
 
-  function restart(keep) { var k = keep ? st : null; if (!keep && island) { delete SAVE.run[island.id]; persist(); } $('#panel').hidden = true; st = fresh(k); scene.scene.restart(); }
+  // restart(true) = back to the pier after running out of hearts: monsters stay beaten. restart(false) = play the island again from scratch.
+/* ---------- Star Trial + feedback (Dillon, 9 Dec 2026) ----------
+     Stars: 3 = cleared with no hearts lost, 2 = lost 1 or 2, 1 = lost more. A cleared island with fewer than 3 stars
+     can win one star back per Star Trial: 5 questions, the ones this student got wrong on this island first, the rest
+     from the island's own questions and its extra bank (island.quiz). 4 of 5 right first try = +1 star. Every pick is
+     counted like any other answer, so the class spreadsheet sees it. A missed question answered right in a trial
+     stops counting as "still missed". */
+  function qKey(q) { return hash('q|' + q.q).slice(0, 6); }
+  function allQs(isl) {
+    var out = [], seen = {};
+    (function walk(x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk);
+      if (typeof x.q === 'string' && Array.isArray(x.c) && typeof x.a === 'number' && !seen[x.q]) { seen[x.q] = 1; out.push(x); }
+      Object.keys(x).forEach(function (k) { if (k !== 'reading') walk(x[k]); }); })(isl);
+    return out;
+  }
+  function stillMissed(isl) { var qm = SAVE.qm || {}, qf = SAVE.qf || {}; return allQs(isl).filter(function (q) { var k = qKey(q); return qm[k] && !qf[k]; }); }
+  function feedbackFor(isl) {
+    var A = SAVE.acc && SAVE.acc[isl.id] || {}, T = Object.keys(A).map(function (t) { var c = A[t]; return { t: t, pct: Math.round(100 * c[0] / Math.max(1, c[0] + c[1])), n: c[0] + c[1] }; }).filter(function (x) { return x.n >= 2; });
+    if (!T.length) return '';
+    T.sort(function (a, b) { return b.pct - a.pct; });
+    var best = T[0], weak = T.filter(function (x) { return x.pct < 75; }).sort(function (a, b) { return a.pct - b.pct; }), miss = stillMissed(isl).length;
+    var lines = ['Strongest: ' + best.t + ' (' + best.pct + '%).'];
+    if (weak.length && weak[0].t !== best.t) lines.push('Practise next: ' + weak.slice(0, 2).map(function (x) { return x.t + ' (' + x.pct + '%)'; }).join(' and ') + '.' + (isl.pages ? ' Read ' + isl.pages + ' again.' : ''));
+    else lines.push('No weak spots on this island. Great work.');
+    if (miss) lines.push(miss + ' question' + (miss > 1 ? 's' : '') + ' still to fix in a Star Trial.');
+    return lines.join(' ');
+  }
+  function starTrial(n, back) {
+    var isl = V.islands[n], keep = island; island = isl;
+    var miss = shuffle(stillMissed(isl)), rest = shuffle(allQs(isl).filter(function (q) { return miss.indexOf(q) < 0; }));
+    var Q = miss.slice(0, 5).concat(rest).slice(0, 5), i = 0, firstRight = 0, tried = false;
+    var done = function () { island = keep; if (back) back(); };
+    if (Q.length < 3) { done(); return toast('This island doesn’t have enough questions for a Star Trial yet.'); }
+    function ask() {
+      var q = Q[i]; tried = false;
+      open('<span class="tag">⭐ Star Trial · ' + esc(isl.name) + '</span><h2>Question ' + (i + 1) + ' of ' + Q.length + '</h2>' +
+        '<p class="muted small">Get 4 of 5 right first try to win a star back.' + (miss.indexOf(q) >= 0 ? ' <b>You missed this one before.</b>' : '') + '</p>' +
+        '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
+        '<div class="row"><button class="btn ghost" id="quitTrial">Stop the trial</button></div>');
+      $('#quitTrial').onclick = function () { close(); done(); };
+      $$('.choice').forEach(function (b) {
+        b.onclick = function () {
+          var k = +b.dataset.k, right = k === q.a; tally(q, right, k);
+          if (!right) { tried = true; b.classList.add('wrong'); b.disabled = true; sfx('ouch'); $('#nudge').innerHTML = '<p class="bad">Not quite. ' + esc(q.hint || 'Have another look.') + '</p>'; return; }
+          b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); sfx('pop');
+          if (!tried) { firstRight++; SAVE.qf = SAVE.qf || {}; SAVE.qf[qKey(q)] = 1; persist(); }
+          setTimeout(function () { i++; if (i < Q.length) ask(); else finish(); }, calm ? 300 : 700);
+        };
+      });
+    }
+    function finish() {
+      var had = SAVE.d[isl.id] || 0, win = firstRight >= Math.min(4, Q.length - 1), now = win ? Math.min(3, had + 1) : had;
+      SAVE.d[isl.id] = now; SAVE.trials = SAVE.trials || {}; SAVE.trials[isl.id] = (SAVE.trials[isl.id] || 0) + 1;
+      persist(); cloudPush(true);
+      toForm('STAR TRIAL · ' + isl.name, firstRight + ' of ' + Q.length + ' first try · stars ' + had + ' → ' + now);
+      var starHtml = ''; for (var j = 0; j < 3; j++) starHtml += '<span class="star' + (j < now ? ' on' : '') + '">★</span>';
+      open('<span class="tag">⭐ Star Trial</span><h2>' + (win && now > had ? 'You won a star back!' : win ? 'Perfect, and you already had 3 stars' : 'Not this time') + '</h2>' +
+        '<div class="stars" role="img" aria-label="' + now + ' of 3 stars">' + starHtml + '</div>' +
+        '<p>' + firstRight + ' of ' + Q.length + ' right first try.' + (win ? '' : ' You need 4. Every try is new questions, so have another go.') + '</p>' +
+        (feedbackFor(isl) ? '<p class="muted">' + esc(feedbackFor(isl)) + '</p>' : '') +
+        '<div class="row">' + (now < 3 ? '<button class="btn" id="again2">Try another Star Trial</button>' : '') + '<button class="btn ghost" id="ok">Done</button></div>');
+      if (win && now > had) sfx('win');
+      if ($('#again2')) $('#again2').onclick = function () { island = keep; starTrial(n, back); };
+      $('#ok').onclick = function () { close(); done(); };
+    }
+    ask();
+  }
+  function trialButton(n) { var isl = V.islands[n], s = SAVE.d[isl.id] || 0; return s > 0 && s < 3 ? '<button class="btn" id="trial">⭐ Star Trial: win a star back</button>' : ''; }
+
+  function restart(keep) {
+    var k = keep ? st : null; if (!keep && island) { delete SAVE.run[island.id]; persist(); }
+    $('#panel').hidden = true; st = keep ? resumeRun({ xp: k.xp, glass: k.glass, got: k.got, bag: k.bag, done: k.done, met: k.met, read: k.read, talked: k.talked, readLeft: k.readLeft, beaten: k.beaten, potions: k.potions, where: k.where }) : fresh();
+    st.resumed = false; saveRun(); scene.scene.restart();
+  }
 
   /* ---------- page wiring ---------- */
   var mode = params.get('mode') || (function () { try { return localStorage.getItem('tides:mode'); } catch (e) { return null; } })();
@@ -1328,12 +2336,19 @@
   function welcomeBack(n) {
     var i = V.islands[n], s = SAVE.d[i.id], stars = ''; for (var k = 0; k < 3; k++) stars += '<span class="star' + (k < s ? ' on' : '') + '">★</span>';
     open('<span class="tag">Welcome back</span><h2>You already cleared ' + esc(i.name) + '</h2><div class="stars">' + stars + '</div>' +
+      (feedbackFor(i) ? '<p><b>Pip’s feedback:</b> ' + esc(feedbackFor(i)) + '</p>' : '') +
       '<p>Your answers are saved in this browser. If you haven’t handed in your code yet, copy it now.</p>' + codeBox() +
-      '<div class="row"><button class="btn" id="again">Play it again</button><button class="btn ghost" id="toChart">🗺 Sea chart</button></div>');
-    wireCopy(); $('#again').onclick = function () { go(n); }; $('#toChart').onclick = chart;
+      '<div class="row"><button class="btn" id="again">Play it again</button>' + trialButton(n) + '<button class="btn ghost" id="toChart">🗺 Sea chart</button></div>');
+    wireCopy(); if ($('#trial')) $('#trial').onclick = function () { starTrial(n, function () { welcomeBack(n); }); }; $('#again').onclick = function () { go(n); }; $('#toChart').onclick = chart;
   }
   var target = want >= 0 ? want : V.islands.length === 1 ? 0 : -1;
   var begin = function () {
+    if (CLOUD && !WHO && !sessionStorage.getItem('tides-skip-login')) return signIn(function () { try { sessionStorage.setItem('tides-skip-login', '1'); } catch (e) {} begin(); });
+    if (CLOUD && WHO && !begin.synced) {
+      begin.synced = true; cloudMark('loading…');
+      return cloudCall('load').then(function (r) { if (r && r.ok) { if (r.save || r.profile) mergeIn(r.save, r.profile); cloudMark('saved'); } else cloudMark(r && r.err === 'pin' ? 'PIN changed: sign in again' : 'offline'); begin(); }, function () { cloudMark('offline'); begin(); });
+    }
+    cloudMark(cloudState || (WHO ? 'saved' : ''));
     if (!persist()) toast('This browser won’t save your game (private window?). Copy your result code before you close it.');
     if (target >= 0 && SAVE.d[V.islands[target].id] && !SAVE.run[V.islands[target].id]) welcomeBack(target);
     else if (target >= 0) go(target); else chart();
@@ -1346,5 +2361,10 @@
     var skin = new Image(); skin.onload = function () { ART.useSkin(skin); one(); }; skin.onerror = one; skin.src = 'kenney/tiny-town.png';
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
-  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash };   // handy for testing
+  window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart,
+    scene: function () { return scene; }, push: function () { cloudPush(true); }, station: function () { return scene && scene.stationAt; }, heal: function () { healCrew(); }, shop: function () { crewShop(); }, nameIt: function (id) { nameIt(id); }, glass: function () { return glassLeft(); }, xpFor: xpFor, battleXp: battleXp, who: function () { return WHO; }, prof: function () { return PROF; },
+    challenge: function (n) { st.modal = false; fight('ch' + (n || 0), Object.assign({}, here().challenges[n || 0], { challenge: true, tier: 3 }), false); }, swim: function () { return canSwim(); }, travel: function (k) { travel(k); }, door: function (n) { door(n); },
+    mission: function (n) { st.modal = false; mission(n); },
+    mus: function () { return { on: !!mus.timer, bpm: mus.tune && mus.tune.bpm, step: mus.step }; },
+    fight: function (n, boss) { st.modal = false; if (boss) fight('boss', island.boss, true); else fight('fog' + (n || 0), here().fog[n || 0], false); } };   // handy for testing
 })();
