@@ -117,10 +117,10 @@ label.fb { display: block; margin-top: 12px; }
 .foe-pic.hop { animation: hop .7s ease-in-out infinite; }
 html.calm .foe-pic.hop { animation: none; }
 #radar { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
-#radar .rd { position: absolute; font-size: 24px; line-height: 1; font-weight: 900; -webkit-text-stroke: 1.5px #1a1630; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+#radar .rd { position: absolute; font-size: 44px; line-height: 1; font-weight: 900; -webkit-text-stroke: 3px #1a1630; paint-order: stroke fill; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
 #radar .rd-q { color: #ffc845; }
-#radar .rd-m { color: #ff6b5e; font-size: 20px; }
-#radar .rd-b { color: #ff3b8d; font-size: 28px; }
+#radar .rd-m { color: #ff6b5e; font-size: 36px; }
+#radar .rd-b { color: #ff3b8d; font-size: 52px; }
 html:not(.calm) #radar .rd-q { animation: rdpulse 1.2s ease-in-out infinite; }
 @keyframes rdpulse { 50% { opacity: .55; } }
 .arena { display: grid; gap: 10px; margin-bottom: 8px; }
