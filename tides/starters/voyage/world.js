@@ -436,7 +436,7 @@
       toast('Save loaded. Pick an island to carry on.'); chart();
     };
   }
-  function unlocked(i) { return unlockAll || i === 0 || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }
+  function unlocked(i) { return unlockAll || i === 0 || V.islands[i].open || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }   // open: true = a mini island anyone can start (the Pea Garden)
   function hasItem(name) { return SAVE.items.indexOf(name) >= 0; }
   // x.requires: a monster, logbook stop or mission that waits for something made earlier (lesson 3 review first, then lesson 4)
   /* An island you've already cleared stays open on a replay (Dillon, 9 Dec 2026): nothing inside is locked behind
@@ -2346,7 +2346,7 @@
     if (CLOUD && !WHO && !sessionStorage.getItem('tides-skip-login')) return signIn(function () { try { sessionStorage.setItem('tides-skip-login', '1'); } catch (e) {} begin(); });
     if (CLOUD && WHO && !begin.synced) {
       begin.synced = true; cloudMark('loading…');
-      return cloudCall('load').then(function (r) { if (r && r.ok) { if (r.save || r.profile) mergeIn(r.save, r.profile); cloudMark('saved'); } else cloudMark(r && r.err === 'pin' ? 'PIN changed: sign in again' : 'offline'); begin(); }, function () { cloudMark('offline'); begin(); });
+      return cloudCall('load').then(function (r) { if (r && r.ok) { if (r.save || r.profile) mergeIn(r.save, r.profile); cloudMark('saved'); } else cloudMark(r && r.err === 'gpin' ? 'PIN changed: sign in again' : 'offline'); begin(); }, function () { cloudMark('offline'); begin(); });
     }
     cloudMark(cloudState || (WHO ? 'saved' : ''));
     if (!persist()) toast('This browser won’t save your game (private window?). Copy your result code before you close it.');

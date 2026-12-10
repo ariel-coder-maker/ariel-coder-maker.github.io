@@ -8,4 +8,4 @@ window.VOYAGE_FORM = {
 
 /* Online saves (nickname + 4-digit PIN). The /exec URL of the teacher's Apps Script web app (tools/cloud/Code.gs,
    steps in tools/cloud/SETUP.md). Empty = no sign-in; saves stay in each browser as before. */
-window.VOYAGE_CLOUD = window.VOYAGE_CLOUD || '';
+window.VOYAGE_CLOUD = window.VOYAGE_CLOUD || 'https://script.google.com/macros/s/AKfycbxNxTbnkVsff1t3XP4JFybDawt-bdngomT5y83eov9uBRQ-ckRAc-J9q3KJzog8ZMBo/exec';   // Dillon's Tides class saves web app, deployed 10 Dec 2026

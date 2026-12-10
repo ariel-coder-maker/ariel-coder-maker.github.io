@@ -190,6 +190,104 @@ window.VOYAGE = {
         ]
       },
       boss: { name: 'The Half-Set Hydra', at: [15, 11], crew: 'kenji', q: 'Which kind of cell division makes gametes, each with half the chromosomes and each one different?', c: ['Meiosis', 'Mitosis', 'Interphase', 'Binary fission'], a: 0, hint: 'Mitosis copies. The other one halves and mixes.', intro: ["I am the Half-Set Hydra. Cut one head and I split into half-sets!", "Every gamete in this garden answers to me. Prove you know the difference between the two divisions."], more: [{q:  "One cell goes through meiosis. How many gametes does it make, and are they the same?", c:  ["Four, and all different", "Two, and identical", "Four, and identical", "One, the same as the parent"], a:  0, hint:  "Meiosis halves and mixes."}, {q:  "Two Bb parents. In a Punnett square, how many of the 4 boxes are bb?", c:  ["1 of 4", "2 of 4", "3 of 4", "0 of 4"], a:  0, hint:  "Only one box gets b from both parents."}, {q:  "Why does a gamete have only half the chromosomes?", c:  ["So the cell made when sperm and egg join has the full number again", "So it can swim faster", "Because it lost the other half", "So it can do mitosis"], a:  0, hint:  "23 + 23 = ?"}, {q:  "Which kind of cell division heals a cut on your knee?", c:  ["Mitosis", "Meiosis", "Fertilisation", "A Punnett square"], a:  0, hint:  "New cells, same as the old ones."}] }
+    },
+    {
+      // Pea Garden mini island (Dillon, 10 Dec 2026): the genetics crosses on their own, open from the start,
+      // so a class can jump straight in for review. The Shrink Lab garden stays as it was.
+      id: 'G04', lessons: '4', uses: { 4: 'review' }, open: true, mini: true, name: 'the Pea Garden', map: 'garden', start: [15, 16],
+      quiz: [
+        {"topic": "Genetics words", "q": "B and b are two versions of the same gene. They are called…", "c": ["alleles", "gametes", "chromatids", "centromeres"], "a": 0, "hint": "Versions of a gene."},
+        {"topic": "Genetics words", "q": "Which plant is heterozygous?", "c": ["Bb", "BB", "bb", "None of them"], "a": 0, "hint": "Hetero = different."},
+        {"topic": "Meiosis", "q": "A Bb plant makes gametes. Which gametes can it make?", "c": ["B and b", "Only Bb", "Only B", "BB and bb"], "a": 0, "hint": "Meiosis splits the pair."},
+        {"topic": "Punnett squares", "q": "bb × bb: how many of the 4 boxes are bb?", "c": ["4 of 4", "2 of 4", "1 of 4", "0 of 4"], "a": 0, "hint": "Both parents can only give b."},
+        {"topic": "Punnett squares", "q": "In a Punnett square, what goes across the top?", "c": ["One parent’s gametes", "The offspring", "Both parents’ full alleles", "The chromosome number"], "a": 0, "hint": "Gametes on the outside, offspring inside."},
+        {"topic": "Meiosis", "q": "Why are two pea seeds from the same parents often different?", "c": ["Each came from different gametes with a different mix of alleles", "One seed got more water", "Mitosis changed one of them", "Seeds copy the soil"], "a": 0, "hint": "Every gamete is different."}
+      ],
+      brief: 'A gene comes in versions called alleles, like B and b. Two of the same (BB or bb) is homozygous; two different (Bb) is heterozygous. Meiosis splits each pair, so a gamete carries just ONE allele. A Punnett square puts one parent’s gametes across the top and the other parent’s down the side, then fills in the boxes to show the offspring that could happen.',
+      words: ['allele', 'homozygous', 'heterozygous', 'gamete', 'meiosis', 'Punnett square', 'genetic variation'],
+      pages: 'Sciences textbook, chapter 3, pages 84–87',
+      reading: { title: 'Peas, alleles and Punnett squares', minSeconds: 40, paras: [
+        'This garden grows peas with purple flowers and peas with white flowers. The colour comes from one gene, and the gene has two versions: allele B and allele b.',
+        'Every pea plant has TWO alleles for this gene, one from each parent. Two of the same (BB or bb) is homozygous. Two different (Bb) is heterozygous.',
+        'When a plant makes gametes (pollen and egg cells), meiosis splits each pair. So every gamete carries only ONE allele: a Bb plant makes some B gametes and some b gametes.',
+        'A Punnett square shows what the offspring could be. Write one parent’s gametes across the top and the other parent’s down the side. Each box gets the allele above it AND the allele beside it.',
+        'Two parents make many different gametes, so their seeds are not all the same. That is genetic variation.'
+      ], source: 'Lesson 4 review · Sciences textbook, chapter 3' },
+      palQ: { q: 'Fizz has two alleles for every gene. Where did each one come from?', c: ['One from each parent', 'Both from one parent', 'Fizz made them', 'From the soil'], a: 0, hint: 'A gamete from each parent.' },
+      people: [
+        { crew: 'kenji', at: [17, 14], facing: 'left', briefing: true,
+          lines: ['Welcome to the Pea Garden! I’m the gardener today.', 'This little island is all about crosses: alleles, gametes and Punnett squares.', 'Read the logbook first, then fill the gamete baskets and build the Punnett squares at the stations.', 'Garden monsters have moved into the beds. Beat them, and the Pea Pest will come out last.'] },
+        { crew: 'pip', at: [4, 7], facing: 'right',
+          lines: ['Tip: in a Punnett square, every box gets one letter from above and one from the side.', 'Write the capital letter first: Bb, not bB.'] }
+      ],
+      pal: [13, 13],
+      props: [{ kind: 'peas', at: [4, 9] }, { kind: 'peas', at: [5, 9] }, { kind: 'peas', at: [6, 9] }, { kind: 'peas', at: [7, 9] }, { kind: 'peas', at: [8, 9] },
+              { kind: 'peas', at: [6, 11] }, { kind: 'peas', at: [7, 11] }, { kind: 'peas', at: [8, 11] }, { kind: 'peas', at: [9, 11] },
+              { kind: 'peas', at: [17, 10] }, { kind: 'peas', at: [18, 10] }, { kind: 'peas', at: [19, 10] }, { kind: 'peas', at: [20, 10] },
+              { kind: 'peas', at: [16, 12] }, { kind: 'peas', at: [17, 12] }, { kind: 'peas', at: [18, 12] }, { kind: 'bush', at: [24, 7] }, { kind: 'bush', at: [3, 11] }],
+      things: [
+        { id: 'gardensign', at: [14, 7], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Purple-flower and white-flower plants.', 'Gene for flower colour: allele B or allele b.'] }
+      ],
+      glass: [[3, 8], [24, 5], [9, 13], [21, 13], [17, 2]],
+      potions: [[7, 6], [24, 10]],
+      missions: [
+        { id: 'gametes', kind: 'punnett', gametes: true, at: [6, 10], station: 'beacon', crew: 'kenji',
+          title: 'Fill the gamete baskets', p1: 'BB', p2: 'Bb',
+          prompt: 'Meiosis splits each pair, so every gamete gets just ONE allele of this gene. Fill in the two gametes each parent plant can make.',
+          hint: 'Split each pair. BB can only give B. Bb gives B or b.',
+          then: { q: 'Which parent plant is homozygous?', c: ['BB', 'Bb', 'Both', 'Neither'], a: 0, hint: 'Two of the SAME allele.' },
+          makes: 'Gamete baskets' },
+        { id: 'square', kind: 'punnett', at: [19, 11], station: 'forge', crew: 'kenji',
+          title: 'Build a Punnett square', p1: 'Bb', p2: 'bb', given: [0],
+          prompt: 'A Bb plant crossed with a bb plant. Their gametes are across the top and down the side. One box is done; fill in the rest.',
+          hint: 'Each box gets the allele above it AND the allele beside it.',
+          then: { q: 'How many of the 4 boxes are homozygous (bb)?', c: ['2 of 4', '1 of 4', '3 of 4', '4 of 4'], a: 0, hint: 'Count the boxes with two small b’s.' },
+          makes: 'Punnett square' },
+        { id: 'seeds', kind: 'vocab', at: [12, 5], station: 'beacon', crew: 'kenji', topic: 'Genetics words',
+          title: 'Label the seed packets', prompt: 'The gardener’s seed packets lost their labels. Tap a word, then the meaning that matches it.',
+          pairs: [['allele', 'One version of a gene, like B or b'], ['homozygous', 'Two of the SAME allele, like BB or bb'], ['heterozygous', 'Two DIFFERENT alleles, like Bb'],
+                  ['gamete', 'A sex cell with only one allele of each gene'], ['meiosis', 'Cell division that makes four different gametes'],
+                  ['Punnett square', 'A grid that predicts which alleles the offspring could have'], ['genetic variation', 'The differences between living things of the same kind']],
+          hint: 'Look for the clue words: SAME, DIFFERENT, one allele, four, predicts.',
+          makes: 'Seed packets' },
+        { id: 'breeder', kind: 'punnett', at: [20, 6], station: 'forge', crew: 'kenji', topic: 'Punnett squares',
+          title: 'Pea breeder’s challenge', hint: 'Each box gets the allele above it AND the allele beside it.',
+          crosses: [{ p1: 'Bb', p2: 'Bb' }, { p1: 'BB', p2: 'Bb' }, { p1: 'bb', p2: 'BB' }, { p1: 'Bb', p2: 'bb' }],
+          makes: 'Breeder’s badge' }
+      ],
+      challenge: { sp: 'peapod', kind: 'peapod', name: 'Podling', at: [23, 9], crew: 'kenji', topic: 'Genetics words',
+        intro: ['✊ I’m Podling. This is MY garden, and every pea in my pod is a little different.', 'Beat me in a battle and I’ll join your crew. Ready?'],
+        joinLine: 'Every pea is different, and so is every crewmate. Let’s go!',
+        q: 'A pea plant has the alleles BB. It is…', c: ['homozygous', 'heterozygous', 'a gamete', 'a Punnett square'], a: 0, hint: 'Two of the SAME allele.',
+        more: [{ q: 'Which of these is a pair of alleles that are DIFFERENT?', c: ['Bb', 'BB', 'bb', 'B'], a: 0, hint: 'Hetero = different.' },
+               { q: 'A gamete from a BB plant carries…', c: ['B', 'BB', 'b', 'Bb'], a: 0, hint: 'One allele, and BB can only give B.' },
+               { q: 'BB × bb: how many of the 4 Punnett boxes are Bb?', c: ['4 of 4', '2 of 4', '1 of 4', '0 of 4'], a: 0, hint: 'B from one side, b from the other, every time.' },
+               { q: 'Brothers and sisters with the same parents look different because…', c: ['each came from different gametes', 'they ate different food', 'mitosis mixed them', 'they have no alleles'], a: 0, hint: 'Genetic variation.' }] },
+      stops: [
+        { id: 'predict', at: [9, 7], title: 'Logbook stop: read a Punnett square', minSeconds: 30, minChars: 40,
+          task: 'Think first, then write. Use the sentence frame if it helps.',
+          ask: 'Two Bb pea plants are crossed. Draw the Punnett square in your head (or on paper). Which offspring could they have, and how many of the 4 boxes is each?',
+          frame: 'The offspring could be ___. ___ of the 4 boxes are BB, ___ are Bb and ___ are bb.' }
+      ],
+      fog: [
+        { name: 'Allele Aphid', kind: 'mite', at: [5, 5], crew: 'pip', tier: 1, intro: ['I’m the Allele Aphid. I nibble the B right off a Bb leaf.', 'Do you even know what an allele is?'],
+          q: 'An allele is…', c: ['one version of a gene', 'a whole chromosome', 'a type of cell division', 'a gamete'], a: 0, hint: 'B and b are two of them.',
+          more: [{ q: 'How many alleles for one gene does a pea plant have in its body cells?', c: ['Two', 'One', 'Four', 'None'], a: 0, hint: 'One from each parent.' }] },
+        { name: 'Basket Beetle', kind: 'crab', at: [22, 11], crew: 'kenji', tier: 2, intro: ['I’m the Basket Beetle. I steal gametes from the baskets.', 'Tell me which ones are which and I might give them back.'],
+          q: 'A bb plant makes gametes. What do they carry?', c: ['b', 'bb', 'B', 'B or b'], a: 0, hint: 'Split the pair: only b is there.',
+          more: [{ q: 'Which kind of cell division makes gametes?', c: ['Meiosis', 'Mitosis', 'Interphase', 'Fertilisation'], a: 0, hint: 'It halves and mixes.' },
+                 { q: 'How many gametes does one cell make in meiosis?', c: ['Four', 'Two', 'One', 'Eight'], a: 0, hint: 'Two divisions in a row.' }] },
+        { name: 'Square Snail', kind: 'cellblob', at: [11, 3], crew: 'kenji', tier: 2, intro: ['I’m the Square Snail. I move slowly, one box at a time.', 'Fill my squares right and I’ll slide out of your way.'],
+          q: 'Bb × Bb: how many of the 4 boxes are bb?', c: ['1 of 4', '2 of 4', '3 of 4', '0 of 4'], a: 0, hint: 'Only one box gets b from both sides.',
+          more: [{ q: 'Bb × Bb: how many of the 4 boxes are heterozygous (Bb)?', c: ['2 of 4', '1 of 4', '3 of 4', '4 of 4'], a: 0, hint: 'Count the mixed boxes.' },
+                 { q: 'What does a Punnett square predict?', c: ['Which alleles the offspring could have', 'How tall a plant grows', 'How many chromosomes a gamete has', 'When mitosis happens'], a: 0, hint: 'Offspring inside the boxes.' }] }
+      ],
+      boss: { name: 'The Pea Pest', at: [15, 4], crew: 'kenji', q: 'BB × bb. What are ALL the offspring?', c: ['Bb', 'BB', 'bb', 'Half BB, half bb'], a: 0, hint: 'Every box gets B from one side and b from the other.',
+        intro: ['I am the Pea Pest. I chewed every label in this garden.', 'Cross my peas correctly, or nobody will ever know which seed is which!'],
+        more: [{ q: 'Bb × bb. What fraction of the boxes are Bb?', c: ['2 of 4', '1 of 4', '3 of 4', '4 of 4'], a: 0, hint: 'B and b across, b and b down.' },
+               { q: 'A plant is bb. Which word fits?', c: ['homozygous', 'heterozygous', 'gamete', 'mitosis'], a: 0, hint: 'Two of the SAME.' },
+               { q: 'Each gamete carries how many alleles of the flower-colour gene?', c: ['One', 'Two', 'Four', 'None'], a: 0, hint: 'Meiosis splits the pair.' },
+               { q: 'Why does a Punnett square put gametes on the outside?', c: ['Offspring form when one gamete from each parent joins', 'To make it look neat', 'Because gametes have two alleles', 'Mitosis needs them there'], a: 0, hint: 'One from the top, one from the side.' }] }
     }
   ]
 };

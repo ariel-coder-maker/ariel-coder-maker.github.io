@@ -194,6 +194,105 @@ window.VOYAGE = {
         ]
       },
       boss: { name: 'The Pea Baron', at: [15, 11], crew: 'kenji', q: 'Two purple pea plants have about 1 white offspring in every 4. What are the parents’ genotypes?', c: ['Pp and Pp', 'PP and pp', 'PP and Pp', 'pp and pp'], a: 0, hint: 'White needs pp, so both parents must carry p.', intro: ["I am the Pea Baron. Every pea in this garden is mine.", "Answer five questions on inheritance, or my peas stay a mystery forever."], more: [{q:  "What genotype ratio does Pp × Pp give?", c:  ["1 PP : 2 Pp : 1 pp", "3 PP : 1 pp", "1 PP : 1 pp", "All Pp"], a:  0, hint:  "Count each genotype in the four boxes."}, {q:  "Which genotype is heterozygous?", c:  ["Pp", "PP", "pp", "P"], a:  0, hint:  "Two different alleles."}, {q:  "A recessive allele is only expressed when…", c:  ["the organism has two copies of it", "there is one copy of it", "there is a dominant allele too", "the organism is haploid"], a:  0, hint:  "Think pp."}, {q:  "Two haploid gametes join at fertilisation. The result is a…", c:  ["diploid zygote", "haploid zygote", "tetrad", "chiasma"], a:  0, hint:  "n + n = ?"}] }
+    },
+    {
+      // Pea Garden mini island (Dillon, 10 Dec 2026): the genetics crosses on their own, open from the start,
+      // so a class can jump straight in for review. The Shrink Lab garden stays as it was.
+      id: 'G04', lessons: '4', uses: { 4: 'review' }, open: true, mini: true, name: 'the Pea Garden', map: 'garden', start: [15, 16],
+      quiz: [
+        {"topic": "Genetics", "q": "PP × pp. What are all the offspring?", "c": ["Pp, purple", "pp, white", "PP, purple", "Half purple, half white"], "a": 0, "hint": "P from one side, p from the other."},
+        {"topic": "Genetics", "q": "A purple plant has the genotype Pp. Its phenotype is…", "c": ["purple", "white", "pale purple", "Pp"], "a": 0, "hint": "Phenotype = what you see. P is dominant."},
+        {"topic": "Genetics", "q": "Pp × pp predicts what phenotype ratio?", "c": ["1 purple : 1 white", "3 purple : 1 white", "all purple", "all white"], "a": 0, "hint": "Half the boxes are Pp, half pp."},
+        {"topic": "Genetics", "q": "Which genotype is homozygous dominant?", "c": ["PP", "Pp", "pp", "P"], "a": 0, "hint": "Two of the same, both capitals."},
+        {"topic": "Cell division", "q": "A gamete is haploid. That means it has…", "c": ["one set of chromosomes", "two sets of chromosomes", "no chromosomes", "four sets"], "a": 0, "hint": "n, not 2n."},
+        {"topic": "Genetics", "q": "Why do we cross an unknown purple plant with a white (pp) plant?", "c": ["White offspring show the purple parent carries p", "White plants grow faster", "pp makes every offspring purple", "It changes the purple plant’s genotype"], "a": 0, "hint": "That is the test cross."}
+      ],
+      brief: 'A dominant allele (P) shows with one copy; a recessive allele (p) only with two. PP and pp are homozygous, Pp is heterozygous. The genotype is the alleles; the phenotype is what you see. Meiosis gives haploid gametes with one allele each. A Punnett grid crosses the parents’ gametes to predict genotype and phenotype ratios. A test cross with pp shows whether a purple plant is PP or Pp.',
+      words: ['allele', 'dominant', 'recessive', 'homozygous', 'heterozygous', 'genotype', 'phenotype', 'haploid', 'diploid', 'Punnett grid', 'test cross'],
+      pages: 'Sciences MYP 4 and 5 textbook, chapter 9, pages 246–251',
+      reading: { title: 'Crosses in the pea garden', minSeconds: 45, paras: [
+        'Flower colour in these peas is one gene with two alleles. P (purple) is dominant: one copy is enough to show. p (white) is recessive: it only shows in a pp plant.',
+        'The genotype is the pair of alleles (PP, Pp or pp). The phenotype is what you see (purple or white). PP and pp are homozygous; Pp is heterozygous.',
+        'Body cells are diploid (2n), so they carry two alleles. Meiosis makes haploid (n) gametes with ONE allele each. A Pp plant makes P gametes and p gametes in equal numbers.',
+        'A Punnett grid puts one parent’s gametes across the top and the other’s down the side. Pp × Pp gives PP, Pp, Pp, pp: a 1:2:1 genotype ratio and a 3:1 phenotype ratio.',
+        'A purple plant could be PP or Pp. Cross it with pp: if any offspring are white, the purple parent must be Pp. That is a test cross. Remember the grid gives probabilities, so small samples can miss the ratio.'
+      ], source: 'Lesson 4 review · Sciences MYP 4 and 5, chapter 9' },
+      palQ: { q: 'Fizz is Pp for a spotty gene, and spots (P) are dominant. Does Fizz have spots?', c: ['Yes, one dominant allele is enough', 'No, it needs PP', 'Only half of Fizz', 'You can’t tell'], a: 0, hint: 'Dominant shows with one copy.' },
+      people: [
+        { crew: 'kenji', at: [17, 14], facing: 'left', briefing: true,
+          lines: ['Welcome to the Pea Garden! I’m the gardener today.', 'This little island is all about crosses: dominant and recessive alleles, genotypes, phenotypes and Punnett grids.', 'Read the logbook first, then build the grids at the stations.', 'Garden monsters have moved into the beds. Beat them, and the Pea Pest will come out last.'] },
+        { crew: 'pip', at: [4, 7], facing: 'right',
+          lines: ['Tip: write the dominant allele first. Pp, not pP.', 'Any box with at least one P is purple.'] }
+      ],
+      pal: [13, 13],
+      props: [{ kind: 'peas', at: [4, 9] }, { kind: 'peas', at: [5, 9] }, { kind: 'peas', at: [6, 9] }, { kind: 'peas', at: [7, 9] }, { kind: 'peas', at: [8, 9] },
+              { kind: 'peas', at: [6, 11] }, { kind: 'peas', at: [7, 11] }, { kind: 'peas', at: [8, 11] }, { kind: 'peas', at: [9, 11] },
+              { kind: 'peas', at: [17, 10] }, { kind: 'peas', at: [18, 10] }, { kind: 'peas', at: [19, 10] }, { kind: 'peas', at: [20, 10] },
+              { kind: 'peas', at: [16, 12] }, { kind: 'peas', at: [17, 12] }, { kind: 'peas', at: [18, 12] }, { kind: 'bush', at: [24, 7] }, { kind: 'bush', at: [3, 11] }],
+      things: [
+        { id: 'gardensign', at: [14, 7], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Flower colour: P (purple) is dominant to p (white).', 'Pencilled underneath: “The tall purple one by the shed: PP or Pp? Somebody test it.”'] }
+      ],
+      glass: [[3, 8], [24, 5], [9, 13], [21, 13], [17, 2]],
+      potions: [[7, 6], [24, 10]],
+      missions: [
+        { id: 'cross', kind: 'punnett', at: [6, 10], station: 'forge', crew: 'kenji',
+          title: 'Cross purple with white', p1: 'PP', p2: 'pp', key: { P: 'purple (dominant)', p: 'white (recessive)' },
+          prompt: 'A homozygous purple plant (PP) crossed with a white plant (pp). Build the Punnett grid.',
+          hint: 'Each box takes the allele above it and the allele beside it. Dominant allele first.',
+          then: { q: 'What phenotype do ALL the offspring have?', c: ['Purple', 'White', 'Half purple, half white', 'Pale purple'], a: 0, hint: 'Every box is Pp, and P is dominant.' },
+          makes: 'PP × pp grid' },
+        { id: 'testcross', kind: 'punnett', at: [19, 11], station: 'beacon', crew: 'kenji',
+          title: 'Test the tall purple plant', p1: 'PP', p2: 'pp', key: { P: 'purple', p: 'white' },
+          prompt: 'The tall purple plant could be PP or Pp. Here is the test cross IF it is PP. Fill the grid.',
+          hint: 'A PP parent can only give P; a pp parent can only give p.',
+          then: { q: 'The real test cross gave 30 purple and 0 white seeds. What is the tall plant’s genotype?', c: ['Probably PP', 'Pp', 'pp', 'It must be heterozygous'], a: 0, hint: 'A Pp parent would give about half white.' },
+          makes: 'Test cross grid' },
+        { id: 'seeds', kind: 'vocab', at: [12, 5], station: 'beacon', crew: 'kenji', topic: 'Genetics words',
+          title: 'Label the seed packets', prompt: 'The gardener’s seed packets lost their labels. Tap a word, then the meaning that matches it.',
+          pairs: [['dominant', 'An allele that shows even with only one copy'], ['recessive', 'An allele that only shows with two copies'], ['genotype', 'The alleles an organism has, like Pp'],
+                  ['phenotype', 'The trait you can see, like purple flowers'], ['haploid', 'One set of chromosomes, like a gamete'], ['heterozygous', 'Two different alleles, like Pp'],
+                  ['test cross', 'Crossing with pp to find an unknown genotype']],
+          hint: 'Clue words: shows, only with two, alleles, see, one set, different, unknown.',
+          makes: 'Seed packets' },
+        { id: 'breeder', kind: 'punnett', at: [20, 6], station: 'forge', crew: 'kenji', topic: 'Punnett squares',
+          title: 'Pea breeder’s challenge', hint: 'Each box takes the allele above it and the allele beside it. Dominant allele first.',
+          key: { P: 'purple', p: 'white' },
+          crosses: [{ p1: 'Pp', p2: 'Pp' }, { p1: 'PP', p2: 'Pp' }, { p1: 'pp', p2: 'pp' }, { p1: 'Pp', p2: 'pp' }],
+          makes: 'Breeder’s badge' }
+      ],
+      challenge: { sp: 'peapod', kind: 'peapod', name: 'Podling', at: [23, 9], crew: 'kenji', topic: 'Genetics words',
+        intro: ['✊ I’m Podling. This is MY garden, and every pea in my pod is a little different.', 'Beat me in a battle and I’ll join your crew. Ready?'],
+        joinLine: 'Every pea is different, and so is every crewmate. Let’s go!',
+        q: 'A pea has the genotype pp. What is its phenotype?', c: ['White', 'Purple', 'Pale purple', 'Heterozygous'], a: 0, hint: 'Recessive shows only with two copies.',
+        more: [{ q: 'Which genotype is heterozygous?', c: ['Pp', 'PP', 'pp', 'P'], a: 0, hint: 'Two different alleles.' },
+               { q: 'How many alleles of this gene does a haploid gamete carry?', c: ['One', 'Two', 'Four', 'None'], a: 0, hint: 'n = one set.' },
+               { q: 'Pp × Pp: what genotype ratio does the grid give?', c: ['1 PP : 2 Pp : 1 pp', '3 PP : 1 pp', '1 PP : 1 pp', 'All Pp'], a: 0, hint: 'Count each kind of box.' },
+               { q: 'Why are the peas in one pod not all identical?', c: ['Each came from a different combination of gametes', 'They grew at different speeds', 'Mitosis made them different', 'Some peas have no DNA'], a: 0, hint: 'Meiosis makes different gametes.' }] },
+      stops: [
+        { id: 'testit', at: [9, 7], title: 'Logbook stop: design a test cross', minSeconds: 30, minChars: 60,
+          task: 'Think first, then write. Use the sentence frame if it helps.',
+          ask: 'You have a purple pea plant and don’t know if it is PP or Pp. Explain how a test cross with a white plant would tell you, and what results you would expect for each genotype.',
+          frame: 'I would cross it with ___. If it is PP, the offspring would be ___. If it is Pp, about ___ would be white, because ___' }
+      ],
+      fog: [
+        { name: 'Allele Aphid', kind: 'mite', at: [5, 5], crew: 'pip', tier: 1, intro: ['I’m the Allele Aphid. I nibble recessive alleles. Can you even see them?', 'Dominant, recessive: get the words right.'],
+          q: 'A recessive allele shows in the phenotype only when…', c: ['there are two copies of it', 'there is one copy of it', 'a dominant allele is there too', 'the plant is haploid'], a: 0, hint: 'Think pp.',
+          more: [{ q: 'The trait you can see, like purple flowers, is the…', c: ['phenotype', 'genotype', 'allele', 'gamete'], a: 0, hint: 'Pheno = shown.' }] },
+        { name: 'Basket Beetle', kind: 'crab', at: [22, 11], crew: 'kenji', tier: 2, intro: ['I’m the Basket Beetle. I steal gametes from the baskets.', 'Tell me which ones are which and I might give them back.'],
+          q: 'Which gametes can a Pp plant make?', c: ['P and p', 'Only Pp', 'Only P', 'PP and pp'], a: 0, hint: 'Meiosis splits the pair.',
+          more: [{ q: 'Gametes are haploid. Two of them join to make a…', c: ['diploid zygote', 'haploid zygote', 'tetrad', 'chiasma'], a: 0, hint: 'n + n = 2n.' },
+                 { q: 'One cell goes through meiosis. How many gametes, and are they identical?', c: ['Four, all genetically different', 'Two, identical', 'Four, identical', 'One'], a: 0, hint: 'Crossing over mixes things up.' }] },
+        { name: 'Ratio Rat', kind: 'cellblob', at: [11, 3], crew: 'kenji', tier: 2, intro: ['I’m the Ratio Rat. I count every seed in this garden.', 'My numbers never quite match your grids. Know why?'],
+          q: 'Pp × Pp has 400 offspring. About how many are white?', c: ['100', '200', '300', '0'], a: 0, hint: '1 in 4.',
+          more: [{ q: 'Pp × Pp has only 4 offspring, all purple. What is the best explanation?', c: ['Small samples often miss the predicted ratio', 'The grid is wrong', 'White is dominant', 'One parent was pp'], a: 0, hint: 'Think of 4 coin tosses.' },
+                 { q: 'Pp × pp: what fraction of offspring are predicted to be purple?', c: ['1 in 2', '3 in 4', '1 in 4', 'All of them'], a: 0, hint: 'Half the boxes are Pp.' }] }
+      ],
+      boss: { name: 'The Pea Pest', at: [15, 4], crew: 'kenji', q: 'A purple plant crossed with a white plant gives about half purple, half white. What was the purple parent?', c: ['Pp', 'PP', 'pp', 'You can’t tell'], a: 0, hint: 'White offspring need a p from BOTH parents.',
+        intro: ['I am the Pea Pest. I chewed every label in this garden.', 'Cross my peas correctly, or nobody will ever know which seed is which!'],
+        more: [{ q: 'Pp × Pp: what phenotype ratio is predicted?', c: ['3 purple : 1 white', '1 purple : 1 white', 'all purple', '1 purple : 3 white'], a: 0, hint: 'Three boxes have at least one P.' },
+               { q: 'Which pair is genotype and phenotype, in that order?', c: ['Pp and purple', 'purple and Pp', 'white and pp', 'P and p'], a: 0, hint: 'Alleles first, then what you see.' },
+               { q: 'Body cells are diploid. How many alleles for flower colour does a leaf cell carry?', c: ['Two', 'One', 'Four', 'None'], a: 0, hint: '2n.' },
+               { q: 'Why does a Punnett grid give probabilities, not exact counts?', c: ['Each fertilisation is a separate chance event', 'Grids are rough drawings', 'Alleles change every year', 'Half the gametes have no DNA'], a: 0, hint: 'Like tossing a coin.' }] }
     }
   ]
 };
