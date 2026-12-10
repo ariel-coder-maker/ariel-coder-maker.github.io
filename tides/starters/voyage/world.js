@@ -436,7 +436,7 @@
       toast('Save loaded. Pick an island to carry on.'); chart();
     };
   }
-  function unlocked(i) { return unlockAll || i === 0 || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }
+  function unlocked(i) { return unlockAll || i === 0 || V.islands[i].open || (SAVE.d[V.islands[i - 1].id] || 0) > 0; }   // open: true = a mini island anyone can start (the Pea Garden)
   function hasItem(name) { return SAVE.items.indexOf(name) >= 0; }
   // x.requires: a monster, logbook stop or mission that waits for something made earlier (lesson 3 review first, then lesson 4)
   /* An island you've already cleared stays open on a replay (Dillon, 9 Dec 2026): nothing inside is locked behind
