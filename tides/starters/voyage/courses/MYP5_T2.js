@@ -197,8 +197,8 @@ window.VOYAGE = {
     },
     {
       // Pea Garden mini island (Dillon, 10 Dec 2026): the genetics crosses on their own, open from the start,
-      // so a class can jump straight in for review. The Shrink Lab garden stays as it was.
-      id: 'G04', lessons: '4', uses: { 4: 'review' }, open: true, mini: true, name: 'the Pea Garden', map: 'garden', start: [15, 16],
+      // so a class can jump straight in for review. Played in lesson 5 as a review of lesson 4 (Dillon, 11 Dec 2026).
+      id: 'G04', lessons: '5', uses: { 5: 'review' }, open: true, mini: true, name: 'the Pea Garden', map: 'garden', start: [15, 16],
       quiz: [
         {"topic": "Genetics", "q": "PP × pp. What are all the offspring?", "c": ["Pp, purple", "pp, white", "PP, purple", "Half purple, half white"], "a": 0, "hint": "P from one side, p from the other."},
         {"topic": "Genetics", "q": "A purple plant has the genotype Pp. Its phenotype is…", "c": ["purple", "white", "pale purple", "Pp"], "a": 0, "hint": "Phenotype = what you see. P is dominant."},

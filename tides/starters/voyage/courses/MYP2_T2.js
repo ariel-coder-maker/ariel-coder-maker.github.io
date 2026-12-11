@@ -193,8 +193,8 @@ window.VOYAGE = {
     },
     {
       // Pea Garden mini island (Dillon, 10 Dec 2026): the genetics crosses on their own, open from the start,
-      // so a class can jump straight in for review. The Shrink Lab garden stays as it was.
-      id: 'G04', lessons: '4', uses: { 4: 'review' }, open: true, mini: true, name: 'the Pea Garden', map: 'garden', start: [15, 16],
+      // so a class can jump straight in for review. Played in lesson 5 as a review of lesson 4 (Dillon, 11 Dec 2026).
+      id: 'G04', lessons: '5', uses: { 5: 'review' }, open: true, mini: true, name: 'the Pea Garden', map: 'garden', start: [15, 16],
       quiz: [
         {"topic": "Genetics words", "q": "B and b are two versions of the same gene. They are called…", "c": ["alleles", "gametes", "chromatids", "centromeres"], "a": 0, "hint": "Versions of a gene."},
         {"topic": "Genetics words", "q": "Which plant is heterozygous?", "c": ["Bb", "BB", "bb", "None of them"], "a": 0, "hint": "Hetero = different."},
