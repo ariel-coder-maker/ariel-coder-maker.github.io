@@ -463,3 +463,30 @@ window.VOYAGE = {
     }
   ]
 };
+
+/* The Muscle Cell (Dillon, 11 Dec 2026): a mini island that opens straight into the Gut Tower's muscle cell, so G8 can
+   do lesson 4 without replaying the market and the gut. Same monsters, cards, station and logbook stop as the room
+   (copied from it, so edit the room and both change); its own briefing, lesson-4 reading and the Energy Thief as boss. */
+(function () {
+  var L = window.VOYAGE.islands.filter(function (i) { return i.id === 'L04'; })[0], m = JSON.parse(JSON.stringify(L.rooms.muscle)), r = L.reading;
+  m.people[0].briefing = true;
+  m.fog.forEach(function (f) { if (f.tier > 2) f.tier = 2; });   // players may arrive here fresh at level 1, without the Gut Tower's battles first
+  m.people[0].lines = ['Welcome to a muscle cell in your leg. Busy place: muscles use loads of energy.',
+    'Your lunch was digested and the glucose went into your blood in the small intestine. The blood brought it here.',
+    'Read the logbook first. Then win back the parts of the respiration equation from the monsters and build it at the station.',
+    'Beat every monster and the Energy Thief will come out last.'];
+  window.VOYAGE.islands.push({
+    id: 'G05', lessons: '4', uses: { 4: 'learning' }, open: true, mini: true, name: 'the Muscle Cell', theme: 'body', map: 'cell', start: [2, 18],
+    quiz: L.quiz.filter(function (q) { return q.topic !== 'Digestion'; }),
+    brief: 'The blood carries glucose to every cell. In the cytoplasm, glycolysis splits glucose into pyruvate; with oxygen, the mitochondria finish the job in aerobic respiration, releasing energy as ATP and leaving carbon dioxide and water. Without oxygen, anaerobic respiration releases much less energy. Plants make glucose by photosynthesis in their chloroplasts. The products of one process are the reactants of the other: they are complementary.',
+    words: ['cellular respiration', 'aerobic respiration', 'anaerobic respiration', 'glycolysis', 'pyruvate', 'mitochondria', 'ATP', 'photosynthesis', 'chlorophyll', 'chloroplasts', 'autotrophs', 'heterotrophs'],
+    pages: L.pages,
+    reading: { title: 'From your plate to your toe, and back to the sun', minSeconds: 60, paras: r.paras.slice(2).map(function (p) { return p.replace('Now lesson 4. ', ''); }), tables: r.tables, source: 'Lesson 4 · Sciences textbook, chapter 3' },
+    palQ: { q: 'Fizz just ran a race and is out of breath. Which gas do Fizz’s muscles need more of?', c: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], a: 0, hint: 'Aerobic respiration uses it.' },
+    pal: [4, 18],
+    people: m.people, glass: m.glass, potions: m.potions.concat([[4, 10], [25, 9]]), pieces: m.pieces, missions: m.missions, stops: m.stops, fog: m.fog,
+    boss: Object.assign(JSON.parse(JSON.stringify(L.boss)), { at: [14, 15],
+      intro: ['So. You followed the glucose into the muscle cell.', 'I am the Energy Thief. I steal the energy that flows from the sun to the plants to you.', 'Prove you understand the whole cycle, or I’ll take every last ATP.'],
+      more: L.boss.more.map(function (q) { return q.hint === 'Your logbook answer in the muscle cell.' ? Object.assign({}, q, { hint: 'Your logbook answer in this cell.' }) : q; }) })
+  });
+})();
