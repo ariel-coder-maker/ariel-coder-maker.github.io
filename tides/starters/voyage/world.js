@@ -362,7 +362,7 @@
      one stopped. Saves go up at most every 90 s while something changed, at once when an island is cleared, and
      when the tab closes. No real names, no emails: the nickname is the class nickname; the PIN is stored hashed. */
   var CLOUD = window.VOYAGE_CLOUD || '', LOGIN_KEY = 'tides-login', cloudDirty = false, cloudBusy = false, cloudState = '';
-  var WHO = (function () { try { var w = JSON.parse(localStorage.getItem(LOGIN_KEY)); return w && w.gpin ? w : null; } catch (e) { return null; } })();   // old nickname+PIN logins don't count
+  var WHO = (function () { try { var w = JSON.parse(localStorage.getItem(LOGIN_KEY)); return w && w.spin ? w : null; } catch (e) { return null; } })();   // only nickname + own PIN logins count (11 Dec 2026); class game PIN logins sign in again
   // every answer picked waits here (kept across reloads) until the next save takes it to the class spreadsheet
   var ANS_KEY = 'tides-answers', ANSQ = (function () { try { return JSON.parse(localStorage.getItem(ANS_KEY)) || []; } catch (e) { return []; } })();
   function logAnswer(row) {
@@ -373,7 +373,7 @@
     cloudDirty = true;
   }
   var sentN = 0;
-  function cloudBody(a) { sentN = a === 'save' ? Math.min(ANSQ.length, 400) : 0; return JSON.stringify({ a: a, name: WHO.name, gpin: WHO.gpin, course: V.id, save: a === 'save' ? SAVE : undefined, profile: a === 'save' ? PROF : undefined, answers: a === 'save' ? ANSQ.slice(0, sentN) : undefined }); }
+  function cloudBody(a) { sentN = a === 'save' ? Math.min(ANSQ.length, 400) : 0; return JSON.stringify({ a: a, name: WHO.name, spin: WHO.spin, course: V.id, save: a === 'save' ? SAVE : undefined, profile: a === 'save' ? PROF : undefined, answers: a === 'save' ? ANSQ.slice(0, sentN) : undefined }); }
   function answersSent(n) { ANSQ.splice(0, n); try { localStorage.setItem(ANS_KEY, JSON.stringify(ANSQ)); } catch (e) {} if (ANSQ.length) cloudDirty = true; }
   function cloudCall(a) { return fetch(CLOUD, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: cloudBody(a) }).then(function (r) { return r.json(); }); }
   function cloudMark(s) { cloudState = s; var el = $('#cloud'); if (el) { el.hidden = !CLOUD || !WHO; el.textContent = '☁ ' + (WHO ? (WHO.cls ? WHO.cls + ' · ' : '') + WHO.name + ' · ' : '') + s; el.className = 'cloud ' + (s === 'saved' ? 'ok' : s === 'offline' ? 'bad' : ''); } }
@@ -382,7 +382,7 @@
     if (!force && !cloudDirty) return;
     if (cloudBusy) { cloudDirty = true; return; }
     cloudDirty = false; cloudBusy = true; cloudMark('saving…');
-    var n = 0; cloudCall('save').then(function (r) { cloudBusy = false; if (r && r.ok) { answersSent(r.got || 0); cloudMark('saved'); } else { cloudDirty = true; cloudMark(r && r.err === 'gpin' ? 'game PIN changed: sign in again' : 'offline'); } },
+    var n = 0; cloudCall('save').then(function (r) { cloudBusy = false; if (r && r.ok) { answersSent(r.got || 0); cloudMark('saved'); } else { cloudDirty = true; cloudMark(r && (r.err === 'spin' || r.err === 'gpin') ? 'PIN changed: sign in again' : 'offline'); } },
       function () { cloudBusy = false; cloudDirty = true; cloudMark('offline'); });
   }
   setInterval(function () { cloudPush(false); }, 90000);
@@ -391,33 +391,33 @@
     try { if (navigator.sendBeacon(CLOUD, new Blob([cloudBody('save')], { type: 'text/plain;charset=utf-8' }))) { answersSent(sentN); cloudDirty = false; } } catch (e) {}
   });
   function signIn(after) {
-    open('<span class="tag">Join your class</span><h2>Type your game PIN</h2>' +
-      '<p>Your teacher gives your class a <b>game PIN</b>. With it, your progress and answers save for your teacher, and every laptop carries on where you left off, island after island.</p>' +
-      '<div class="signin"><label for="inPin"><b>Game PIN</b></label><input id="inPin" name="gamepin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" class="pin">' +
-      '<label for="inName"><b>Class nickname</b></label><input id="inName" name="crewname" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" value="' + esc(SAVE.name || '') + '"></div>' +
+    open('<span class="tag">Sign in</span><h2>Your nickname and PIN</h2>' +
+      '<p>Your teacher gives you a <b>class nickname</b> and your own <b>4-digit PIN</b>. Keep the PIN secret: with it, your progress and answers save for your teacher, and every laptop carries on where you left off, island after island.</p>' +
+      '<div class="signin"><label for="inName"><b>Class nickname</b></label><input id="inName" name="crewname" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" value="' + esc(SAVE.name || '') + '">' +
+      '<label for="inPin"><b>Your PIN</b></label><input id="inPin" name="crewpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="pin"></div>' +
       '<p id="inMsg" class="bad" aria-live="polite"></p>' +
-      '<div class="row"><button class="btn" id="inGo">Join</button><button class="btn ghost" id="inSkip">Play without a game PIN</button></div>' +
-      '<p class="muted small">Without a game PIN you can still play, but nothing is saved for your teacher and progress stays on this computer only.</p>');
+      '<div class="row"><button class="btn" id="inGo">Sign in</button><button class="btn ghost" id="inSkip">Play without signing in</button></div>' +
+      '<p class="muted small">Without signing in you can still play, but nothing is saved for your teacher and progress stays on this computer only.</p>');
     var go = function () {
       var p = $('#inPin').value.replace(/\D/g, ''), n = $('#inName').value.trim();
-      if (!/^\d{6}$/.test(p)) { $('#inMsg').textContent = 'The game PIN is 6 numbers. Ask your teacher for it.'; return; }
-      if (n.length < 2) { $('#inMsg').textContent = 'Type your class nickname too.'; return; }
-      $('#inGo').disabled = true; $('#inMsg').className = 'muted'; $('#inMsg').textContent = 'Joining…';
-      WHO = { name: n, gpin: p };
+      if (n.length < 2) { $('#inMsg').textContent = 'Type your class nickname.'; return; }
+      if (!/^\d{4}$/.test(p)) { $('#inMsg').textContent = 'Your PIN is 4 numbers. Ask your teacher if you’ve lost it.'; return; }
+      $('#inGo').disabled = true; $('#inMsg').className = 'muted'; $('#inMsg').textContent = 'Signing in…';
+      WHO = { name: n, spin: p };
       cloudCall('load').then(function (r) {
         $('#inGo').disabled = false; $('#inMsg').className = 'bad';
-        if (!r || !r.ok) { WHO = null; $('#inMsg').textContent = r && r.err === 'gpin' ? 'That game PIN isn’t right. Check it with your teacher.' : 'Something went wrong. Try again.'; return; }
+        if (!r || !r.ok) { WHO = null; $('#inMsg').textContent = r && (r.err === 'spin' || r.err === 'gpin') ? 'That nickname and PIN don’t match. Check both with your teacher.' : 'Something went wrong. Try again.'; return; }
         WHO.cls = r.cls; try { localStorage.setItem(LOGIN_KEY, JSON.stringify(WHO)); } catch (e) {}
         if (r.save || r.profile) mergeIn(r.save, r.profile);
         SAVE.name = n;
         persist(); cloudPush(true);
         toast(r.isNew ? 'Welcome aboard, ' + n + '! You’re in ' + (r.cls || 'your class') + '. Your voyage saves for your teacher now.' : 'Welcome back, ' + n + '! Your progress is loaded.');
         close(); after && after();
-      }, function () { WHO = null; $('#inGo').disabled = false; $('#inMsg').className = 'bad'; $('#inMsg').textContent = 'Can’t reach the save server. Check the wifi and try again, or play without a game PIN for now.'; });
+      }, function () { WHO = null; $('#inGo').disabled = false; $('#inMsg').className = 'bad'; $('#inMsg').textContent = 'Can’t reach the save server. Check the wifi and try again, or play without signing in for now.'; });
     };
-    $('#inGo').onclick = go; $('#inName').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('#inGo').onclick = go; $('#inPin').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     $('#inSkip').onclick = function () { close(); after && after(); };
-    setTimeout(function () { if ($('#inPin')) $('#inPin').focus(); }, 50);
+    setTimeout(function () { var f = $('#inName') && $('#inName').value ? $('#inPin') : $('#inName'); if (f) f.focus(); }, 50);
   }
   function signOut() { try { localStorage.removeItem(LOGIN_KEY); } catch (e) {} WHO = null; cloudMark(''); }
   function saveCodeBox() {
@@ -619,7 +619,7 @@
       var taken = {}; [].concat(area.people, area.missions, area.stops, area.doors, area.fog, area.things).forEach(function (e) { taken[e.at] = 1; });
       if (SAVE.pal) { var h0 = st.spawn || area.start; [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1]].some(function (d) { var q = [h0[0] + d[0], h0[1] + d[1]]; if (walkable(q[0], q[1]) && !taken[q]) { palAt = [h0[0] + d[0], h0[1] + d[1]]; return true; } return false; }); }
       else if (area.pal) palAt = area.pal;
-      /* glow under everything you can walk into or use (Dillon, 9 Dec 2026): doors and entrances teal, the rest gold */
+      /* glow under doorways and entrances (Dillon, 9 Dec 2026; narrowed to doorways only on 11 Dec 2026) */
       if (!tex.exists('glow')) {
         var gc = document.createElement('canvas'); gc.width = gc.height = 96; var gx = gc.getContext('2d'), gr = gx.createRadialGradient(48, 48, 4, 48, 48, 46);
         gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 96, 96); tex.addCanvas('glow', gc);
@@ -631,9 +631,7 @@
         scene.glows.push(g); return g;
       }
       area.doors.forEach(function (d) { if (!(d.item && st.done['d:' + d.id])) glow(d.at, 0x5ff2e0); });
-      area.missions.forEach(function (m) { if (!st.done['m:' + m.id]) glow(m.at, 0xffd166); });
-      area.stops.forEach(function (s) { if (ready(s) && !st.done['s:' + s.id]) glow(s.at, 0xffd166); });
-      area.things.forEach(function (t) { glow(t.at, 0xffe9a8); });
+      // Dillon, 11 Dec 2026: only doorways shine. Stations, logbook stops and things no longer glow.
       area.missions.forEach(function (m, i) { add('m' + i, 'st-' + (m.station || 'forge'), m.at, 'down', 1, true); });
       area.stops.forEach(function (s, i) { if (ready(s)) add('s' + i, 'st-stone', s.at, 'down', 1, true); });
       area.things.forEach(function (t, i) { add('t' + i, 'st-' + t.look, t.at, 'down', 1, true); });
@@ -670,7 +668,7 @@
             N4.forEach(function (d) { var t3 = [c1[0] + d[0], c1[1] + d[1]]; if (dist[t3] == null && base.seen[t3]) { dist[t3] = dist[c1] + 1; q2.push(t3); } });
           }
         }
-        if (scene.stationAt) { add('cure', 'st-heal', scene.stationAt[0], 'down', 1, true); add('kshop', 'st-shop', scene.stationAt[1], 'down', 1, true); glow(scene.stationAt[0], 0xff8fa3); glow(scene.stationAt[1], 0x5ff2e0); }
+        if (scene.stationAt) { add('cure', 'st-heal', scene.stationAt[0], 'down', 1, true); add('kshop', 'st-shop', scene.stationAt[1], 'down', 1, true); }
       }
       if (palAt) {   // the companion walks through you, so it never traps you in a corridor
         var ps = scene.add.sprite(0, 0, 'fizz', 1); sprites.pal = ps;
@@ -702,10 +700,10 @@
         if (p.briefing) mark('npc' + i, '!', function () { return !st.met; });
         else mark('npc' + i, p.quest ? '!' : '?', function () { return !st.talked[W + i]; });
       });
+      // markers only over characters and objectives (people, Fizz, ✊ crewmates, monsters, puzzle stations, logbook stops): Dillon, 11 Dec 2026
       area.missions.forEach(function (m, i) { mark('m' + i, '!', function () { return !st.done['m:' + m.id]; }); });
       area.stops.forEach(function (s, i) { mark('s' + i, '✎', function () { return !st.done['s:' + s.id]; }); });
       if (palAt && !SAVE.pal) mark('pal', '♥', function () { return !SAVE.pal; });
-      if (scene.stationAt) { mark('cure', '+', function () { return crewIds().some(function (c) { return hpOf(c) < statsOf(c).hp; }); }); mark('kshop', '◆', function () { return forSale().length > 0 && glassLeft() >= CREW_PRICE; }); }
       area.challenges.forEach(function (c, i) { if (!sprites['ch' + i]) return; mark('ch' + i, '✊', function () { return !owned(c.sp); }); if (!calm) scene.tweens.add({ targets: sprites['ch' + i], y: '-=4', duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
       area.fog.forEach(function (f, i) { if (f.drops) mark('fog' + i, '◆', function () { return holds(f).some(function (p) { return st.bag.indexOf(p.id) < 0; }); }); });
 
@@ -2428,7 +2426,7 @@
     if (CLOUD && !WHO && !sessionStorage.getItem('tides-skip-login')) return signIn(function () { try { sessionStorage.setItem('tides-skip-login', '1'); } catch (e) {} begin(); });
     if (CLOUD && WHO && !begin.synced) {
       begin.synced = true; cloudMark('loading…');
-      return cloudCall('load').then(function (r) { if (r && r.ok) { if (r.save || r.profile) mergeIn(r.save, r.profile); cloudMark('saved'); } else cloudMark(r && r.err === 'gpin' ? 'PIN changed: sign in again' : 'offline'); begin(); }, function () { cloudMark('offline'); begin(); });
+      return cloudCall('load').then(function (r) { if (r && r.ok) { if (r.save || r.profile) mergeIn(r.save, r.profile); cloudMark('saved'); } else cloudMark(r && (r.err === 'spin' || r.err === 'gpin') ? 'PIN changed: sign in again' : 'offline'); begin(); }, function () { cloudMark('offline'); begin(); });
     }
     cloudMark(cloudState || (WHO ? 'saved' : ''));
     if (!persist()) toast('This browser won’t save your game (private window?). Copy your result code before you close it.');
