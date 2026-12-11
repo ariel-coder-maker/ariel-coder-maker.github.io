@@ -149,7 +149,7 @@ function writeSave(sh, name, course, data) {
   else sh.appendRow(row);
 }
 
-var CLASS_PIN_LOGIN = true;   // true = the old class game PIN still works too (anyone with it could open a classmate's save)
+var CLASS_PIN_LOGIN = false;   // true = the old class game PIN still works too (anyone with it could open a classmate's save)
 function handle(b) {
   var name = clean(b.name);
   if (name.length < 2) return { ok: false, err: 'name' };
