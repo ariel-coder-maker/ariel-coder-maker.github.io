@@ -226,8 +226,13 @@ window.VOYAGE = {
               { kind: 'peas', at: [17, 10] }, { kind: 'peas', at: [18, 10] }, { kind: 'peas', at: [19, 10] }, { kind: 'peas', at: [20, 10] },
               { kind: 'peas', at: [16, 12] }, { kind: 'peas', at: [17, 12] }, { kind: 'peas', at: [18, 12] }, { kind: 'bush', at: [24, 7] }, { kind: 'bush', at: [3, 11] }],
       things: [
-        { id: 'gardensign', at: [14, 7], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Purple-flower and white-flower plants.', 'Gene for flower colour: allele B or allele b.'] }
+        { id: 'gardensign', at: [14, 7], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Purple-flower and white-flower plants.', 'Gene for flower colour: allele B or allele b.'] },
+        { id: 'mendel', at: [16, 7], look: 'mendel', name: 'Statue of Gregor Mendel', lines: ['A statue of Gregor Mendel (1822–1884). He was a friar and a scientist at St Thomas’s Abbey in Brno, in what is now the Czech Republic.', 'Between 1856 and 1863 he grew thousands of pea plants, crossed them, and counted what their offspring looked like.', 'He worked out that each plant gets one version of a gene from each parent. Today we call those versions alleles.', 'He published it in 1866 and almost nobody noticed. People only understood how important it was in 1900, after he had died.'] },
+        { id: 'hive', at: [6, 4], look: 'hive', name: 'Mendel’s beehive', lines: ['Mendel kept bees as well as peas, and he tried breeding them too.', 'It didn’t work. A queen bee mates in mid-air, far from the hive, so he couldn’t choose the parents. Peas were much easier.'] },
+        { id: 'notebook', at: [23, 12], look: 'note', name: 'A soggy notebook', lines: ['Pea seeds can be round or wrinkled. In one experiment Mendel counted 5,474 round seeds and 1,850 wrinkled ones.', 'That’s about 3 round for every 1 wrinkled. Why 3 to 1? Keep the Punnett squares in mind.'] },
+        { id: 'seedtin', at: [3, 10], look: 'goldchest', name: 'Old seed tin', chest: true, glass: 4, lines: ['An old seed tin, half buried under the bush…'], opened: ['Four pieces of sea glass, and one very old, very wrinkled pea.'] }
       ],
+      pieces: [{ id: 'coffee', label: '☕', name: 'Ariel’s cup of coffee', tool: true }],
       glass: [[3, 8], [24, 5], [9, 13], [21, 13], [17, 2]],
       potions: [[7, 6], [24, 10]],
       missions: [
@@ -280,7 +285,12 @@ window.VOYAGE = {
         { name: 'Square Snail', kind: 'cellblob', at: [11, 3], crew: 'kenji', tier: 2, intro: ['I’m the Square Snail. I move slowly, one box at a time.', 'Fill my squares right and I’ll slide out of your way.'],
           q: 'Bb × Bb: how many of the 4 boxes are bb?', c: ['1 of 4', '2 of 4', '3 of 4', '0 of 4'], a: 0, hint: 'Only one box gets b from both sides.',
           more: [{ q: 'Bb × Bb: how many of the 4 boxes are heterozygous (Bb)?', c: ['2 of 4', '1 of 4', '3 of 4', '4 of 4'], a: 0, hint: 'Count the mixed boxes.' },
-                 { q: 'What does a Punnett square predict?', c: ['Which alleles the offspring could have', 'How tall a plant grows', 'How many chromosomes a gamete has', 'When mitosis happens'], a: 0, hint: 'Offspring inside the boxes.' }] }
+                 { q: 'What does a Punnett square predict?', c: ['Which alleles the offspring could have', 'How tall a plant grows', 'How many chromosomes a gamete has', 'When mitosis happens'], a: 0, hint: 'Offspring inside the boxes.' }] },
+        { name: 'Ariel the Mermaid', kind: 'mermaid', at: [3, 13], still: true, water: true, bonus: true, drops: 'coffee', glass: 3, crew: 'pip', tier: 2,
+          intro: ['Oh, hello! I’m Ariel. I swim between the sea and this garden, and I run entirely on coffee.', 'My tail comes from a gene with two alleles, T and t. Answer my questions and the coffee’s yours.'],
+          q: 'Ariel’s tail gene is Tt. Which word fits?', c: ['heterozygous', 'homozygous', 'a gamete', 'a Punnett square'], a: 0, hint: 'Two DIFFERENT alleles.',
+          more: [{ q: 'Which gametes can a Tt mermaid make?', c: ['T or t', 'Only Tt', 'Only T', 'TT and tt'], a: 0, hint: 'Meiosis splits the pair.' },
+                 { q: 'Tt × tt: how many of the 4 Punnett boxes are tt?', c: ['2 of 4', '1 of 4', '3 of 4', '4 of 4'], a: 0, hint: 'T and t across the top, t and t down the side.' }] }
       ],
       boss: { name: 'The Pea Pest', at: [15, 4], crew: 'kenji', q: 'BB × bb. What are ALL the offspring?', c: ['Bb', 'BB', 'bb', 'Half BB, half bb'], a: 0, hint: 'Every box gets B from one side and b from the other.',
         intro: ['I am the Pea Pest. I chewed every label in this garden.', 'Cross my peas correctly, or nobody will ever know which seed is which!'],

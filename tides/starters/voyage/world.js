@@ -558,7 +558,7 @@
         var t = tex.addCanvas(k, ART.sheet(k));
         for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T);
       });
-      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'whirlpool'].forEach(function (k) {
+      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'whirlpool', 'mendel', 'hive'].forEach(function (k) {
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
@@ -684,7 +684,7 @@
       area.stops.forEach(function (s, i) { if (sprites['s' + i]) sprites['s' + i].setFrame(st.done['s:' + s.id] ? 1 : 0); });
       area.things.forEach(function (t, i) { sprites['t' + i].setFrame(st.done['t:' + t.id] ? 1 : 0); });
       area.doors.forEach(function (d, i) { if (sprites['d' + i]) sprites['d' + i].setFrame(d.code && (st.done['d:' + d.id] || noCode) ? 1 : 0); });
-      area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i)) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });
+      area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i) && !f.still) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });   // still: stays put (the mermaid in the water)
       if (!calm) area.fog.forEach(function (f, i) { if (sprites['fog' + i]) scene.tweens.add({ targets: sprites['fog' + i], alpha: 0.75, duration: 900, yoyo: true, repeat: -1 }); });
       ge.positionChangeFinished().subscribe(function (e) { if (e.charId === 'hero') pickup(e.enterTile.x, e.enterTile.y); });
       // riding: while you're on water the water crewmate shows under you and the follower hides
@@ -1063,7 +1063,7 @@
     if (island.reading) q.push([st.read, 'Read: ' + island.reading.title + (st.read ? ' (press R to read it again)' : b ? ' (' + crewName(b.crew) + ' gives it to you)' : '')]);
     areas().forEach(function (a) {
       var tag = a[0] !== 'o' ? ' (in ' + a[1].name + ')' : '';
-      a[1].fog.forEach(function (f, i) { if (f.drops) { var p = findPiece(f.drops); q.push([st.bag.indexOf(f.drops) >= 0, 'Defeat the ' + f.name + tag + ': it carries the ' + p.name]); } });
+      a[1].fog.forEach(function (f, i) { if (f.drops && !f.bonus) { var p = findPiece(f.drops); q.push([st.bag.indexOf(f.drops) >= 0, 'Defeat the ' + f.name + tag + ': it carries the ' + p.name]); } });
       a[1].missions.forEach(function (m) { q.push([st.done['m:' + m.id], 'Mission: ' + m.title + tag]); });
       a[1].stops.forEach(function (s) { q.push([st.done['s:' + s.id], s.title + tag]); });
       a[1].doors.forEach(function (d) { if (d.code) q.push([st.done['d:' + d.id] || noCode, 'Get the code from your teacher to open ' + d.name]); });
@@ -1724,6 +1724,7 @@
     if (m.requires && !has(m.requires)) return talk(m.crew || 'pip', m.locked || ['Not yet. Come back once you have the ' + m.requires + '.']);
     if (m.kind === 'spring') return springMission(n, m);
     if (m.kind === 'forge') return forgeMission(n, m);
+    if (m.kind === 'dragcross') return dragCross(n, m);
     if (m.kind === 'punnett' && m.crosses) return crossMission(n, m);
     if (m.kind === 'punnett') return punnettMission(n, m);
     if (m.kind === 'vocab') return vocabMission(n, m);
@@ -1872,6 +1873,87 @@
         open('<span class="tag">Mission · last step</span><h2>' + esc(m.title) + '</h2><p class="good">Yes, that’s right: ' + esc(boxes.join(', ')) + '.</p><p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>');
         wireChoices(m.then, m.crew, function () { setTimeout(fin, calm ? 300 : 700); });
       };
+    }
+    draw();
+  }
+
+  /* dragcross: a Punnett square you build by dragging (Dillon, 11 Dec 2026: "pick up and drop objects in the
+     correct place, 4 places for the genotypes, and percentages"). Step 1: drag a seed tile into each of the 4 boxes.
+     Step 2: drag percentage tags onto each genotype and each phenotype. Tap a tile, then a box, also works (no mouse).
+       m.p1, m.p2   the parents, e.g. 'Pp' and 'Pp'
+       m.key        { P: 'purple', p: 'white' }: the dominant letter's phenotype first
+       m.extra      decoy tiles for step 1 (default: the single letters)
+       m.then       optional follow-up question */
+  function dragCross(n, m) {
+    var A = m.p1.split(''), P = m.p2.split('');
+    var big = A.concat(P).filter(function (c) { return c === c.toUpperCase(); })[0] || A[0].toUpperCase(), small = big.toLowerCase();
+    var geno = function (a, b) { return a === b ? a + b : big + small; };
+    var answer = [geno(A[0], P[0]), geno(A[1], P[0]), geno(A[0], P[1]), geno(A[1], P[1])];
+    var kinds = [big + big, big + small, small + small];
+    var pct = function (g) { return answer.filter(function (x) { return x === g; }).length * 25; };
+    var dom = (m.key && m.key[big]) || 'dominant', rec = (m.key && m.key[small]) || 'recessive';
+    var phen = [[dom, answer.filter(function (x) { return x.indexOf(big) >= 0; }).length * 25], [rec, pct(small + small)]];
+    var step = 1, put = {}, sel = null;
+    var tiles1 = shuffle(kinds.concat(m.extra || [big, small]));   // seed stamps: each one can be used as often as needed, plus decoys
+    var tags = ['0%', '25%', '50%', '75%', '100%'];
+    var zones = function () { return step === 1 ? [0, 1, 2, 3] : kinds.map(function (g) { return 'g' + g; }).concat(['p0', 'p1']); };
+    var want = function (z) { return step === 1 ? answer[z] : z.charAt(0) === 'g' ? pct(z.slice(1)) + '%' : phen[+z.slice(1)][1] + '%'; };
+    function dz(z, label) { var v = put[z]; return '<button class="dz' + (v != null ? ' full' : '') + '" data-z="' + z + '" aria-label="' + esc(label) + (v != null ? ': ' + esc(v) + '. Tap to take it out' : ', empty') + '">' + esc(v != null ? v : '?') + '</button>'; }
+    function tray() {
+      var list = step === 1 ? tiles1 : tags;
+      return '<div class="tray">' + list.map(function (t, i) {
+        return '<button class="chip' + (step === 1 ? ' seed' : ' tagchip') + (sel === t ? ' sel' : '') + '" data-t="' + esc(t) + '" data-k="' + i + '">' + esc(t) + '</button>';
+      }).join('') + '</div>';
+    }
+    function draw() {
+      var body = step === 1
+        ? '<table class="punnett"><tr><th></th><th>' + esc(A[0]) + '</th><th>' + esc(A[1]) + '</th></tr><tr><th>' + esc(P[0]) + '</th><td>' + dz(0, 'Box 1') + '</td><td>' + dz(1, 'Box 2') + '</td></tr><tr><th>' + esc(P[1]) + '</th><td>' + dz(2, 'Box 3') + '</td><td>' + dz(3, 'Box 4') + '</td></tr></table>' +
+          '<p class="muted small">Parent 1 (' + esc(m.p1) + ') across the top, parent 2 (' + esc(m.p2) + ') down the side. Drag a seed tile into each box (or tap a tile, then a box). A tile can be used more than once.</p>'
+        : '<table class="punnett mini"><tr><td>' + answer.slice(0, 2).map(esc).join('</td><td>') + '</td></tr><tr><td>' + answer.slice(2).map(esc).join('</td><td>') + '</td></tr></table>' +
+          '<div class="pctrows"><p><b>Genotypes</b></p>' + kinds.map(function (g) { return '<div class="pctrow"><span>' + esc(g) + '</span>' + dz('g' + g, g + ' percentage') + '</div>'; }).join('') +
+          '<p><b>Phenotypes</b></p>' + phen.map(function (p, i) { return '<div class="pctrow"><span>' + esc(p[0]) + '</span>' + dz('p' + i, p[0] + ' percentage') + '</div>'; }).join('') + '</div>' +
+          '<p class="muted small">Drag a percentage tag onto each line (or tap a tag, then a box). A tag can be used more than once.</p>';
+      open('<span class="tag">Mission · step ' + step + ' of 2</span><h2>' + esc(m.title) + '</h2><p class="q-text">' + esc(step === 1 ? m.prompt : (m.prompt2 || 'Now the odds. What percentage of the offspring should have each genotype, and each phenotype?')) + '</p>' + body +
+        (m.key ? '<p class="muted small">' + Object.keys(m.key).map(function (k) { return '<b>' + esc(k) + '</b> = ' + esc(m.key[k]); }).join(' · ') + '</p>' : '') +
+        tray() + '<div id="nudge"></div><div class="row"><button class="btn" id="check"' + (zones().every(function (z) { return put[z] != null; }) ? '' : ' disabled') + '>Check</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
+      $('#ok').onclick = close;
+      $$('.dz').forEach(function (b) { b.onclick = function () { var z = b.dataset.z; if (sel != null) { drop(z, sel); } else if (put[z] != null) { put[z] = null; draw(); } }; });
+      $$('.chip').forEach(function (c) {
+        c.onclick = function () { sel = sel === c.dataset.t ? null : c.dataset.t; draw(); };
+        c.addEventListener('pointerdown', function (e) { drag(e, c); });
+      });
+      $('#check').onclick = check;
+    }
+    function drop(z, t) { if (z == null) return; put[z] = t; sel = null; sfx('pop'); draw(); }
+    // pointer drag (mouse, finger or pen): a ghost tile follows the pointer; let go over a box to drop it there
+    function drag(e, c) {
+      if (e.button) return; var sx = e.clientX, sy = e.clientY, g = null, t = c.dataset.t;
+      var move = function (ev) {
+        if (!g && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+        if (!g) { g = c.cloneNode(true); g.classList.add('ghost'); document.body.appendChild(g); c.classList.add('lifted'); }
+        g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px';
+        $$('.dz').forEach(function (d) { d.classList.remove('over'); }); var o = under(ev); if (o) o.classList.add('over');
+      };
+      var up = function (ev) {
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+        if (!g) return; g.remove(); c.classList.remove('lifted'); var o = under(ev); c.onclick = null;
+        setTimeout(function () { if (o) drop(o.dataset.z, t); else draw(); }, 0);
+      };
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    }
+    function under(ev) { var el = document.elementFromPoint(ev.clientX, ev.clientY); return el && el.closest ? el.closest('.dz') : null; }
+    function check() {
+      var wrong = zones().filter(function (z) { return String(put[z]) !== String(want(z)); });
+      if (wrong.length) {
+        wrong.forEach(function (z) { put[z] = null; }); draw();
+        loseHeart($('#nudge'), m.crew, step === 1 ? (m.hint || 'Each box takes the allele above it and the allele beside it. Dominant letter first.') : (m.hint2 || 'Each box is 25%. Count the boxes for each genotype, then add up every box with at least one ' + big + '.'));
+        return;
+      }
+      if (step === 1) { toForm(m.title, 'grid: ' + answer.join(' ')); step = 2; put = {}; sel = null; sfx('pop'); return draw(); }
+      toForm(m.title + ' (percentages)', zones().map(function (z) { return (z.charAt(0) === 'g' ? z.slice(1) : phen[+z.slice(1)][0]) + ' ' + put[z]; }).join(', '));
+      if (!m.then) return missionDone(n);
+      open('<span class="tag">Mission · last step</span><h2>' + esc(m.title) + '</h2><p class="good">Spot on: ' + phen.map(function (p) { return p[1] + '% ' + esc(p[0]); }).join(', ') + '.</p><p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>');
+      wireChoices(m.then, m.crew, function () { setTimeout(function () { missionDone(n); }, calm ? 300 : 700); });
     }
     draw();
   }
