@@ -23,6 +23,12 @@
   var root = document.documentElement;
   if (calm) root.classList.add('calm');
   var SAVE_KEY = 'tides-voyage:' + V.id;
+  /* Fresh start (Dillon, 11 Dec 2026): when window.VOYAGE_FRESH (courses/_shared.js) changes, every browser drops its old
+     game progress once (course saves, the shared character, the sign-in) so everyone restarts under the new rules.
+     Unsent answers (tides-answers) are kept. Set a new date there to do it again. */
+  (function () { try { var f = window.VOYAGE_FRESH; if (!f || localStorage.getItem('tides-fresh') === f) return; var ks = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && (k.indexOf('tides-voyage:') === 0 || k === 'tides-profile' || k === 'tides-login')) ks.push(k); }
+    ks.forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('tides-fresh', f); } catch (e) {} })();
   function norm(a) { ['people', 'glass', 'pieces', 'missions', 'stops', 'fog', 'doors', 'props', 'things', 'potions'].forEach(function (k) { a[k] = a[k] || []; }); a.challenges = [].concat(a.challenge || [], a.challenges || []); }
   V.islands.forEach(function (i) { norm(i); if (i.inside) norm(i.inside); if (i.rooms) for (var r in i.rooms) norm(i.rooms[r]); i.lessons = i.lessons || String(i.lesson || ''); });
 
