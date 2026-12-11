@@ -189,6 +189,18 @@ window.VoyageArt = (function () {
       x.fillStyle = '#4fb3f0'; x.beginPath(); x.arc(cx + face2 * 4, oy + 12 + bob, 7, 0, 7); x.fill(); x.stroke();
       x.fillStyle = '#e8f8ff'; x.beginPath(); x.moveTo(cx + face2 * 1, oy + 6 + bob); x.quadraticCurveTo(cx + face2 * 5, oy + 0 + bob, cx + face2 * 9, oy + 5 + bob); x.quadraticCurveTo(cx + face2 * 5, oy + 4 + bob, cx + face2 * 4, oy + 7 + bob); x.closePath(); x.fill(); x.stroke();
       if (dir !== 'up') { eye(cx + face2 * 1, oy + 11 + bob, 2.3); eye(cx + face2 * 7, oy + 11 + bob, 2.3); x.fillStyle = INK; x.beginPath(); x.arc(cx + face2 * 4, oy + 15 + bob, 1.2, 0, 7); x.fill(); }
+    } else if (kind === 'mermaid') {   // Ariel the mermaid: an original sea-folk design, navy hair with a pea-flower clip, a gold-flecked teal tail
+      var flick = frame === 1 ? 0 : (frame - 1) * 2;
+      [-1, 1].forEach(function (sd) { rr(x, '#26305e', cx + sd * 5 - 2.5, oy + 6 + bob, 5, 12, 2.5); x.stroke(); });   // long hair behind the shoulders
+      x.fillStyle = '#2bb3a3'; x.beginPath(); x.moveTo(cx - 6, oy + 18 + bob); x.quadraticCurveTo(cx - 8, oy + 25, cx + 2, oy + 27); x.quadraticCurveTo(cx + 8, oy + 25, cx + 6, oy + 18 + bob); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#1f8f84'; x.beginPath(); x.moveTo(cx + 2, oy + 26); x.lineTo(cx + 11, oy + 21 - flick); x.lineTo(cx + 9, oy + 29); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#ffc845'; [[-2, 21], [2, 23], [-1, 25]].forEach(function (d) { x.fillRect(cx + d[0], oy + d[1] + (d[1] < 24 ? bob : 0), 2, 1.5); });
+      x.fillStyle = '#e0a880'; x.beginPath(); x.ellipse(cx, oy + 16 + bob, 5, 3.5, 0, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#ff9b71'; x.fillRect(cx - 5, oy + 15 + bob, 10, 3); x.strokeRect(cx - 5, oy + 15 + bob, 10, 3);
+      x.fillStyle = '#e0a880'; x.beginPath(); x.arc(cx, oy + 9 + bob, 5, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#26305e'; x.beginPath(); x.arc(cx, oy + 8 + bob, 5.6, Math.PI, 0); x.closePath(); x.fill(); x.stroke();   // fringe
+      x.fillStyle = '#b98cf0'; x.beginPath(); x.arc(cx + 5, oy + 4 + bob, 2, 0, 7); x.fill(); x.stroke();
+      if (dir !== 'up') { x.fillStyle = INK; x.fillRect(cx - 3, oy + 9 + bob, 1.6, 1.6); x.fillRect(cx + 1.4, oy + 9 + bob, 1.6, 1.6); x.fillStyle = '#ff8fa3'; x.fillRect(cx - 1, oy + 12 + bob, 2, 1); }
     } else if (kind === 'gogglet') {   // safety: a round lab buddy in oversized goggles
       x.fillStyle = '#ffd35c'; x.beginPath(); x.arc(cx, oy + 19 + bob, 10, 0, 7); x.fill(); x.stroke();
       x.fillStyle = '#ff8a3d'; x.fillRect(cx - 11, oy + 12 + bob, 22, 3);
@@ -259,7 +271,7 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup', 'gogglet', 'enzymite', 'glowmote', 'rustling', 'taxbug', 'bondling', 'boing'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup', 'gogglet', 'enzymite', 'glowmote', 'rustling', 'taxbug', 'bondling', 'boing', 'mermaid'];
   /* ---------- island themes ----------
      island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
      jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)
@@ -548,6 +560,20 @@ window.VoyageArt = (function () {
       rr(x, '#d9804a', 10, 12, 12, 12, 4); x.stroke(); x.fillStyle = '#d9804a'; x.beginPath(); x.arc(16, 8, 6, 0, 7); x.fill(); x.stroke();
       x.fillStyle = '#ffd2a8'; x.fillRect(12, 5, 2, 2); x.fillRect(18, 14, 2, 4); x.fillStyle = INK; x.fillRect(13, 8, 2, 2); x.fillRect(17, 8, 2, 2);
       x.strokeStyle = '#a65a2a'; x.beginPath(); x.arc(24, 18, 6, -1.2, 1.2); x.stroke();
+    } else if (name === 'mendel') {   // Gregor Mendel: a stone statue of the friar in his robe and round glasses, holding a pea pod
+      rr(x, '#8c8aa3', 5, 25, 22, 6, 1); x.stroke(); x.fillStyle = '#f6eedd'; x.fillRect(9, 27, 14, 2);
+      x.fillStyle = '#b9b6c9'; x.beginPath(); x.moveTo(9, 25); x.lineTo(11, 13); x.lineTo(21, 13); x.lineTo(23, 25); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#a19eb5'; x.fillRect(15, 15, 2, 10);
+      x.fillStyle = '#cfccdc'; x.beginPath(); x.arc(16, 8, 5.5, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.arc(14, 8, 1.8, 0, 7); x.moveTo(19.8, 8); x.arc(18, 8, 1.8, 0, 7); x.moveTo(15.8, 8); x.lineTo(16.2, 8); x.stroke(); x.lineWidth = 1.5;
+      x.fillStyle = '#5aa64a'; x.beginPath(); x.ellipse(22, 17, 4, 2, -0.6, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#9ad36a'; [[21, 17.5], [23, 16.3]].forEach(function (c) { x.beginPath(); x.arc(c[0], c[1], 0.9, 0, 7); x.fill(); });
+      if (done) { x.fillStyle = '#ffc845'; x.fillRect(4, 4, 2, 2); x.fillRect(26, 6, 2, 2); }
+    } else if (name === 'hive') {   // a straw beehive (a skep) on a post, one bee buzzing round it
+      x.fillStyle = '#7a4e2d'; x.fillRect(14, 24, 4, 7);
+      x.fillStyle = '#e0b85a'; x.beginPath(); x.moveTo(6, 24); x.quadraticCurveTo(6, 6, 16, 5); x.quadraticCurveTo(26, 6, 26, 24); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = '#b8892e'; [10, 14, 18, 22].forEach(function (y) { x.beginPath(); x.moveTo(7, y); x.lineTo(25, y); x.stroke(); }); x.strokeStyle = INK;
+      x.fillStyle = '#3a2a1a'; x.beginPath(); x.arc(16, 22, 2.5, Math.PI, 0); x.fill();
+      x.fillStyle = '#ffd35c'; x.beginPath(); x.ellipse(done ? 26 : 25, done ? 5 : 8, 2.5, 1.8, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = INK; x.fillRect(done ? 26 : 25, done ? 4 : 7, 1, 3);
     } else if (name === 'sodium') {   // Nate the natrium: silvery, dramatic eyebrows. frame 1 = singed
       x.fillStyle = done ? '#9a9aa8' : '#dfe4ee'; x.beginPath(); x.ellipse(16, 19, 10, 11, 0, 0, 7); x.fill(); x.stroke();
       x.fillStyle = INK; x.fillRect(11, 15, 3, 3); x.fillRect(18, 15, 3, 3); x.lineWidth = 2; x.beginPath(); x.moveTo(9, 12); x.lineTo(14, 14); x.moveTo(23, 12); x.lineTo(18, 14); x.stroke(); x.lineWidth = 1.5;

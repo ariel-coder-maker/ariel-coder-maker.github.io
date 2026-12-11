@@ -1,4 +1,10 @@
-/* Tides of Inquiry: class saves with a GAME PIN (Dillon, 9 Dec 2026).
+/* Tides of Inquiry: class saves. Since 11 Dec 2026 (Dillon): every student signs in with their class NICKNAME and
+   their OWN 4-digit PIN, listed in the "roster" tab of the control sheet (class | nickname | PIN). The class is
+   found from the roster, so students no longer type a class game PIN, and nobody can open a classmate's save
+   without that classmate's PIN. Run makeRoster after pasting nicknames in: it makes any missing class spreadsheet
+   and fills every empty PIN. Still one spreadsheet per class.
+
+   Earlier version (9 Dec 2026): class saves with a GAME PIN.
    Students type the game PIN their teacher gives the class, plus their class nickname. Everything they do goes to
    that class's own spreadsheet: their save point (carried to every new island and term), every answer they pick,
    right or wrong, and a one-row summary per student. Players with no game PIN save nothing online.
@@ -18,7 +24,7 @@
 var CHUNK = 45000;   // a cell holds 50,000 characters; long saves spill into the next columns
 var CLASSES = ['MYP 1', 'MYP 2', 'MYP 3', 'MYP 4', 'MYP 5'];
 
-function onOpen() { SpreadsheetApp.getUi().createMenu('Tides').addItem('Make class spreadsheets', 'makeClassSheets').addToUi(); }
+function onOpen() { SpreadsheetApp.getUi().createMenu('Tides').addItem('Give PINs to new students (roster)', 'makeRoster').addItem('Make class spreadsheets', 'makeClassSheets').addToUi(); }
 
 /* Run once. Safe to run again: classes that already have a spreadsheet are left alone. */
 function makeClassSheets() {
@@ -58,6 +64,46 @@ function classFor(pin) {
     cache.put('classes', JSON.stringify(map), 300);
   }
   return map[String(pin || '').trim()] || null;
+}
+
+/* ---------- roster: class | nickname | PIN (Dillon, 11 Dec 2026) ---------- */
+var ROSTER_HEAD = ['class', 'nickname', 'PIN', 'login card'];
+function rosterTab() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('roster');
+  if (!sh) { sh = ss.insertSheet('roster'); sh.appendRow(ROSTER_HEAD); sh.setFrozenRows(1); sh.getRange(1, 1, 1, ROSTER_HEAD.length).setFontWeight('bold'); }
+  sh.getRange('C:C').setNumberFormat('@');
+  return sh;
+}
+/* Run after adding students: makes a spreadsheet for any new class, gives every student without a PIN a new
+   4-digit one (no two the same in the whole school), and writes a login card line you can print or cut up. */
+function makeRoster() {
+  var sh = rosterTab(), v = sh.getDataRange().getValues(), used = {}, names = {}, problems = [];
+  for (var r = 1; r < v.length; r++) if (v[r][2]) used[String(v[r][2]).trim()] = true;
+  var ct = classesTab(), cv = ct.getDataRange().getValues(), have = {};
+  for (var k = 1; k < cv.length; k++) have[cv[k][0]] = true;
+  for (r = 1; r < v.length; r++) {
+    var cls = String(v[r][0] || '').trim(), nick = clean(v[r][1]);
+    if (!cls || !nick) continue;
+    var key = cls + '|' + nick;   // the same nickname may be used in two different classes; the PIN keeps them apart
+    if (names[key]) problems.push(nick + ' appears twice in ' + cls + ' (rows ' + names[key] + ' and ' + (r + 1) + ')'); names[key] = r + 1;
+    if (!have[cls]) { var ss = SpreadsheetApp.create('Tides · ' + cls); sheetIn(ss, 'students', STUDENT_HEAD); sheetIn(ss, 'answers', ANSWER_HEAD); var first = ss.getSheetByName('Sheet1'); if (first) ss.deleteSheet(first); ct.appendRow([cls, '', ss.getUrl(), ss.getId()]); have[cls] = true; }
+    var pin = String(v[r][2] || '').trim();
+    if (!/^\d{4}$/.test(pin)) { do { pin = String(1000 + Math.floor(Math.random() * 9000)); } while (used[pin]); used[pin] = true; sh.getRange(r + 1, 3).setValue(pin); }
+    sh.getRange(r + 1, 4).setValue('Tides of Inquiry · nickname: ' + v[r][1] + ' · your PIN: ' + pin + ' · keep it secret');
+  }
+  CacheService.getScriptCache().remove('roster'); CacheService.getScriptCache().remove('classes');
+  if (problems.length) SpreadsheetApp.getUi && SpreadsheetApp.getActiveSpreadsheet().toast('Nicknames must be unique: ' + problems.join('; '), 'Tides roster', 20);
+}
+function studentFor(name, pin) {
+  var cache = CacheService.getScriptCache(), map = null, c = cache.get('roster');
+  if (c) map = JSON.parse(c);
+  else {
+    map = {}; var v = rosterTab().getDataRange().getValues(), ids = {}, cv = classesTab().getDataRange().getValues();
+    for (var k = 1; k < cv.length; k++) ids[cv[k][0]] = cv[k][3];
+    for (var r = 1; r < v.length; r++) { var cls = String(v[r][0] || '').trim(); if (cls && ids[cls] && v[r][2]) map[clean(v[r][1]) + '|' + String(v[r][2]).trim()] = { name: cls, id: ids[cls] }; }
+    cache.put('roster', JSON.stringify(map), 300);
+  }
+  return map[clean(name) + '|' + String(pin || '').trim()] || null;
 }
 
 function doGet() { return out({ ok: true, hello: 'Tides class saves are running.' }); }
@@ -103,11 +149,12 @@ function writeSave(sh, name, course, data) {
   else sh.appendRow(row);
 }
 
+var CLASS_PIN_LOGIN = true;   // true = the old class game PIN still works too (anyone with it could open a classmate's save)
 function handle(b) {
-  var cls = classFor(b.gpin);
-  if (!cls) return { ok: false, err: 'gpin' };
   var name = clean(b.name);
   if (name.length < 2) return { ok: false, err: 'name' };
+  var cls = b.spin ? studentFor(name, b.spin) : (CLASS_PIN_LOGIN ? classFor(b.gpin) : null);
+  if (!cls) return { ok: false, err: b.spin ? 'spin' : 'gpin' };
   var ss = SpreadsheetApp.openById(cls.id), st = sheetIn(ss, 'students', STUDENT_HEAD), course = String(b.course || '').slice(0, 30);
   if (b.a === 'join') return { ok: true, cls: cls.name };
   if (b.a === 'load') {
