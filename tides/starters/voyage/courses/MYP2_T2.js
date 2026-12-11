@@ -216,7 +216,7 @@ window.VOYAGE = {
       palQ: { q: 'Fizz has two alleles for every gene. Where did each one come from?', c: ['One from each parent', 'Both from one parent', 'Fizz made them', 'From the soil'], a: 0, hint: 'A gamete from each parent.' },
       people: [
         { crew: 'kenji', at: [17, 14], facing: 'left', briefing: true,
-          lines: ['Welcome to the Pea Garden! I’m the gardener today.', 'This little island is all about crosses: alleles, gametes and Punnett squares.', 'Read the logbook first, then fill the gamete baskets and build the Punnett squares at the stations.', 'Garden monsters have moved into the beds. Beat them, and the Pea Pest will come out last.'] },
+          lines: ['Welcome to the Pea Garden! I’m the gardener today.', 'This little island is all about crosses: alleles, gametes and Punnett squares.', 'Stuck on a cross? The chalkboard right by the dock shows a worked example, step by step.', 'Read the logbook first, then fill the gamete baskets and build the Punnett squares at the stations.', 'Garden monsters have moved into the beds. Beat them, and the Pea Pest will come out last.'] },
         { crew: 'pip', at: [4, 7], facing: 'right',
           lines: ['Tip: in a Punnett square, every box gets one letter from above and one from the side.', 'Write the capital letter first: Bb, not bB.'] }
       ],
@@ -227,6 +227,13 @@ window.VOYAGE = {
               { kind: 'peas', at: [16, 12] }, { kind: 'peas', at: [17, 12] }, { kind: 'peas', at: [18, 12] }, { kind: 'bush', at: [24, 7] }, { kind: 'bush', at: [3, 11] }],
       things: [
         { id: 'gardensign', at: [14, 7], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Purple-flower and white-flower plants.', 'Gene for flower colour: allele B or allele b.'] },
+        { id: 'chalk', at: [13, 13], look: 'board', name: 'Gardener’s chalkboard: a worked example', lines: [
+          'WORKED EXAMPLE. Cross a BB plant with a bb plant.',
+          'Step 1. Split each pair (meiosis). BB gives gametes B and B. bb gives gametes b and b.',
+          'Step 2. Draw a square with 4 boxes. Write B, B across the top and b, b down the side.',
+          'Step 3. Fill each box: the letter above it + the letter beside it. Capital first.',
+          'Step 4. Read it. All 4 boxes are Bb, so every offspring is heterozygous (two different alleles).',
+          'Now try it yourself: gamete baskets first, then the Punnett square, then the breeder’s challenge.'] },
         { id: 'mendel', at: [16, 7], look: 'mendel', name: 'Statue of Gregor Mendel', lines: ['A statue of Gregor Mendel (1822–1884). He was a friar and a scientist at St Thomas’s Abbey in Brno, in what is now the Czech Republic.', 'Between 1856 and 1863 he grew thousands of pea plants, crossed them, and counted what their offspring looked like.', 'He worked out that each plant gets one version of a gene from each parent. Today we call those versions alleles.', 'He published it in 1866 and almost nobody noticed. People only understood how important it was in 1900, after he had died.'] },
         { id: 'hive', at: [6, 4], look: 'hive', name: 'Mendel’s beehive', lines: ['Mendel kept bees as well as peas, and he tried breeding them too.', 'It didn’t work. A queen bee mates in mid-air, far from the hive, so he couldn’t choose the parents. Peas were much easier.'] },
         { id: 'notebook', at: [23, 12], look: 'note', name: 'A soggy notebook', lines: ['Pea seeds can be round or wrinkled. In one experiment Mendel counted 5,474 round seeds and 1,850 wrinkled ones.', 'That’s about 3 round for every 1 wrinkled. Why 3 to 1? Keep the Punnett squares in mind.'] },
@@ -242,7 +249,7 @@ window.VOYAGE = {
           hint: 'Split each pair. BB can only give B. Bb gives B or b.',
           then: { q: 'Which parent plant is homozygous?', c: ['BB', 'Bb', 'Both', 'Neither'], a: 0, hint: 'Two of the SAME allele.' },
           makes: 'Gamete baskets' },
-        { id: 'square', kind: 'punnett', at: [19, 11], station: 'forge', crew: 'kenji',
+        { id: 'square', kind: 'punnett', at: [19, 11], station: 'forge', crew: 'kenji', requires: 'Gamete baskets', locked: ['Fill the gamete baskets first (the station by the west beds). You need the gametes to build a Punnett square.'],
           title: 'Build a Punnett square', p1: 'Bb', p2: 'bb', given: [0],
           prompt: 'A Bb plant crossed with a bb plant. Their gametes are across the top and down the side. One box is done; fill in the rest.',
           hint: 'Each box gets the allele above it AND the allele beside it.',
@@ -255,7 +262,7 @@ window.VOYAGE = {
                   ['Punnett square', 'A grid that predicts which alleles the offspring could have'], ['genetic variation', 'The differences between living things of the same kind']],
           hint: 'Look for the clue words: SAME, DIFFERENT, one allele, four, predicts.',
           makes: 'Seed packets' },
-        { id: 'breeder', kind: 'punnett', at: [20, 6], station: 'forge', crew: 'kenji', topic: 'Punnett squares',
+        { id: 'breeder', kind: 'punnett', at: [20, 6], station: 'forge', crew: 'kenji', requires: 'Punnett square', locked: ['Build one Punnett square at the east beds first. Then come back for the challenge.'], topic: 'Punnett squares',
           title: 'Pea breeder’s challenge', hint: 'Each box gets the allele above it AND the allele beside it.',
           crosses: [{ p1: 'Bb', p2: 'Bb' }, { p1: 'BB', p2: 'Bb' }, { p1: 'bb', p2: 'BB' }, { p1: 'Bb', p2: 'bb' }],
           makes: 'Breeder’s badge' }

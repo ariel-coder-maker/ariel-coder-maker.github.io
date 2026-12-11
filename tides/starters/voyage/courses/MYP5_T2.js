@@ -220,7 +220,7 @@ window.VOYAGE = {
       palQ: { q: 'Fizz is Pp for a spotty gene, and spots (P) are dominant. Does Fizz have spots?', c: ['Yes, one dominant allele is enough', 'No, it needs PP', 'Only half of Fizz', 'You can’t tell'], a: 0, hint: 'Dominant shows with one copy.' },
       people: [
         { crew: 'kenji', at: [17, 14], facing: 'left', briefing: true,
-          lines: ['Welcome to the Pea Garden! I’m the gardener today.', 'This little island is all about crosses: dominant and recessive alleles, genotypes, phenotypes and Punnett grids.', 'Read the logbook first, then build the grids at the stations.', 'Garden monsters have moved into the beds. Beat them, and the Pea Pest will come out last.'] },
+          lines: ['Welcome to the Pea Garden! I’m the gardener today.', 'This little island is all about crosses: dominant and recessive alleles, genotypes, phenotypes and Punnett grids.', 'Stuck on a cross? The chalkboard right by the dock shows a worked example, step by step.', 'Read the logbook first, then build the grids at the stations.', 'Garden monsters have moved into the beds. Beat them, and the Pea Pest will come out last.'] },
         { crew: 'pip', at: [4, 7], facing: 'right',
           lines: ['Tip: write the dominant allele first. Pp, not pP.', 'Any box with at least one P is purple.'] }
       ],
@@ -231,6 +231,14 @@ window.VOYAGE = {
               { kind: 'peas', at: [16, 12] }, { kind: 'peas', at: [17, 12] }, { kind: 'peas', at: [18, 12] }, { kind: 'bush', at: [24, 7] }, { kind: 'bush', at: [3, 11] }],
       things: [
         { id: 'gardensign', at: [14, 7], look: 'board', name: 'Garden sign', lines: ['PEA GARDEN. Flower colour: P (purple) is dominant to p (white).', 'Pencilled underneath: “The tall purple one by the shed: PP or Pp? Somebody test it.”'] },
+        { id: 'chalk', at: [13, 13], look: 'board', name: 'Gardener’s chalkboard: a worked example', lines: [
+          'WORKED EXAMPLE. Pp × pp (P = purple, dominant; p = white, recessive).',
+          'Step 1. Gametes (meiosis, haploid). Pp gives P or p. pp gives p or p.',
+          'Step 2. Grid: P, p across the top; p, p down the side. Each box = allele above + allele beside, dominant first.',
+          'Step 3. Boxes: Pp, Pp, pp, pp. Each box is 25%.',
+          'Step 4. Genotype ratio 1 Pp : 1 pp (50% : 50%). Phenotype ratio 1 purple : 1 white, because any box with a P is purple.',
+          'Step 5. Use it. Out of 80 seeds, expect about 40 white. It is a probability, so a real count may be a bit off.',
+          'Your turn: build the Pp × Pp cross by hand first, then the test cross, then the breeder’s challenge.'] },
         { id: 'mendel', at: [16, 7], look: 'mendel', name: 'Statue of Gregor Mendel', lines: ['A statue of Gregor Mendel (1822–1884), a friar and scientist at St Thomas’s Abbey in Brno, in what is now the Czech Republic.', 'Between 1856 and 1863 he grew and crossed thousands of pea plants and counted the offspring of every cross.', 'From the 3 : 1 ratios he worked out that heritable factors (alleles) come in pairs, that one can be dominant, and that the pair separates into the gametes.', 'He published in 1866. Almost nobody noticed until 1900, sixteen years after he died. Now he’s called the father of genetics.'] },
         { id: 'hive', at: [6, 4], look: 'hive', name: 'Mendel’s beehive', lines: ['Mendel kept bees as well as peas, and he tried breeding them too.', 'It didn’t work. A queen bee mates in mid-air, far from the hive, so he couldn’t choose the parents. Peas were much easier.'] },
         { id: 'notebook', at: [23, 12], look: 'note', name: 'A soggy notebook', lines: ['Seed shape: round (R) is dominant to wrinkled (r). Mendel’s count for Rr × Rr: 5,474 round, 1,850 wrinkled.', '5,474 ÷ 1,850 = 2.96. Not exactly 3 : 1, but very close, because he counted thousands of seeds. Small samples miss the ratio; big ones get close.'] },
@@ -247,7 +255,7 @@ window.VOYAGE = {
           hint2: 'Each box is 25% of the offspring. Count the boxes for each genotype. Purple = every box with at least one P.',
           then: { q: 'This cross gives 200 seeds. About how many will grow white flowers?', c: ['50', '100', '150', '25'], a: 0, hint: 'White is 25%. What is 25% of 200?' },
           makes: 'Pp × Pp grid' },
-        { id: 'testcross', kind: 'punnett', at: [19, 11], station: 'beacon', crew: 'kenji',
+        { id: 'testcross', kind: 'punnett', at: [19, 11], station: 'beacon', crew: 'kenji', requires: 'Pp × Pp grid', locked: ['Build the Pp × Pp cross by hand first (the station by the west beds). The test cross uses the same steps.'],
           title: 'Test the tall purple plant', p1: 'PP', p2: 'pp', key: { P: 'purple', p: 'white' },
           prompt: 'The tall purple plant could be PP or Pp. Here is the test cross IF it is PP. Fill the grid.',
           hint: 'A PP parent can only give P; a pp parent can only give p.',
@@ -260,7 +268,7 @@ window.VOYAGE = {
                   ['test cross', 'Crossing with pp to find an unknown genotype']],
           hint: 'Clue words: shows, only with two, alleles, see, one set, different, unknown.',
           makes: 'Seed packets' },
-        { id: 'breeder', kind: 'punnett', at: [20, 6], station: 'forge', crew: 'kenji', topic: 'Punnett squares',
+        { id: 'breeder', kind: 'punnett', at: [20, 6], station: 'forge', crew: 'kenji', requires: 'Test cross grid', locked: ['Do the test cross at the east beds first. Then the breeder’s challenge opens.'], topic: 'Punnett squares',
           title: 'Pea breeder’s challenge', hint: 'Each box takes the allele above it and the allele beside it. Dominant allele first.',
           key: { P: 'purple', p: 'white' },
           crosses: [{ p1: 'Pp', p2: 'Pp' }, { p1: 'PP', p2: 'Pp' }, { p1: 'pp', p2: 'pp' }, { p1: 'Pp', p2: 'pp' }],
