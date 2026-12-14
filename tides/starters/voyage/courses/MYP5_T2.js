@@ -315,105 +315,131 @@ window.VOYAGE = {
                { q: 'Why does a Punnett grid give probabilities, not exact counts?', c: ['Each fertilisation is a separate chance event', 'Grids are rough drawings', 'Alleles change every year', 'Half the gametes have no DNA'], a: 0, hint: 'Like tossing a coin.' }] }
     },
     {
-      /* Glowstone Isle (Dillon, 14 Dec 2026): lesson 6 review first (alpha, beta, gamma, the Geiger–Müller tube,
-         half-life and the decay game), then lesson 7 learning inside the observatory (scale of the Universe and light).
-         Part 1: three ray stands, each a Geiger–Müller absorber test plus questions, charge the alpha, beta and gamma
-         cores in turn; the ray cannon uses them to shatter the three crystal locks on the observatory door.
-         Part 2: the observatory has its own reading (lesson 7) and its own monsters; the boss waits inside.
-         Lesson 6 is the Criterion C cornerstone, so the island is for lesson 7 (or after lesson 6 as homework),
-         never during the cornerstone itself. Content: unit plan MYP5_T2 lessons 6 and 7, textbook ch 9 pp 258–263
-         and ch 10 pp 264–271. */
+      /* Glowstone Isle (Dillon, 14 Dec 2026): lesson 6 review first (decay, half-life, alpha, beta, gamma, the
+         Geiger–Müller tube), then lesson 7 learning inside the observatory (scale of the Universe, light, red-shift,
+         the Big Bang). Merged the same day with Dillon's own design notes (projects/gamification/islands/
+         MYP5_T2_L07_glowstone_starfall_NOTES.md on his PC): his readings, keeper lines, monsters, bosses, the
+         half-life tunnel, the longest ruler, the spectrum dial and the logbook stops tagged to the Canva worksheet
+         (Q3–Q7). Grade 10, mostly ESL: short sentences, US spelling, a hint on every question.
+         Order: reading A → half-life tunnel → alpha, beta, gamma stands (Geiger–Müller absorber tests) → the Glow King
+         → ray cannon breaks the three crystal locks → inside the observatory: reading B → ruler, spectrum dial, words,
+         stops Q6 and Q7 → the Red Giant. Easter egg: Ariel the Mermaid in the south-west shallows. */
       id: 'L06', lessons: '6–7', uses: { 6: 'review', 7: 'learning' }, name: 'Glowstone Isle', map: 'glowstone', start: [15, 17],
       quiz: [
-        {"topic": "Radiation", "q": "Which radiation is stopped by a sheet of paper?", "c": ["Alpha", "Beta", "Gamma", "None of them"], "a": 0, "hint": "The heavy, short-range one."},
-        {"topic": "Radiation", "q": "Which radiation is the most strongly ionising?", "c": ["Alpha", "Beta", "Gamma", "They are all the same"], "a": 0, "hint": "Hits hard, doesn’t get far."},
-        {"topic": "Half-life", "q": "A source has a half-life of 3 hours. What fraction is left after 9 hours?", "c": ["One eighth", "One third", "One half", "None"], "a": 0, "hint": "9 hours = 3 half-lives: ½ × ½ × ½."},
-        {"topic": "Light and distance", "q": "A light year measures…", "c": ["distance", "time", "speed", "brightness"], "a": 0, "hint": "How far light goes in a year."},
-        {"topic": "Light and distance", "q": "A galaxy’s light is red-shifted. The galaxy is…", "c": ["moving away from us", "moving towards us", "standing still", "getting hotter"], "a": 0, "hint": "Stretched waves: moving away."},
-        {"topic": "The Big Bang", "q": "Which of these supports the Big Bang model?", "c": ["The cosmic microwave background", "The phases of the Moon", "The seasons", "Tides"], "a": 0, "hint": "A faint glow from every direction in the sky."}
+        {"topic": "Radiation", "q": "A nucleus gives out an alpha particle. The alpha particle's charge is…", "c": ["+2", "−1", "0", "+1"], "a": 0, "hint": "2 protons + 2 neutrons."},
+        {"topic": "Radiation", "q": "Which radiation is NOT a particle?", "c": ["Gamma", "Alpha", "Beta", "All of them are particles"], "a": 0, "hint": "It's a wave, like light."},
+        {"topic": "Half-life", "q": "A sample's count halves every 3 hours. After 9 hours it is…", "c": ["⅛ of the start", "⅓ of the start", "½ of the start", "0"], "a": 0, "hint": "9 hours = 3 half-lives: ½ × ½ × ½."},
+        {"topic": "Light and distance", "q": "Neptune is about 4 light hours away. The light we see from Neptune left it…", "c": ["4 hours ago", "4 years ago", "just now", "4 minutes ago"], "a": 0, "hint": "Light hours: how long the light traveled."},
+        {"topic": "The Big Bang", "q": "Most of the normal matter in the Universe is…", "c": ["hydrogen and helium", "iron", "carbon", "water"], "a": 0, "hint": "The two lightest elements, made just after the Big Bang."},
+        {"topic": "Light and distance", "q": "Which telescope avoids the atmosphere?", "c": ["A space telescope like Hubble", "A telescope in a city", "A telescope at sea level", "Binoculars"], "a": 0, "hint": "The atmosphere blocks much of the spectrum."}
       ],
-      brief: 'Unstable nuclei decay at random and give out ionising radiation. Alpha (a helium nucleus, +2) ionises most strongly, travels a few cm in air and is stopped by paper. Beta (a fast electron, −1) is in between and is stopped by a few mm of aluminium. Gamma (an electromagnetic wave, no mass, no charge) ionises least, travels furthest and is only reduced by thick lead or concrete. Half-life is the time for half the unstable nuclei to decay. Inside the observatory: an astronomical unit and a light year measure distance; light takes time to reach us, so we see the past; red-shift shows galaxies moving away, which supports the Big Bang.',
-      words: ['ionising radiation', 'alpha particle', 'beta particle', 'gamma radiation', 'Geiger–Müller tube', 'background radiation', 'half-life', 'radioactive decay', 'astronomical unit', 'light year', 'electromagnetic radiation', 'red-shift', 'Doppler effect', 'Big Bang', 'nucleosynthesis'],
-      pages: 'Sciences MYP 4 and 5 textbook, chapter 9 pages 258–263 (radiation) and chapter 10 pages 264–271 (the Universe)',
-      reading: { title: 'Alpha, beta, gamma and half-life (lesson 6 recap)', minSeconds: 75, paras: [
-        'Some atoms have an unstable nucleus. Sooner or later it decays and gives out radiation. This radiation is ionising: it knocks electrons off the atoms it passes, turning them into ions. That is what makes it useful, and what makes it dangerous to living cells. There are three kinds: alpha, beta and gamma.',
-        'Alpha (α) is 2 protons and 2 neutrons stuck together: a helium nucleus, charge +2, heavy. It is the most strongly ionising, so it uses up its energy fast. It only travels a few centimetres in air and a sheet of paper (or your skin) stops it. Think of a cannonball: it hits very hard, but it doesn’t get far.',
-        'Beta (β) is a fast-moving electron that comes out of the nucleus when a neutron turns into a proton. Charge −1, almost no mass. It ionises less than alpha but more than gamma. It travels about a metre in air, passes through paper, and is stopped by a few millimetres of aluminium.',
-        'Gamma (γ) is an electromagnetic wave, like light but with far more energy. No mass, no charge. It is the least ionising but the most penetrating: it crosses a room of air and goes through paper and aluminium. Thick lead or concrete only reduces it.',
-        'A Geiger–Müller tube counts how many ionising particles or rays reach it: the count rate. Put absorbers in between and watch what stops each kind. The count never drops to zero, because background radiation from rocks, space, food and medical scans is always around us.',
-        'Uses: gamma kills cancer cells (radiotherapy) and sterilises sealed medical equipment; beta checks the thickness of paper and foil; alpha sources sit inside smoke alarms. Stay safe with sources: use tongs, keep your distance, keep the time short.',
-        'Half-life is the time it takes for half the unstable nuclei in a sample to decay. Nobody can say when ONE nucleus will decay, just as nobody can say which die will roll a 6. But a large number of them always follows the same curve. In the decay game, each die has a 1 in 6 chance each round, so about half are gone after roughly 4 rounds.'
-      ], source: 'Lesson 6 recap · Sciences MYP 4 and 5, chapter 9' },
-      palQ: { q: 'Fizz wants to know: which radiation is a fast-moving electron from the nucleus?', c: ['Beta', 'Alpha', 'Gamma', 'Background'], a: 0, hint: 'Charge −1, almost no mass.' },
+      brief: 'Some atoms have an unstable nucleus. Sooner or later the nucleus decays: it throws out radiation and becomes more stable. Alpha radiation is a heavy, positive particle (2 protons + 2 neutrons) and is stopped by paper. Beta radiation is a fast electron and is stopped by a few millimeters of aluminum. Gamma radiation is an electromagnetic wave and is only reduced by thick lead or concrete. Half-life is the time for half of the radioactive nuclei in a sample to decay. On the hill, the observatory shows how far away things in space are. The astronomical unit (AU) is the Earth–Sun distance, and the light year is the distance light travels in one year. Light from galaxies is red-shifted, which shows the Universe is expanding: evidence for the Big Bang.',
+      words: ['isotope', 'nucleus', 'unstable', 'radioactive decay', 'half-life', 'alpha particle', 'beta particle', 'gamma ray', 'ionizing radiation', 'background radiation', 'Geiger–Müller tube', 'astronomical unit', 'light year', 'electromagnetic spectrum', 'wavelength', 'red-shift', 'Doppler effect', 'Big Bang', 'nucleosynthesis'],
+      pages: 'Sciences MYP 4 and 5 textbook, chapter 9 (radiation) and chapter 10 pages 263–273 (the Universe)',
+      reading: { title: 'What is decaying, and what comes out?', minSeconds: 60, paras: [
+        'Every atom has a tiny center called the nucleus, made of protons and neutrons. Atoms of the same element can have different numbers of neutrons. These versions are called isotopes. Carbon-12 and carbon-14 are both carbon: carbon-14 has two extra neutrons.',
+        'Most nuclei are stable and never change. Some have too many neutrons, or are too big. These nuclei are unstable, or radioactive. Sooner or later an unstable nucleus throws out radiation and becomes more stable. This is radioactive decay.',
+        'Decay happens to one nucleus at a time, and it is random. Nobody can say when one particular nucleus will decay, just as nobody can say which coin will land heads. But a sample has billions of nuclei, so the pattern is very regular. The half-life is the time it takes for half of the radioactive nuclei in a sample to decay. After 1 half-life, ½ is left. After 2 half-lives, ¼ is left. After 3, ⅛ is left.',
+        'Only the radioactive isotope decays, not the whole object. In a bone, the calcium and the carbon-12 stay the same. Only the small amount of carbon-14 decays. A living thing keeps taking in carbon-14 from air and food. When it dies, no new carbon-14 comes in. Carbon-14 has a half-life of 5,730 years, so measuring how much is left tells us the age. This is carbon dating. It works up to about 50,000 years. Older fossils are dated using other isotopes, like uranium, in the rocks around them.',
+        'Three kinds of radiation come out of nuclei. Alpha (α): 2 protons + 2 neutrons. Heavy, charge +2, stopped by a sheet of paper or a few centimeters of air. Beta (β): a fast electron, made when a neutron in the nucleus turns into a proton. Light, charge −1, stopped by a few millimeters of aluminum. Gamma (γ): an electromagnetic wave, like light but with far more energy. No mass, no charge. Only reduced by thick lead or concrete.',
+        'All three are ionizing: they knock electrons off the atoms they hit, which can damage cells and DNA. Alpha is the most ionizing, so it is the most dangerous inside the body (breathed in or swallowed), but the easiest to block. Gamma is the least ionizing but the hardest to block. Uses: alpha in smoke detectors; beta in factory gauges that check the thickness of paper and foil (and carbon-14 is a beta emitter); gamma for killing cancer cells and sterilizing medical tools and food.',
+        'A Geiger–Müller tube is a radiation counter: it clicks once for each piece of radiation that enters it. To find out what a source gives off, count first with nothing in the way. The count with no source at all is the background radiation, from rocks, the air and space; subtract it from every reading. Then put paper, then aluminum, then lead between the source and the tube. If paper makes the count drop, the source gives off alpha. If aluminum makes it drop more, there is beta. If some still gets through the aluminum and only lead reduces it, there is gamma.'
+      ], source: 'Lesson 6 · Sciences MYP 4 and 5, chapter 9' },
+      palQ: { q: 'Fizz wants to know: which radiation is a fast electron from the nucleus?', c: ['Beta', 'Alpha', 'Gamma', 'Background'], a: 0, hint: 'Charge −1, very light.' },
       people: [
         { crew: 'tavi', at: [17, 15], facing: 'left', briefing: true,
-          lines: ['Welcome to Glowstone Isle. The rocks here glow, so mind where you step.', 'The old observatory up the hill was sealed with three crystal locks. Only the right ray cracks each one.', 'Charge the three ray stands first: alpha, then beta, then gamma. Each stand has a Geiger–Müller tube so you can test the ray before you trust it.', 'Then fire the ray cannon at the door. Inside is today’s lesson: how far away things are in space, and what their light tells us.', 'Read the logbook first. It’s the lesson 6 recap.'] },
+          lines: ['Welcome to Glowstone Isle. The rocks here glow because some of their atoms are radioactive.', 'Read the logbook first. It tells you what is decaying and what comes out.', 'Decay monsters have escaped onto the hill. Beat them, then charge the three ray stands: alpha, then beta, then gamma. Start with the half-life tunnel on the west side.', 'The observatory at the top was sealed with three crystal locks. Only the right ray cracks each one. The Glow King guards the hill, so deal with him too.', 'Keep your Canva worksheet open. The logbook stops match its questions.'] },
         { crew: 'pip', at: [11, 14], facing: 'right',
-          lines: ['Tip: alpha hits hardest but only up close. Gamma reaches furthest but hardly ionises anything. Beta sits in the middle.', 'The tube clicks for every ray that reaches it. Background radiation means the count never gets to zero.'] }
+          lines: ['Here’s a secret: not the whole rock decays. Only the unstable nuclei, one at a time.', 'I always carry three sheets: paper, aluminum and lead. Each one stops a different radiation.', 'I told the miners a joke about half-life. Half of them got it. An hour later, half of the rest got it.'] }
       ],
       pal: [12, 16],
       props: [{ kind: 'observatory', at: [13, 2] }],
+      pieces: [{ id: 'glowcoffee', label: '☕', name: 'Ariel’s glowing coffee', tool: true, use: 'It glows a little. That’s just the mug. Probably.' }],
       things: [
-        { id: 'safety', at: [20, 15], look: 'board', name: 'Radiation safety notice', lines: ['RADIATION SAFETY. Handle sources with tongs. Keep them in their lead-lined box. Don’t point them at anyone.', 'Scribbled underneath: “Time, distance, shielding.”'] },
-        { id: 'becquerel', at: [5, 8], look: 'note', name: 'A dusty notebook', lines: ['Paris, 1896. Henri Becquerel left uranium salts on a photographic plate wrapped in black paper, in a drawer.', 'When he developed the plate, it was fogged anyway. Something came out of the uranium and went straight through the paper.', 'That was the discovery of radioactivity.'] },
-        { id: 'leadbox', at: [25, 15], look: 'goldchest', name: 'Lead-lined chest', chest: true, glass: 4, lines: ['A heavy lead-lined chest. Whatever was in here, the lead kept it in…'], opened: ['Four pieces of sea glass. No source, luckily.'] }
+        { id: 'safety', at: [20, 15], look: 'board', name: 'Radiation safety notice', lines: ['RADIATION SAFETY. Handle sources with tongs. Keep them in their lead-lined box. Don’t point them at anyone.', 'Scribbled underneath: “Time, distance, shielding.”', 'And under that, in different handwriting: “Alpha, beta and gamma walk into a bar. Only gamma gets through the door.”'] },
+        { id: 'becquerel', at: [5, 8], look: 'note', name: 'A dusty notebook', lines: ['Paris, 1896. Henri Becquerel left uranium salts on a photographic plate wrapped in black paper, in a drawer.', 'When he developed the plate, it was fogged anyway. Something came out of the uranium and went straight through the paper.', 'That was the discovery of radioactivity. The unit of activity, the becquerel (Bq), is named after him: 1 Bq = 1 decay every second.'] },
+        { id: 'leadbox', at: [25, 15], look: 'goldchest', name: 'Lead-lined chest', chest: true, glass: 4, lines: ['A heavy lead-lined chest. Whatever was in here, the lead kept it in…'], opened: ['Four pieces of sea glass. No source, luckily. Lead: the heavy metal that never stops a gig, only gamma.'] },
+        { id: 'jokes', at: [19, 14], look: 'board', name: 'The miners’ joke board', lines: ['THE MINERS’ JOKE BOARD. Add yours!', '“An atom lost an electron. Its friend asked, are you sure? It said: I’m positive.” (That’s ionizing.)', '“Never trust an atom. They make up everything.”', '“Why are carbon-14 jokes so old? Because they’re 5,730 years from being half as funny.”', '“I’d tell you a beta joke, but it would go straight through the paper.”'] },
+        { id: 'cat', at: [27, 6], look: 'closet', name: 'A sealed crate', lines: ['A wooden crate with a stamp: “PROPERTY OF E. SCHRÖDINGER. CONTENTS: 1 CAT (MAYBE).”', 'You could open it… but then you’d have to know. You leave it shut.', 'Schrödinger (1935) used an imaginary cat in a box with a radioactive atom to show how strange quantum physics is. Nobody ever put a real cat in a box. Promise.'] },
+        { id: 'smoke', at: [3, 9], look: 'note', name: 'A broken smoke detector', lines: ['A smoke detector with its cover off. Inside: a tiny americium-241 alpha source.', 'The alpha particles ionize the air in a little gap so a small current flows. Smoke gets in the way, the current drops, and BEEP.', 'Why is it safe on a ceiling? A few centimeters of air and the plastic case stop alpha. It can’t reach you.'] }
       ],
       glass: [[4, 7], [26, 7], [10, 4], [20, 4], [6, 14], [23, 10], [18, 16]],
       potions: [[3, 11], [26, 12]],
       missions: [
-        { id: 'standA', kind: 'raystand', at: [8, 12], station: 'standa', crew: 'tavi', topic: 'Alpha',
+        { id: 'tunnel', kind: 'assemble', at: [4, 10], station: 'mine', crew: 'tavi', topic: 'Half-life',
+          title: 'The half-life tunnel', prompt: 'A radioactive sample starts with 160 nuclei. Put the counts in order, one half-life at a time.',
+          cards: [{ id: 'n160', label: '160', name: 'nuclei' }, { id: 'n80', label: '80', name: 'nuclei' }, { id: 'n40', label: '40', name: 'nuclei' }, { id: 'n20', label: '20', name: 'nuclei' }, { id: 'n10', label: '10', name: 'nuclei' }],
+          need: ['n160', 'n80', 'n40', 'n20', 'n10'], ordered: true, orderHint: 'Start on the left, one half-life per arrow.',
+          hint: 'Each half-life, half of what is LEFT decays.',
+          then: { q: 'After how many half-lives are 20 nuclei left?', c: ['3', '2', '4', '8'], a: 0, hint: 'Count the arrows from 160 to 20.' },
+          makes: 'Half-life chart' },
+        { id: 'minewords', kind: 'vocab', at: [20, 10], station: 'board', crew: 'pip', topic: 'Lesson 6 words',
+          title: 'Mine words', prompt: 'The labels fell off the mine’s word wall. Tap a word, then the meaning that matches it.',
+          pairs: [['isotope', 'Same element, different number of neutrons'], ['half-life', 'Time for half the radioactive nuclei to decay'], ['ionizing', 'Knocks electrons off atoms'],
+                  ['background radiation', 'Radiation that is always around us, from rocks, air and space'], ['Geiger–Müller tube', 'A counter that clicks for each piece of radiation'], ['radioactive decay', 'An unstable nucleus throws out radiation']],
+          hint: 'Clue words: neutrons, half, electrons, always around, clicks, throws out.',
+          makes: 'Mine badge' },
+        { id: 'standA', kind: 'raystand', at: [8, 12], station: 'standa', crew: 'tavi', topic: 'Alpha', requires: 'Half-life chart', locked: ['This stand is cold. Do the half-life tunnel first, on the west side.'],
           title: 'The alpha stand', prompt: 'Test the alpha source. Put each absorber between it and the Geiger–Müller tube and watch the count rate.',
           ray: { name: 'Alpha', sym: 'α', col: '#ff6f61', look: 'blobs' }, counts: { none: 860, paper: 22, aluminium: 21, lead: 20 },
           qs: [
-            { q: 'Which absorber was the first to bring the count rate down to about the background count?', c: ['A sheet of paper', '3 mm aluminium', '2 cm lead', 'None of them'], a: 0, hint: 'Look at the table: the count dropped as soon as the paper went in.' },
+            { q: 'Which absorber was the first to bring the count rate down to about the background count?', c: ['A sheet of paper', '3 mm aluminum', '2 cm lead', 'None of them'], a: 0, hint: 'Look at the table: the count dropped as soon as the paper went in.' },
             { q: 'What is an alpha particle?', c: ['2 protons and 2 neutrons: a helium nucleus', 'A fast electron from the nucleus', 'An electromagnetic wave', 'A single proton'], a: 0, hint: 'Heavy, with a charge of +2.' },
-            { q: 'Even with 2 cm of lead in the way, the tube still counts about 20 per minute. Why?', c: ['Background radiation from rocks, space and food is always there', 'Some alpha leaks through the lead', 'The lead is giving out alpha', 'The tube is broken'], a: 0, hint: 'It counts that much with no source at all.' },
-            { q: 'Alpha is the most strongly ionising radiation. Why does that give it such a short range?', c: ['It loses its energy fast by ionising the air particles it hits', 'The source pulls it back', 'It is too light to travel far', 'Air is a good conductor'], a: 0, hint: 'Every ion it makes costs it energy.' }
+            { q: 'Even with 2 cm of lead in the way, the tube still counts about 20 per minute. Why?', c: ['Background radiation from rocks, air and space is always there', 'Some alpha leaks through the lead', 'The lead is giving out alpha', 'The tube is broken'], a: 0, hint: 'It counts that much with no source at all.' },
+            { q: 'Alpha is the most ionizing radiation. Why does that give it such a short range?', c: ['It loses its energy fast by ionizing the air particles it hits', 'The source pulls it back', 'It is too light to travel far', 'Air is a good conductor'], a: 0, hint: 'Every ion it makes costs it energy.' }
           ],
           makes: 'Alpha core' },
         { id: 'standB', kind: 'raystand', at: [16, 12], station: 'standb', crew: 'tavi', topic: 'Beta', requires: 'Alpha core', locked: ['This stand is cold. Charge the alpha stand first, over on the west side.'],
           title: 'The beta stand', prompt: 'Now the beta source. Same test: try every absorber and watch the count rate.',
           ray: { name: 'Beta', sym: 'β', col: '#5aa9ff', look: 'dots' }, counts: { none: 640, paper: 615, aluminium: 24, lead: 21 },
           qs: [
-            { q: 'Which absorber stopped beta?', c: ['3 mm aluminium', 'A sheet of paper', 'Only the lead', 'Nothing stopped it'], a: 0, hint: 'Paper hardly changed the count.' },
-            { q: 'What is a beta particle?', c: ['A fast-moving electron given out by the nucleus', 'A helium nucleus', 'An electromagnetic wave', 'A neutron'], a: 0, hint: 'A neutron turns into a proton and shoots this out.' },
+            { q: 'Which absorber stopped beta?', c: ['3 mm aluminum', 'A sheet of paper', 'Only the lead', 'Nothing stopped it'], a: 0, hint: 'Paper hardly changed the count.' },
+            { q: 'What is a beta particle?', c: ['A fast electron from the nucleus', 'A helium nucleus', 'An electromagnetic wave', 'A neutron'], a: 0, hint: 'A neutron turns into a proton and shoots this out.' },
             { q: 'What is the charge on a beta particle?', c: ['−1', '+2', '0', '+1'], a: 0, hint: 'Same as any electron.' },
-            { q: 'How does beta’s ionising power compare with the other two?', c: ['Less than alpha, more than gamma', 'More than alpha', 'Less than gamma', 'All three ionise the same'], a: 0, hint: 'It’s the one in the middle, for range too.' }
+            { q: 'A factory checks the thickness of paper using…', c: ['a beta source and a detector', 'an alpha source', 'a gamma source', 'a thermometer'], a: 0, hint: 'Paper lets most beta through. Thicker paper lets less through.' }
           ],
           makes: 'Beta core' },
         { id: 'standG', kind: 'raystand', at: [24, 12], station: 'standg', crew: 'tavi', topic: 'Gamma', requires: 'Beta core', locked: ['Cold. Charge the beta stand in the middle first.'],
           title: 'The gamma stand', prompt: 'Last one: the gamma source. Try every absorber. Watch what the lead does.',
           ray: { name: 'Gamma', sym: 'γ', col: '#ffd35c', look: 'wave' }, counts: { none: 480, paper: 478, aluminium: 465, lead: 250 },
           qs: [
-            { q: '2 cm of lead cut the gamma count to about half. What does that show?', c: ['Gamma is very penetrating: thick lead reduces it but doesn’t stop it', 'Lead makes gamma', 'Gamma is stopped by paper', 'Gamma is strongly ionising'], a: 0, hint: 'It didn’t get anywhere near the background count.' },
-            { q: 'What is gamma radiation?', c: ['An electromagnetic wave with no mass and no charge', 'A fast electron', 'A helium nucleus', 'A beam of neutrons'], a: 0, hint: 'A relative of light.' },
-            { q: 'Hospitals sterilise syringes that are already sealed in plastic packs. Why use gamma?', c: ['It passes through the packaging and kills the microbes inside', 'It is stopped by plastic', 'It is the most ionising radiation', 'It makes the syringes glow'], a: 0, hint: 'The pack stays sealed, so the radiation has to get through it.' },
-            { q: 'Rank them from most to least penetrating.', c: ['Gamma, beta, alpha', 'Alpha, beta, gamma', 'Beta, gamma, alpha', 'Alpha, gamma, beta'], a: 0, hint: 'Penetrating is the opposite order to ionising.' }
+            { q: '2 cm of lead cut the gamma count to about half. What does that show?', c: ['Gamma is very penetrating: thick lead reduces it but doesn’t stop it', 'Lead makes gamma', 'Gamma is stopped by paper', 'Gamma is the most ionizing'], a: 0, hint: 'It didn’t get anywhere near the background count.' },
+            { q: 'What is gamma radiation?', c: ['An electromagnetic wave with no mass and no charge', 'A fast electron', 'A helium nucleus', 'A beam of neutrons'], a: 0, hint: 'Same family as light.' },
+            { q: 'Hospitals sterilize syringes that are already sealed in plastic packs. Why use gamma?', c: ['It passes through the packaging and kills the microbes inside', 'It is stopped by plastic', 'It is the most ionizing radiation', 'It makes the syringes glow'], a: 0, hint: 'The pack stays sealed, so the radiation has to get through it.' },
+            { q: 'Rank them from most to least penetrating.', c: ['Gamma, beta, alpha', 'Alpha, beta, gamma', 'Beta, gamma, alpha', 'Alpha, gamma, beta'], a: 0, hint: 'Penetrating is the opposite order to ionizing.' }
           ],
           makes: 'Gamma core' },
         { id: 'cannon', kind: 'rays', at: [12, 8], station: 'raygun', crew: 'tavi', topic: 'Using the rays', requires: 'Gamma core', locked: ['The cannon needs all three cores. Charge the alpha, beta and gamma stands first.'],
           title: 'Break the seal', breaks: 'obs-door',
           prompt: 'Three crystal locks seal the observatory door. Pick a lock, then fire the ray that will shatter it.',
-          rule: 'Rule of the locks: a crystal shatters only when it is hit by the most strongly ionising ray that can actually reach it. Distance through air and anything in the way both count.',
+          rule: 'Rule of the locks: a crystal shatters only when it is hit by the most ionizing ray that can actually reach it. Distance through air and anything in the way both count.',
           rays: [
-            { id: 'alpha', name: 'Alpha', sym: 'α', col: '#ff6f61', look: 'blobs', core: 'Alpha core', ion: 3, range: 5, stoppedBy: ['paper', 'aluminium', 'lead'], stopLine: 'A single sheet of paper stops alpha.', rangeLine: 'Alpha ionises so strongly that it uses up its energy in a few centimetres of air.' },
-            { id: 'beta', name: 'Beta', sym: 'β', col: '#5aa9ff', look: 'dots', core: 'Beta core', ion: 2, range: 100, stoppedBy: ['aluminium', 'lead'], stopLine: 'A few millimetres of aluminium stop beta.', rangeLine: 'Beta only gets about a metre through air.' },
+            { id: 'alpha', name: 'Alpha', sym: 'α', col: '#ff6f61', look: 'blobs', core: 'Alpha core', ion: 3, range: 5, stoppedBy: ['paper', 'aluminium', 'lead'], stopLine: 'A single sheet of paper stops alpha.', rangeLine: 'Alpha is so ionizing that it uses up its energy in a few centimeters of air.' },
+            { id: 'beta', name: 'Beta', sym: 'β', col: '#5aa9ff', look: 'dots', core: 'Beta core', ion: 2, range: 100, stoppedBy: ['aluminium', 'lead'], stopLine: 'A few millimeters of aluminum stop beta.', rangeLine: 'Beta only gets about a meter through air.' },
             { id: 'gamma', name: 'Gamma', sym: 'γ', col: '#ffd35c', look: 'wave', core: 'Gamma core', ion: 1, range: 100000, stoppedBy: [], stopLine: '', rangeLine: '' }
           ],
           targets: [
-            { name: 'The red lock', where: '2 cm away, nothing in front', cm: 2, shield: 'none', shieldName: '', win: 'Alpha! Up close nothing ionises harder. The red crystal cracks right through.' },
+            { name: 'The red lock', where: '2 cm away, nothing in front', cm: 2, shield: 'none', shieldName: '', win: 'Alpha! Up close nothing ionizes harder. The red crystal cracks right through.' },
             { name: 'The blue lock', where: '50 cm away, behind a sheet of paper', cm: 50, shield: 'paper', shieldName: 'the sheet of paper', win: 'Beta slips through the paper and still packs a punch. Crack!' },
-            { name: 'The gold lock', where: '5 m away, behind 5 mm of aluminium', cm: 500, shield: 'aluminium', shieldName: '5 mm of aluminium', win: 'Only gamma gets that far, through aluminium too. Shattered!' }
+            { name: 'The gold lock', where: '5 m away, behind 5 mm of aluminum', cm: 500, shield: 'aluminium', shieldName: '5 mm of aluminum', win: 'Only gamma gets that far, through aluminum too. Shattered!' }
           ],
           doneText: 'The seal is gone. The way into the observatory is open.',
-          then: { q: 'Alpha is the most strongly ionising ray. Why couldn’t it open the gold lock?', c: ['Paper and aluminium stop it, and it only travels a few cm in air', 'It is too weak to ionise anything', 'It has no charge', 'Gamma rays block it'], a: 0, hint: 'Ionising strongly and travelling far don’t go together.' },
+          then: { q: 'Alpha is the most ionizing ray. Why couldn’t it open the gold lock?', c: ['Paper and aluminum stop it, and it only travels a few cm in air', 'It is too weak to ionize anything', 'It has no charge', 'Gamma rays block it'], a: 0, hint: 'Ionizing strongly and traveling far don’t go together.' },
           makes: 'Observatory unsealed' }
       ],
       stops: [
-        { id: 'dice', at: [7, 9], title: 'Logbook stop: the decay game', minSeconds: 30, minChars: 60,
-          task: 'Your group started with 60 dice and took out every die that showed a 6 each round. Dice left after rounds 0 to 6: 60, 50, 42, 35, 29, 24, 20.',
-          ask: 'Estimate the half-life in rounds. Then explain why you can’t predict when one die will “decay”, but you can predict what the whole group does.',
-          frame: 'After about ___ rounds, half the dice had decayed, so the half-life is about ___ rounds. One die is ___, but a large group ___' }
+        { id: 'q3', at: [7, 9], requires: 'Half-life chart', title: 'Logbook stop (worksheet Q3): the fossil bone', minSeconds: 30, minChars: 50,
+          task: 'Carbon-14 has a half-life of 5,730 years.',
+          ask: 'A fossil bone has ⅛ of its original carbon-14 left. How many half-lives have passed, and how old is the bone?',
+          frame: '___ half-lives have passed because ½ → ¼ → ⅛. The bone is about ___ years old.' },
+        { id: 'q4', at: [22, 9], requires: 'Gamma core', title: 'Logbook stop (worksheet Q4): the Geiger counter', minSeconds: 30, minChars: 60,
+          task: 'A Geiger–Müller tube shows these counts in 1 minute: background 20; nothing in the way 520; paper 270; aluminum 70; lead 25.',
+          ask: 'Which kinds of radiation does the source give off? Use the counts to explain.',
+          frame: 'Paper made the count drop, so ___. Aluminum made it drop again, so ___. With lead it is close to background, so ___.' },
+        { id: 'q5', at: [10, 10], requires: 'Gamma core', title: 'Logbook stop (worksheet Q5): what is decaying?', minSeconds: 30, minChars: 50,
+          task: 'Your friend says: “After one half-life, every atom in the bone is half decayed.”',
+          ask: 'What is wrong with this?',
+          frame: 'Decay happens to ___ at a time. Only the ___ atoms decay. After one half-life, ___ of them have decayed.' }
       ],
       challenge: { sp: 'nucling', kind: 'nucling', name: 'Nucling', at: [26, 14], crew: 'tavi', topic: 'Radioactive decay',
         intro: ['✊ I’m Nucling, an unstable nucleus. I might decay in a second, or in a thousand years. Even I don’t know.', 'Beat me in a battle and I’ll join your crew. Ready?'],
@@ -421,107 +447,150 @@ window.VOYAGE = {
         q: 'In beta decay, a neutron in the nucleus turns into…', c: ['a proton and a fast electron (the beta particle)', 'an alpha particle', 'two neutrons', 'a gamma ray and nothing else'], a: 0, hint: 'The nucleus gains a proton.',
         more: [{ q: 'When a nucleus gives out an alpha particle, it loses…', c: ['2 protons and 2 neutrons', '1 electron', 'nothing, only energy', '1 neutron'], a: 0, hint: 'An alpha particle IS a helium nucleus.' },
                { q: 'Gamma rays often come out along with alpha or beta. What does the nucleus lose when it gives out gamma?', c: ['Energy, but no particles', '2 protons', 'An electron', 'Its whole charge'], a: 0, hint: 'Gamma has no mass and no charge.' },
-               { q: 'Why do we call radioactive decay random?', c: ['You can’t predict when any one nucleus will decay', 'It only happens on some days', 'Every nucleus decays at once', 'It depends on the temperature'], a: 0, hint: 'Like one die: maybe this roll, maybe the next.' }] },
+               { q: 'Why do we call radioactive decay random?', c: ['You can’t predict when any one nucleus will decay', 'It only happens on some days', 'Every nucleus decays at once', 'It depends on the temperature'], a: 0, hint: 'Like one coin toss: maybe this one, maybe the next.' }] },
       fog: [
-        { name: 'Geiger Bat', kind: 'bat', at: [21, 8], crew: 'pip', tier: 1,
-          intro: ['Click. Click-click. I’m the Geiger Bat. I hear every ionising event on this island.', 'Bet you don’t know what I’m counting.'],
-          q: 'What does a Geiger–Müller tube measure?', c: ['The count rate: how many ionising particles or rays reach it each minute', 'The temperature of a source', 'The half-life, directly', 'The mass of an atom'], a: 0, hint: 'Count rate.',
-          more: [{ q: 'Background radiation comes from…', c: ['natural and human sources all around us: rocks, space, food, medical scans', 'only nuclear power stations', 'only the source on the bench', 'nowhere: it’s a fault in the tube'], a: 0, hint: 'It’s there even with no source.' }] },
-        { name: 'Decay Dice Mite', kind: 'mite', at: [9, 15], crew: 'tavi', tier: 2,
-          intro: ['I’m the Decay Dice Mite. I roll all day. Every time I get a 6, one of my legs drops off.', 'Half-life questions. Let’s see if you played the decay game properly.'],
-          q: 'What is the half-life of a radioactive isotope?', c: ['The time for half the unstable nuclei in a sample to decay', 'Half the time it takes for all of them to decay', 'The time for one nucleus to decay', 'Half the mass of the atom'], a: 0, hint: 'Half the nuclei, not half the time.',
-          more: [{ q: 'A sample has 800 unstable nuclei and a half-life of 2 days. How many are left after 6 days?', c: ['100', '200', '400', '0'], a: 0, hint: '6 days = 3 half-lives: 800 → 400 → 200 → 100.' },
-                 { q: 'In the decay game, a die decays when it shows a 6. Can you predict which die decays next?', c: ['No: each die is random, but a large group follows a pattern', 'Yes: the one rolled first', 'Yes: the heaviest die', 'Yes: every die decays after six rolls'], a: 0, hint: 'Random for one, predictable for many.' },
-                 { q: 'Why does the decay game use lots of dice and not just three?', c: ['A large number gives a smooth, predictable decay curve', 'Dice only decay in groups', 'Fewer dice decay faster', 'It makes the half-life longer'], a: 0, hint: 'Same reason Mendel counted thousands of peas.' }] },
-        { name: 'Lead-Shell Crab', kind: 'crab', at: [25, 9], crew: 'tavi', tier: 2,
-          intro: ['I’m the Lead-Shell Crab. Twenty centimetres of lead on my back. Nothing gets through. Well, almost nothing.', 'Answer my questions on how people USE radiation.'],
-          q: 'Doctors aim gamma rays at a tumour from outside the body. Why gamma?', c: ['It penetrates the body to reach the tumour and kills the cancer cells', 'Skin stops it', 'It has the shortest range', 'It is a heavy particle'], a: 0, hint: 'It has to get through to the tumour.',
-          more: [{ q: 'Smoke alarms contain an alpha source. Why is it safe on your ceiling?', c: ['A few cm of air and the alarm’s case stop alpha, so it can’t reach you', 'Alpha is not ionising', 'Alpha passes through people harmlessly', 'The alarm turns alpha into light'], a: 0, hint: 'Short range.' },
-                 { q: 'Why is an alpha source most dangerous if it gets INSIDE the body?', c: ['It is strongly ionising, so all its energy goes into damaging nearby cells', 'It travels through the whole body', 'It turns into gamma', 'It isn’t dangerous inside'], a: 0, hint: 'Outside, your skin stops it. Inside, nothing does.' },
-                 { q: 'Which is the safe way to handle a radioactive source?', c: ['Tongs, arm’s length, as short a time as possible', 'Pick it up to look closely', 'Keep it in your pocket', 'Leave it out of its box'], a: 0, hint: 'Time, distance, shielding.' }] }
+        { name: 'Izzy the Isotope', kind: 'cellblob', at: [4, 13], crew: 'pip', tier: 1,
+          intro: ['Hi! I’m Izzy the Isotope. Same me, just a few extra neutrons. Don’t make it weird.', 'Do you know what makes me, me?'],
+          q: 'Carbon-12 and carbon-14 are…', c: ['isotopes of the same element', 'different elements', 'ions', 'molecules'], a: 0, hint: 'Same protons, different neutrons.',
+          more: [{ q: 'An isotope with an unstable nucleus is called…', c: ['radioactive', 'magnetic', 'stable', 'ionic'], a: 0, hint: 'It decays and gives out radiation.' }] },
+        { name: 'Random Ron', kind: 'mite', at: [9, 15], crew: 'tavi', tier: 1,
+          intro: ['I’m Random Ron. I’ll decay… now! No. Now? Maybe later.', 'Ask me when I’m going and I genuinely don’t know.'],
+          q: 'When will one particular unstable nucleus decay?', c: ['Nobody can predict it: decay is random', 'After exactly one half-life', 'When it is heated', 'When it is observed'], a: 0, hint: 'Like one coin toss.',
+          more: [{ q: 'Half-life is the time for…', c: ['half of the radioactive nuclei in a sample to decay', 'every atom to lose half its mass', 'the object to become half as big', 'all the radiation to stop'], a: 0, hint: 'Half the nuclei, not half the atom.' },
+                 { q: 'A bone is carbon dated. Which atoms are decaying?', c: ['only the carbon-14 nuclei', 'every atom in the bone', 'the calcium atoms', 'the carbon-12 atoms'], a: 0, hint: 'Only the radioactive isotope decays.' }] },
+        { name: 'Halfling', kind: 'jelly', at: [21, 14], crew: 'tavi', tier: 2,
+          intro: ['I’m the Halfling. Every time you look away, half of me is gone.', 'Bring your arithmetic. I bring fractions.'],
+          q: 'A sample has 80 g of a radioactive isotope. How much is left after 2 half-lives?', c: ['20 g', '40 g', '0 g', '10 g'], a: 0, hint: '80 → 40 → 20.',
+          more: [{ q: 'Carbon-14’s half-life is 5,730 years. A bone has ¼ of its carbon-14 left. How old is it?', c: ['about 11,460 years', '5,730 years', '22,920 years', '1,433 years'], a: 0, hint: '¼ = 2 half-lives.' },
+                 { q: 'Why does carbon-14 stop being replaced when an organism dies?', c: ['it stops taking in carbon from air and food', 'the carbon-14 turns into calcium', 'the bone becomes stable', 'the sun stops shining on it'], a: 0, hint: 'What does a living thing do that a dead one doesn’t?' }] },
+        { name: 'Alpha Grub', kind: 'mite', at: [6, 6], crew: 'tavi', tier: 2, requires: 'Alpha core',
+          intro: ['I’m the Alpha Grub. Big, heavy, +2. I hit harder than anything on this hill.', 'Just don’t ask me to get through paper.'],
+          q: 'What is an alpha particle?', c: ['2 protons + 2 neutrons', 'a fast electron', 'an electromagnetic wave', 'a single neutron'], a: 0, hint: 'A helium nucleus.',
+          more: [{ q: 'What stops alpha radiation?', c: ['a sheet of paper', 'thick lead only', 'nothing', 'a few mm of aluminum only'], a: 0, hint: 'The thinnest absorber.' },
+                 { q: 'Alpha is most dangerous when…', c: ['it gets inside the body', 'it is outside the body', 'it hits lead', 'it is in a smoke detector'], a: 0, hint: 'Outside, your skin stops it.' }] },
+        { name: 'Beta Bat', kind: 'bat', at: [21, 8], crew: 'pip', tier: 2, requires: 'Beta core',
+          intro: ['Squeak! I’m the Beta Bat. Light, fast, and negatively charged. Mostly about you.', 'Paper? I fly straight through it.'],
+          q: 'What is a beta particle?', c: ['a fast electron from the nucleus', '2 protons + 2 neutrons', 'a light wave', 'a whole atom'], a: 0, hint: 'Charge −1, very light.',
+          more: [{ q: 'What stops beta radiation?', c: ['a few millimeters of aluminum', 'a sheet of paper', 'nothing at all', 'a few cm of air'], a: 0, hint: 'A thin sheet of metal.' },
+                 { q: 'Where does a beta particle come from?', c: ['a neutron in the nucleus turns into a proton and shoots out an electron', 'an electron falls off the outside of the atom', 'the nucleus splits in half', 'light hits the atom'], a: 0, hint: 'It comes out of the nucleus, not the electron shells.' }] },
+        { name: 'Gamma Ghost', kind: 'cloudling', at: [25, 9], crew: 'tavi', tier: 2, requires: 'Gamma core',
+          intro: ['Wooo. I’m the Gamma Ghost. I go through walls. And paper. And aluminum. And you.', 'Only thick lead slows me down. Do you know what I am?'],
+          q: 'What is gamma radiation?', c: ['an electromagnetic wave with no mass and no charge', 'a heavy particle', 'a fast electron', 'a helium atom'], a: 0, hint: 'Same family as light.',
+          more: [{ q: 'Which use needs gamma rays?', c: ['killing cancer cells and sterilizing medical tools', 'smoke detectors', 'checking paper thickness', 'carbon dating'], a: 0, hint: 'It has to get through skin or packaging.' },
+                 { q: 'Which is the MOST penetrating?', c: ['gamma', 'beta', 'alpha', 'they are all the same'], a: 0, hint: 'Ask the ghost.' }] },
+        { name: 'Ion Imp', kind: 'electron', at: [20, 5], crew: 'pip', tier: 2,
+          intro: ['I’m the Ion Imp. I steal electrons. I’m very positive about it.', 'Explain why I’m dangerous and I’ll give one back.'],
+          q: 'Ionizing radiation is harmful because it…', c: ['knocks electrons off atoms and can damage cells and DNA', 'makes things radioactive forever', 'heats the body up', 'is always visible'], a: 0, hint: 'Ion = charged atom.',
+          more: [{ q: 'Where does background radiation come from?', c: ['rocks, the air, space and food', 'only nuclear power stations', 'only hospitals', 'nowhere: it is always zero'], a: 0, hint: 'It’s there even with no source on the bench.' },
+                 { q: 'Which is the MOST ionizing?', c: ['alpha', 'beta', 'gamma', 'they are all the same'], a: 0, hint: 'The heavy one with charge +2.' }] },
+        { name: 'The Glow King', kind: 'crab', at: [18, 9], crew: 'tavi', tier: 3, requires: 'Gamma core',
+          intro: ['I am the Glow King, ruler of every radioactive rock on this hill. My crown has a half-life of forever. (It doesn’t.)', 'You charged all three stands? Then prove you understand what they showed you.'],
+          q: 'A smoke detector uses an alpha source. Why is it safe on your ceiling?', c: ['alpha is stopped by a few cm of air and the plastic case', 'alpha passes through everything', 'alpha is not ionizing', 'the source has no half-life'], a: 0, hint: 'Short range.',
+          more: [{ q: 'A source’s count drops a lot with paper and then hardly changes with aluminum or lead. It gives off…', c: ['alpha only', 'gamma only', 'beta only', 'all three'], a: 0, hint: 'Only paper made a difference.' },
+                 { q: 'A count drops with paper, drops again with aluminum, and drops a little more with lead. The source gives off…', c: ['alpha, beta and gamma', 'alpha only', 'gamma only', 'beta and gamma only'], a: 0, hint: 'Each absorber that made a drop tells you one kind.' },
+                 { q: 'Which is the safe way to handle a radioactive source?', c: ['Tongs, arm’s length, as short a time as possible', 'Pick it up to look closely', 'Keep it in your pocket', 'Leave it out of its box'], a: 0, hint: 'Time, distance, shielding.' }] },
+        { name: 'Ariel the Mermaid', kind: 'mermaid', at: [4, 17], still: true, water: true, bonus: true, drops: 'glowcoffee', glass: 3, crew: 'pip', tier: 2,
+          intro: ['Oh, hi again! It’s me, Ariel. I swam all the way from the Pea Garden. My coffee glows here. Is that normal?', 'Answer my questions and you can have it. I think I’ve had enough.'],
+          q: 'Caffeine has a half-life of about 5 hours in your body. Ariel drinks 200 mg of caffeine at 7 am. About how much is left at 5 pm?', c: ['50 mg', '100 mg', '0 mg', '25 mg'], a: 0, hint: '10 hours = 2 half-lives.',
+          more: [{ q: 'Is caffeine leaving Ariel’s body radioactive decay?', c: ['No: the body breaks it down. Half-life just means the time for half of it to go', 'Yes: coffee is radioactive', 'Yes, but only at night', 'No, caffeine never leaves the body'], a: 0, hint: 'No nucleus is involved.' },
+                 { q: 'A label on Ariel’s coffee says “contains a tiny bit of carbon-14”. Should she panic?', c: ['No: all food from living things has a little carbon-14. It’s part of background radiation', 'Yes: throw it in the sea', 'Yes: carbon-14 is gamma', 'No: carbon-14 is not radioactive'], a: 0, hint: 'You eat carbon-14 every day.' }] }
       ],
       doors: [
         { id: 'obs-door', at: [15, 6], out: [15, 7], enter: true, look: 'sealdoor', name: 'the Skyglass Observatory', crew: 'tavi', after: true,
-          locked: 'Lesson 6 first. Clear everything out here before the observatory.',
+          locked: 'Lesson 6 first. Clear everything out here, the Glow King too, before the observatory.',
           needs: 'Observatory unsealed', needsLines: ['Sealed tight: three crystal locks, red, blue and gold.', 'We need the ray cannon, and the cannon needs all three cores from the ray stands.'] }
       ],
       inside: {
         name: 'the Skyglass Observatory', map: 'dome', start: [8, 10],
         enterLine: 'Dust everywhere, but the big telescope still works. Talk to Mira before you touch anything.', enterCrew: 'pip',
-        reading: { title: 'Light from far away (lesson 7)', minSeconds: 75, paras: [
-          'Space is so big that kilometres stop being useful. Inside the Solar System astronomers use the astronomical unit (AU): the average distance from Earth to the Sun, about 150 million km.',
-          'For stars and galaxies they use the light year (ly). It is a DISTANCE, not a time: how far light travels in one year, about 9.5 million million km. Light moves at 300 000 km every second. Proxima Centauri, the nearest star after the Sun, is about 4.2 light years away.',
-          'Light takes time to reach us, so everything we see in the sky is in the past. We see the Moon as it was about 1.3 seconds ago, the Sun about 8 minutes ago, Proxima Centauri 4.2 years ago, and the Andromeda Galaxy about 2.5 million years ago. The further away, the further back in time.',
-          'Light is electromagnetic radiation. When a source moves away from you, its waves get stretched out. You hear it when an ambulance drives off and the siren drops in pitch: that is the Doppler effect. Stretched light has a longer wavelength, so it shifts towards the red end of the spectrum: red-shift. A source coming towards you is blue-shifted.',
-          'In 1929 Edwin Hubble found that light from almost every distant galaxy is red-shifted, and the further away the galaxy, the bigger the red-shift. So galaxies are moving apart: the Universe is expanding.',
-          'Run that backwards and everything was once squeezed together, very hot and dense, about 13.8 billion years ago: the Big Bang. The evidence: the red-shift of galaxies; the cosmic microwave background, a faint glow left over from the early Universe that comes from every direction; and the amount of hydrogen and helium made in the first few minutes (nucleosynthesis). Heavier elements were made much later, inside stars.'
-        ], source: 'Lesson 7 · Sciences MYP 4 and 5, chapter 10' },
+        reading: { title: 'How far, and how do we know?', minSeconds: 60, paras: [
+          'Space is too big for kilometers. Astronomers use bigger “rulers”. Inside the Solar System: 1 astronomical unit (AU) = the average distance from Earth to the Sun = 149.6 million km. Neptune is about 30 AU from the Sun.',
+          'Light is fast (300,000 km every second), but not instant. Sunlight takes about 8 minutes to reach us, so we see the Sun as it was 8 minutes ago. Light from the nearest star, Proxima Centauri, takes about 4.2 years. Looking far away means looking back in time.',
+          'For deep space: 1 light year = the distance light travels in one year, about 9.46 million million km. A light year is a distance, not a time. The center of our galaxy is about 26,000 light years away. The Andromeda Galaxy is about 2.5 million light years away. The farthest galaxies in Hubble’s deep-space photos are more than 13 billion light years away.',
+          'Visible light is one small part of the electromagnetic (EM) spectrum. From long to short wavelength: radio, microwave, infrared, visible, ultraviolet, X-ray, gamma. Gamma rays from the hill are the same family as light! The atmosphere blocks much of the spectrum, so telescopes are built on mountain tops or sent into space, like the Hubble Space Telescope (launched 1990).',
+          'The Doppler effect: when an ambulance drives away, its siren sounds lower, because the waves are stretched. Light does the same thing: light from an object moving away is stretched to a longer wavelength, toward the red end. This is red-shift.',
+          'In 1929 Edwin Hubble found that the light from almost every galaxy is red-shifted, and that the farther away a galaxy is, the bigger its red-shift. So galaxies are moving apart: the Universe is expanding. Run that backward and everything started very close together, very hot and dense: the Big Bang, about 13.8 billion years ago.',
+          'Two more pieces of evidence for the Big Bang: (1) a faint microwave “glow” comes from every direction in the sky (the cosmic microwave background), the leftover heat of the early Universe; (2) nucleosynthesis: the first minutes after the Big Bang built the nuclei of the lightest elements, mostly hydrogen and helium, which is what most of the Universe is still made of. Heavier elements were built later, inside stars.'
+        ], source: 'Lesson 7 · Sciences MYP 4 and 5, chapter 10, pages 263–273' },
         props: [{ kind: 'bigscope', at: [7, 1] }],
         people: [
           { crew: 'mira', at: [6, 9], facing: 'right', briefing: true,
-            lines: ['You blasted the door? Well, nobody else had the key. Welcome to the Skyglass Observatory.', 'Out there you revised lesson 6. In here it’s lesson 7: how far away things are in space, and what their light tells us.', 'Read this first. The star creatures in here won’t make any sense without it.'] },
+            lines: ['You made it up! You blasted the door? Well, nobody else had the key. Welcome to the Skyglass Observatory.', 'Down there, nuclei break apart. Up here, we look at where nuclei were first built.', 'And remember gamma rays? They’re part of the same family as light: the electromagnetic spectrum. Our telescopes see all of it.', 'Read the observatory logbook, then find out how far away everything is.'] },
           { crew: 'pip', at: [12, 9], facing: 'left',
-            lines: ['A light year sounds like a time, but it’s a distance. Don’t let the star creatures trick you.', 'The cards for the telescope: one is on the floor, the creatures carry the rest.'] }
-        ],
-        pieces: [
-          { id: 'moon', at: [2, 8], label: 'M', name: 'Moon card' },
-          { id: 'sun', label: 'S', name: 'Sun card' },
-          { id: 'prox', label: 'P', name: 'Proxima Centauri card' },
-          { id: 'andro', label: 'A', name: 'Andromeda Galaxy card' }
+            lines: ['A light year sounds like a time, but it’s a distance. Time flies like an arrow. Light years don’t fly anywhere: they’re a length.', 'I tried to read a book about anti-gravity. Couldn’t put it down.'] }
         ],
         things: [
-          { id: 'hubble', at: [15, 4], look: 'note', name: 'An astronomer’s notebook', lines: ['1929, copied from Edwin Hubble: the further away a galaxy is, the faster it is moving away from us.', 'Underneath, in pencil: “So yesterday the Universe was smaller. And the day before, smaller still…”'] }
+          { id: 'hubble', at: [15, 4], look: 'note', name: 'An astronomer’s notebook', lines: ['1929, copied from Edwin Hubble: the farther away a galaxy is, the faster it is moving away from us.', 'Underneath, in pencil: “So yesterday the Universe was smaller. And the day before, smaller still…”', 'And in the margin: “Every galaxy is leaving. Was it something I said?”'] },
+          { id: 'sticky', at: [2, 3], look: 'note', name: 'Mira’s sticky note', lines: ['Note to self: don’t trust the Sun’s selfies. They’re 8 minutes old.', 'Why did the Sun skip school? It already had a million degrees.', 'The Big Bang: the original “it’s been a while”. 13.8 billion years, to be exact.'] }
         ],
         glass: [[1, 1], [16, 1], [16, 9], [1, 10]],
         potions: [[15, 6]],
         missions: [
           { id: 'rank', kind: 'assemble', at: [11, 3], station: 'telescope', crew: 'mira', topic: 'Light and distance',
-            title: 'What the telescope sees', prompt: 'Line up the four cards by how long their light takes to reach Earth, shortest first.',
-            need: ['moon', 'sun', 'prox', 'andro'], ordered: true, orderHint: 'Shortest light travel time on the left.',
-            hint: 'Moon about 1.3 seconds, Sun about 8 minutes, Proxima Centauri about 4.2 years, Andromeda about 2.5 million years.',
-            then: { q: 'Which of these do you see as it was furthest back in time?', c: ['The Andromeda Galaxy', 'The Moon', 'The Sun', 'Proxima Centauri'], a: 0, hint: 'Longest light travel time = furthest in the past.' },
-            makes: 'Telescope log' },
+            title: 'The longest ruler', prompt: 'Point the telescope at each object. Put them in order, nearest to farthest.',
+            cards: [{ id: 'moon', label: 'Moon', name: '1.3 light seconds' }, { id: 'sun', label: 'Sun', name: '8 light minutes' }, { id: 'nep', label: 'Neptune', name: '4 light hours' },
+                    { id: 'prox', label: 'Proxima Centauri', name: '4.2 light years' }, { id: 'mw', label: 'Milky Way center', name: '26,000 light years' },
+                    { id: 'andro', label: 'Andromeda', name: '2.5 million light years' }, { id: 'deep', label: 'Hubble deep field', name: '13 billion light years' }],
+            need: ['moon', 'sun', 'nep', 'prox', 'mw', 'andro', 'deep'], ordered: true, orderHint: 'Nearest on the left.',
+            hint: 'Light seconds, then minutes, then hours, then years, then thousands, millions, billions.',
+            then: { q: 'The light from which object is the OLDEST when it reaches us?', c: ['Hubble deep-field galaxies', 'the Moon', 'the Sun', 'Proxima Centauri'], a: 0, hint: 'Farthest away = longest trip.' },
+            makes: 'Star map' },
+          { id: 'dial', kind: 'assemble', at: [14, 9], station: 'beacon', crew: 'mira', topic: 'The EM spectrum',
+            title: 'The spectrum dial', prompt: 'The telescope’s spectrum dial fell apart. Put the waves back in order: longest wavelength first.',
+            cards: [{ id: 'radio', label: 'Radio', name: '' }, { id: 'micro', label: 'Microwave', name: '' }, { id: 'ir', label: 'Infrared', name: '' }, { id: 'vis', label: 'Visible', name: '' },
+                    { id: 'uv', label: 'Ultraviolet', name: '' }, { id: 'xray', label: 'X-ray', name: '' }, { id: 'gam', label: 'Gamma', name: '' }],
+            need: ['radio', 'micro', 'ir', 'vis', 'uv', 'xray', 'gam'], ordered: true, orderHint: 'Longest wavelength on the left.',
+            hint: 'Radio is longest. Gamma, from the hill, is shortest. Visible light is in the middle.',
+            then: { q: 'Which wave on the dial has the most energy?', c: ['Gamma', 'Radio', 'Visible', 'Infrared'], a: 0, hint: 'Shortest wavelength, most energy: the one from the hill.' },
+            makes: 'Spectrum dial' },
           { id: 'chart', kind: 'vocab', at: [3, 2], station: 'starchart', crew: 'mira', topic: 'Lesson 7 words',
-            title: 'Label the star chart', prompt: 'The labels fell off the star chart. Tap a word, then the meaning that matches it.',
-            pairs: [['astronomical unit', 'The average distance from Earth to the Sun, about 150 million km'], ['light year', 'The distance light travels in one year'],
-                    ['electromagnetic radiation', 'Light and its relatives: radio, microwaves, X-rays, gamma'], ['red-shift', 'Light stretched to longer wavelengths because its source is moving away'],
-                    ['Doppler effect', 'The change in wavelength when a wave’s source moves'], ['Big Bang', 'The Universe began hot and dense about 13.8 billion years ago and has expanded since'],
-                    ['nucleosynthesis', 'Making new atomic nuclei, like hydrogen and helium just after the Big Bang']],
-            hint: 'Clue words: Earth to Sun, one year, light and relatives, stretched, source moves, began, new nuclei.',
+            title: 'Big Bang words', prompt: 'The labels fell off the star chart. Tap a word, then the meaning that matches it.',
+            pairs: [['red-shift', 'Light stretched to longer wavelengths because the source moves away'], ['Doppler effect', 'Waves stretched or squashed by movement'],
+                    ['Big Bang', 'The Universe began very hot and dense and has been expanding ever since'], ['nucleosynthesis', 'The building of new nuclei, like hydrogen and helium after the Big Bang'],
+                    ['light year', 'A distance: how far light travels in a year'], ['astronomical unit', 'The average Earth–Sun distance']],
+            hint: 'Clue words: stretched, movement, began, building nuclei, a distance, Earth–Sun.',
             makes: 'Star chart' }
         ],
         stops: [
-          { id: 'pastlight', at: [14, 2], title: 'Logbook stop: looking back in time', minSeconds: 30, minChars: 60,
+          { id: 'q6', at: [14, 2], title: 'Logbook stop (worksheet Q6): light travel', minSeconds: 30, minChars: 50,
             task: 'Think it through as if you were explaining it to the person next to you.',
-            ask: 'Explain why looking at a distant galaxy means looking back in time. Use the term light year correctly, and give one example with a number.',
-            frame: 'Light travels ___. A galaxy ___ light years away means ___, so we see it as it was ___' }
+            ask: 'Why is the light year a distance and not a time? Why do astronomers say “looking far away is looking back in time”?',
+            frame: 'A light year is how ___ light travels in ___. Because light takes time to travel, we see a star as it was ___.' },
+          { id: 'q7', at: [1, 7], requires: 'Star map', title: 'Logbook stop (worksheet Q7): red-shift', minSeconds: 30, minChars: 60,
+            task: 'Use the observatory logbook and the Big Bang words.',
+            ask: 'What is red-shift, and how is it evidence for the Big Bang? Give one more piece of evidence.',
+            frame: 'Red-shift means ___. Farther galaxies are more red-shifted, so ___. Another piece of evidence is ___.' }
         ],
         fog: [
-          { name: 'Lumen the Light Year', kind: 'cloudling', drops: 'sun', at: [3, 5], crew: 'mira', tier: 1,
-            intro: ['I’m Lumen. Everyone thinks I’m a length of time. I’m not.', 'Get my units right and I’ll hand over the Sun card.'],
-            q: 'A light year is a unit of…', c: ['distance: how far light travels in a year', 'time: one year', 'speed: how fast light goes', 'brightness'], a: 0, hint: 'Lumen just told you what it isn’t.',
-            more: [{ q: 'An astronomical unit (AU) is…', c: ['the average distance from Earth to the Sun, about 150 million km', 'the distance light travels in a year', 'the width of the Milky Way', 'the distance to the Moon'], a: 0, hint: 'Good for the Solar System.' },
-                   { q: 'Which unit suits the distance to Proxima Centauri best?', c: ['Light years', 'Kilometres', 'Metres', 'Seconds'], a: 0, hint: 'About 4.2 of them.' }] },
-          { name: 'The Doppler Wisp', kind: 'electron', drops: 'prox', at: [14, 7], crew: 'mira', tier: 2,
-            intro: ['Neeee-ow! I’m the Doppler Wisp. I sound different coming and going.', 'Waves, stretching and squashing. Prove you get it and the Proxima card is yours.'],
-            q: 'An ambulance siren sounds lower once it has passed you and is driving away. What happened to the sound waves?', c: ['They got stretched to a longer wavelength', 'They sped up', 'They got squashed to a shorter wavelength', 'They stopped'], a: 0, hint: 'Moving away stretches the waves.',
-            more: [{ q: 'Light from a galaxy moving away from us shifts towards…', c: ['the red end: longer wavelength (red-shift)', 'the blue end: shorter wavelength', 'ultraviolet only', 'nothing: light can’t shift'], a: 0, hint: 'Same stretching as the siren.' },
-                   { q: 'Light from a star moving towards us would be…', c: ['blue-shifted', 'red-shifted', 'unchanged', 'turned into sound'], a: 0, hint: 'Squashed waves, shorter wavelength.' }] },
-          { name: 'The Red-Shift Raptor', kind: 'raptor', drops: 'andro', at: [9, 6], crew: 'mira', tier: 2,
-            intro: ['RAWR. I’m the Red-Shift Raptor. Everything I chase runs away from me, and the further it is, the faster it runs.', 'Sounds like the Universe, doesn’t it? The Andromeda card, if you can explain it.'],
-            q: 'Hubble found that the more distant a galaxy is, the bigger its red-shift. What does that tell us?', c: ['The Universe is expanding: galaxies are moving apart', 'Distant galaxies are hotter', 'The Milky Way is shrinking', 'Light slows down as it travels'], a: 0, hint: 'Red-shift means moving away.',
-            more: [{ q: 'You look at the Sun (through a safe filter!). You see it as it was about…', c: ['8 minutes ago', '8 seconds ago', '8 years ago', 'right now'], a: 0, hint: 'It’s in the reading.' },
-                   { q: 'Andromeda is about 2.5 million light years away. The light you see from it tonight left it…', c: ['about 2.5 million years ago', 'tonight', '2.5 years ago', '2.5 billion years ago'], a: 0, hint: 'One light year of distance = one year of travel.' }] }
+          { name: 'Unit Urchin', kind: 'mite', at: [3, 5], crew: 'mira', tier: 1,
+            intro: ['I’m the Unit Urchin. I measure everything. In the wrong units, mostly.', 'Sort out my rulers for me.'],
+            q: '1 astronomical unit (AU) is…', c: ['the average Earth–Sun distance', 'the distance light travels in a year', 'the size of the Earth', 'the distance to the Moon'], a: 0, hint: 'Good for the Solar System.',
+            more: [{ q: 'Which unit would you use for the distance to Neptune?', c: ['AU', 'light years', 'millimeters', 'degrees'], a: 0, hint: 'Neptune is in the Solar System: about 30 of them.' }] },
+          { name: 'Lightyear Lynx', kind: 'cloudling', at: [14, 7], crew: 'mira', tier: 2,
+            intro: ['I’m the Lightyear Lynx. Everyone thinks I’m a length of time. I’m not.', 'Get my units right and I’ll let you pass.'],
+            q: 'A light year is a unit of…', c: ['distance', 'time', 'speed', 'brightness'], a: 0, hint: 'How far light goes in one year.',
+            more: [{ q: 'Light from the Sun takes about 8 minutes to reach us. So we see the Sun…', c: ['as it was 8 minutes ago', 'as it is right now', '8 minutes in the future', '8 years ago'], a: 0, hint: 'The light left the Sun before you saw it.' },
+                   { q: 'The Andromeda Galaxy is 2.5 million light years away. The light we see left it…', c: ['2.5 million years ago', '2.5 million seconds ago', 'just now', '2.5 years ago'], a: 0, hint: 'One light year of distance = one year of travel.' }] },
+          { name: 'Spectrum Sprite', kind: 'electron', at: [11, 6], crew: 'mira', tier: 2,
+            intro: ['I’m the Spectrum Sprite. I come in seven flavors, and you can only see one of them.', 'Line them up for me.'],
+            q: 'Which list goes from LONGEST to SHORTEST wavelength?', c: ['radio, microwave, infrared, visible, ultraviolet, X-ray, gamma', 'gamma, X-ray, visible, radio', 'visible, radio, gamma', 'ultraviolet, radio, gamma, infrared'], a: 0, hint: 'Radio first, gamma last.',
+            more: [{ q: 'Gamma rays and visible light are both…', c: ['part of the electromagnetic spectrum', 'particles with mass', 'stopped by paper', 'sound waves'], a: 0, hint: 'Same family, different wavelength.' },
+                   { q: 'Why is the Hubble Space Telescope in space?', c: ['the atmosphere blocks much of the radiation from space', 'it is closer to the stars', 'it is darker at night there', 'it is cheaper'], a: 0, hint: 'What is between a ground telescope and space?' }] },
+          { name: 'Doppler Dolphin', kind: 'jelly', at: [2, 8], crew: 'mira', tier: 2,
+            intro: ['Eeee-oww! I’m the Doppler Dolphin. I sound higher coming and lower going.', 'Waves, stretching and squashing. Prove you get it.'],
+            q: 'An ambulance drives away from you. Its siren sounds…', c: ['lower, because the waves are stretched', 'higher', 'the same', 'louder'], a: 0, hint: 'Moving away stretches the waves.',
+            more: [{ q: 'Light from a galaxy moving away from us is…', c: ['red-shifted to longer wavelengths', 'blue-shifted', 'unchanged', 'turned into gamma rays'], a: 0, hint: 'Same stretching as the siren.' },
+                   { q: 'Light from a star moving toward us would be…', c: ['blue-shifted', 'red-shifted', 'unchanged', 'turned into sound'], a: 0, hint: 'Squashed waves, shorter wavelength.' }] }
         ],
         doors: [{ id: 'dome-exit', at: [8, 11], exit: true, look: 'doorway', name: 'the way back outside' }]
       },
-      boss: { name: 'The Big Bang Echo', at: [8, 5], inside: true, crew: 'mira',
-        q: 'Which of these is evidence for the Big Bang?', c: ['The red-shift of distant galaxies', 'The phases of the Moon', 'Day and night', 'The seasons'], a: 0, hint: 'Galaxies moving apart.',
-        intro: ['I am the Big Bang Echo. I’ve been ringing for 13.8 billion years, from every direction at once.', 'Five questions on where everything came from. Ready?'],
-        more: [{ q: 'The faint microwave glow that comes from every direction in the sky is…', c: ['the cosmic microwave background, left over from the early Universe', 'light reflected off the Moon', 'signals from mobile phones', 'gamma rays from the Sun'], a: 0, hint: 'An echo from the beginning.' },
+      boss: { name: 'The Red Giant', at: [8, 5], inside: true, crew: 'mira',
+        q: 'Hubble found that the farther a galaxy is, the bigger its red-shift. This means…', c: ['the Universe is expanding', 'galaxies are moving toward us', 'the Universe is static', 'light gets redder with age'], a: 0, hint: 'Red-shift = moving away.',
+        intro: ['I am the Red Giant. I’m not angry, I’m just red-shifted.', 'Five questions on where everything came from. Ready?'],
+        more: [{ q: 'Which of these is evidence for the Big Bang?', c: ['the cosmic microwave background', 'the Moon’s phases', 'the seasons', 'the tides'], a: 0, hint: 'A faint glow from every direction.' },
                { q: 'Nucleosynthesis in the first few minutes after the Big Bang made mostly…', c: ['hydrogen and helium', 'iron and gold', 'carbon and oxygen', 'uranium'], a: 0, hint: 'The two lightest elements.' },
                { q: 'About how old is the Universe?', c: ['13.8 billion years', '4.6 billion years', '13.8 million years', '6,000 years'], a: 0, hint: '4.6 billion is the age of the Earth.' },
-               { q: 'Why does looking further out into space mean looking further back in time?', c: ['Light takes longer to reach us from further away', 'Telescopes are slow', 'Distant stars are older than near ones', 'Space bends time backwards'], a: 0, hint: 'Light travel time.' }] }
+               { q: 'Why does looking farther out into space mean looking further back in time?', c: ['Light takes longer to reach us from farther away', 'Telescopes are slow', 'Distant stars are older than near ones', 'Space bends time backward'], a: 0, hint: 'Light travel time.' }] }
     }
   ]
 };

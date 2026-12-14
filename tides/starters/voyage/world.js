@@ -942,7 +942,8 @@
   }
 
   /* ---------- pickups ---------- */
-  function findPiece(id) { var out = null; areas().forEach(function (a) { a[1].pieces.forEach(function (p) { if (p.id === id) out = p; }); }); return out || { id: id, label: id, name: id }; }
+  function findPiece(id) { return findPieceAny(id); }
+  function findPieceAny(id) { var out = null; areas().forEach(function (a) { a[1].pieces.forEach(function (p) { if (p.id === id) out = p; }); }); return out || { id: id, label: id, name: id }; }
   function pickup(x, y) {
     Object.keys(scene.loot).forEach(function (key) {
       var l = scene.loot[key];
@@ -1838,7 +1839,7 @@
     if (o.stopAt != null && o.stopAt < 1) { x.fillStyle = o.ray.col; for (var k = 0; k < 6; k++) { var an = t * 6 + k; x.globalAlpha = 0.6; x.beginPath(); x.arc(stopX - 4 + Math.cos(an) * 6, y + Math.sin(an * 1.7) * 14, 2.5, 0, 7); x.fill(); } x.globalAlpha = 1; }
   }
   function rayStand(n, m) {
-    var tried = {}, raf = null, ab = m.absorbers || [['none', 'No absorber'], ['paper', 'A sheet of paper'], ['aluminium', '3 mm aluminium'], ['lead', '2 cm lead']];
+    var tried = {}, raf = null, ab = m.absorbers || [['none', 'No absorber'], ['paper', 'A sheet of paper'], ['aluminium', '3 mm aluminum'], ['lead', '2 cm lead']];
     var cols = { paper: '#f6eedd', aluminium: '#b9c3d1', lead: '#6e6a84' }, bg = m.background || 20;
     open('<span class="tag">Ray stand · Geiger–Müller test</span><h2>' + esc(m.title) + '</h2>' +
       '<p class="q-text">' + esc(m.prompt) + '</p>' +
@@ -1933,7 +1934,7 @@
         tally(Q, win, m.rays.indexOf(r));
         var why = res === 'shield' ? r.name + ' can’t get through ' + tg.shieldName + '. ' + r.stopLine
           : res === 'range' ? r.name + ' runs out of energy before it gets there. ' + r.rangeLine + (tg.shield !== 'none' && r.stoppedBy.indexOf(tg.shield) >= 0 ? ' And even up close, ' + tg.shieldName + ' would stop it.' : '')
-          : !win ? r.name + ' reaches the lock, but it ionises less strongly than another ray that also gets there. The crystal only fizzes.' : '';
+          : !win ? r.name + ' reaches the lock, but it ionizes less strongly than another ray that also gets there. The crystal only fizzes.' : '';
         setTimeout(function () {
           if (!document.body.contains(cv)) return;
           if (!win) { loseHeart(b, m.crew, why); return; }
@@ -1991,19 +1992,25 @@
   }
 
   /* assemble: put collected pieces in the slots, ordered or any order, then answer a follow-up */
-  function pouch() { return st.bag.filter(function (id) { return !findPiece(id).tool; }); }   // tools (the water flask) don't go in slots
+  function pouchBag() { return st.bag.filter(function (id) { return !findPieceAny(id).tool; }); }   // tools (the water flask) don't go in slots
+  /* m.cards [{ id, label, name }]: the pieces come with the mission (shuffled), nothing to collect first.
+     Used for ordering puzzles: the half-life tunnel, the longest ruler, the spectrum dial (Glowstone Isle). */
   function assemble(n, m) {
     var slots = [];
+    var deck = m.cards ? m.cards.map(function (c) { return c.id; }).sort(function () { return Math.random() - 0.5; }) : null;
+    if (deck && deck.join() === m.need.join()) deck.reverse();
+    function findPiece(id) { if (m.cards) { var c = m.cards.filter(function (x) { return x.id === id; })[0]; if (c) return c; } return findPieceAny(id); }
+    function pouch() { return deck || pouchBag(); }
     function draw() {
       var spare = pouch().filter(function (id) { return slots.indexOf(id) < 0; });
       open('<span class="tag">Mission</span><h2>' + esc(m.title) + '</h2>' +
         '<p class="q-text">' + esc(m.prompt) + '</p>' +
-        '<div class="slots' + (m.ordered ? ' ordered' : '') + '">' + m.need.map(function (x, i) {
+        '<div class="slots' + (m.ordered ? ' ordered' : '') + (m.cards ? ' cards' : '') + '">' + m.need.map(function (x, i) {
           return '<button class="slot' + (slots[i] ? ' full' : '') + '" data-i="' + i + '" aria-label="Slot ' + (i + 1) + (slots[i] ? ': ' + esc(findPiece(slots[i]).name) + '. Tap to take it out' : ', empty') + '">' + (slots[i] ? esc(findPiece(slots[i]).label) : (m.ordered ? (i + 1) : '?')) + '</button>';
         }).join(m.ordered ? '<span class="arrow" aria-hidden="true">→</span>' : '') + '</div>' +
         (m.ordered ? '<p class="muted small">' + esc(m.orderHint || 'In order, left to right.') + ' Tap a slot to take a piece back out.</p>' : '') +
         '<p><b>Your pieces</b></p><div class="pieces">' + (spare.length ? spare.map(function (id) { return '<button class="piece" data-id="' + esc(id) + '"><b>' + esc(findPiece(id).label) + '</b> ' + esc(findPiece(id).name) + '</button>'; }).join('') : '<span class="muted">' + (pouch().length ? 'All in the slots.' : 'You haven’t found any pieces yet.') + '</span>') + '</div>' +
-        (pouch().length < m.need.length ? '<p class="muted">You need ' + m.need.length + ' pieces and you’re carrying ' + pouch().length + '. Look for glowing orbs around the island.</p>' : '') +
+        (!m.cards && pouch().length < m.need.length ? '<p class="muted">You need ' + m.need.length + ' pieces and you’re carrying ' + pouch().length + '. Look for glowing orbs around the island.</p>' : '') +
         '<div id="nudge"></div><div class="row"><button class="btn" id="check"' + (slots.filter(Boolean).length === m.need.length ? '' : ' disabled') + '>Check</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
       $$('.piece').forEach(function (b) { b.onclick = function () { var i = 0; while (slots[i]) i++; if (i < m.need.length) { slots[i] = b.dataset.id; draw(); } }; });
       $$('.slot').forEach(function (b) { b.onclick = function () { slots[+b.dataset.i] = null; draw(); }; });

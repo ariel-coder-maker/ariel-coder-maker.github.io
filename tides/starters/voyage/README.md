@@ -110,6 +110,7 @@ its moves, add any new attacks to `ATTACKS` first, then list their ids in the sp
   with `briefing: true` in that area hands it over; until it's read, that area's monsters, missions and stops say
   "talk to them first". Use it when one island covers two lessons: the island reading reviews the first lesson outside,
   the room reading teaches the second one inside. It counts as a task for the boss and reopens with R.
+- **`assemble` with `cards`:** `cards: [{ id, label, name }]` puts the pieces in the mission itself (shuffled), so nothing has to be collected first. For ordering puzzles: the half-life tunnel, the longest ruler, the spectrum dial (Glowstone Isle).
 - **`raystand` mission:** a Geiger–Müller absorber test (`ray`, `counts` per absorber in counts per minute, background
   included) the student must run with every absorber, then the questions in `qs`, one after another. `makes` the core.
 - **`rays` mission:** the ray cannon. `rays` lists each ray's ionising rank (`ion`), range in air (`range`, cm) and what

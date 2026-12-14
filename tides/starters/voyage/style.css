@@ -260,3 +260,4 @@ html.projector .dz { border-color: #8a8698; background: #fff; }
 /* Glowstone Isle: the Geiger–Müller results table on the ray stands */
 .sheet table.mini { border-collapse: collapse; font-size: 15px; }
 .sheet table.mini th, .sheet table.mini td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.slots.cards .slot { width: auto; min-width: 64px; height: auto; min-height: 52px; border-radius: 14px; padding: 6px 10px; font-size: 15px; }
