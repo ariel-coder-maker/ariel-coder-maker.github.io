@@ -193,7 +193,12 @@
     boing: { type: 'Speed', kind: 'boing', forms: ['Boing', 'Coilback', 'Tensionator'],
       blurb: 'A spring that obeys Hooke’s law: the further you stretch it, the harder it snaps back.',
       base: { hp: 12, str: 4, def: 2, spd: 5, eva: 3 }, grow: { hp: 1, str: 0.5, def: 0.3, spd: 0.7, eva: 0.3 },
-      learns: [['momentum_ram', 1], ['sound_wave', 5], ['friction_guard', 10], ['refraction_ray', 16], ['tidal_crash', 24], ['arc_flash', 32]] }
+      learns: [['momentum_ram', 1], ['sound_wave', 5], ['friction_guard', 10], ['refraction_ray', 16], ['tidal_crash', 24], ['arc_flash', 32]] },
+    // Glowstone Isle, MYP 5 lessons 6-7 (14 Dec 2026): an unstable nucleus with one of each ray orbiting it
+    nucling: { type: 'Strength', kind: 'nucling', forms: ['Nucling', 'Isotopion', 'Half-Life Regent'],
+      blurb: 'An unstable nucleus. Nobody can say when it will decay, but a crowd of them keeps perfect time.',
+      base: { hp: 12, str: 5, def: 2, spd: 3, eva: 2 }, grow: { hp: 1, str: 0.7, def: 0.3, spd: 0.45, eva: 0.2 },
+      learns: [['alpha_burst', 1], ['beta_volley', 5], ['gamma_lance', 10], ['ion_beam', 16], ['exothermic_burst', 24], ['superconductor', 32]] }
   };
   /* ---------- the attack library (Dillon, 8 Dec 2026) ----------
      Every attack any creature can learn. A species lists the ones it learns and the level each unlocks (learns:
@@ -223,6 +228,9 @@
     pressure_jet:     { name: 'Pressure Jet', kind: 'magic', pow: 1, pierce: 0.8, science: 'physics', blurb: 'Water under pressure cuts through most of the armour.' },
     current_shield:   { name: 'Current Shield', kind: 'charge', store: true, science: 'physics', blurb: 'Swirls water round itself: guards now, next attack 2.5 times as hard.' },
     tidal_crash:      { name: 'Tidal Crash', kind: 'power', pow: 1.5, solo: true, science: 'physics', blurb: 'A whole wave of moving water lands at once.' },
+    alpha_burst:      { name: 'Alpha Burst', kind: 'power', pow: 1.5, solo: true, science: 'physics', blurb: 'Heavy and strongly ionising: hits very hard, but only up close. Never twice.' },
+    beta_volley:      { name: 'Beta Volley', kind: 'speed', pow: 0.85, twice: 0.4, science: 'physics', blurb: 'A spray of fast electrons: a good chance to strike twice.' },
+    gamma_lance:      { name: 'Gamma Lance', kind: 'magic', pow: 0.9, pierce: 1, science: 'physics', blurb: 'An electromagnetic wave that passes straight through armour: ignores Defense.' },
     friction_guard:   { name: 'Friction Guard', kind: 'charge', store: true, science: 'physics', blurb: 'Digs in and builds up force: guards now, next attack 2.5 times as hard.' }
   };
   var KIND_ICON = { power: '💥', speed: '⚡', magic: '✨', charge: '🔋' };
@@ -523,6 +531,7 @@
     var t = [];
     if (island.reading) t.push(st.read);
     areas().forEach(function (a) {
+      if (areaReading(a[0])) t.push(areaRead(a[0]));
       a[1].missions.forEach(function (m) { t.push(!!st.done['m:' + m.id]); });
       a[1].stops.forEach(function (s) { t.push(!!st.done['s:' + s.id]); });
     });
@@ -564,7 +573,7 @@
         var t = tex.addCanvas(k, ART.sheet(k));
         for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T);
       });
-      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'whirlpool', 'mendel', 'hive'].forEach(function (k) {
+      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'whirlpool', 'mendel', 'hive', 'standa', 'standb', 'standg', 'raygun', 'telescope', 'starchart', 'sealdoor'].forEach(function (k) {
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
@@ -687,7 +696,7 @@
       area.missions.forEach(function (m, i) { sprites['m' + i].setFrame(st.done['m:' + m.id] ? 1 : 0); });
       area.stops.forEach(function (s, i) { if (sprites['s' + i]) sprites['s' + i].setFrame(st.done['s:' + s.id] ? 1 : 0); });
       area.things.forEach(function (t, i) { sprites['t' + i].setFrame(st.done['t:' + t.id] ? 1 : 0); });
-      area.doors.forEach(function (d, i) { if (sprites['d' + i]) sprites['d' + i].setFrame(d.code && (st.done['d:' + d.id] || noCode) ? 1 : 0); });
+      area.doors.forEach(function (d, i) { if (sprites['d' + i]) sprites['d' + i].setFrame((d.code && (st.done['d:' + d.id] || noCode)) || (d.needs && d.look === 'sealdoor' && has(d.needs)) ? 1 : 0); });
       area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i) && !f.still) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });   // still: stays put (the mermaid in the water)
       if (!calm) area.fog.forEach(function (f, i) { if (sprites['fog' + i]) scene.tweens.add({ targets: sprites['fog' + i], alpha: 0.75, duration: 900, yoyo: true, repeat: -1 }); });
       ge.positionChangeFinished().subscribe(function (e) { if (e.charId === 'hero') pickup(e.enterTile.x, e.enterTile.y); });
@@ -703,7 +712,8 @@
         scene.marks.push({ id: id, t: t, test: test });
       };
       area.people.forEach(function (p, i) {
-        if (p.briefing) mark('npc' + i, '!', function () { return !st.met; });
+        if (p.briefing && W !== 'o' && area.reading) mark('npc' + i, '!', function () { return !areaRead(W); });
+        else if (p.briefing) mark('npc' + i, '!', function () { return !st.met; });
         else mark('npc' + i, p.quest ? '!' : '?', function () { return !st.talked[W + i]; });
       });
       // markers only over characters and objectives (people, Fizz, ✊ crewmates, monsters, puzzle stations, logbook stops): Dillon, 11 Dec 2026
@@ -797,7 +807,7 @@
       var hp = ge.getPosition('hero'), area = here();
       for (var i = 0; i < area.fog.length; i++) {
         var id = 'fog' + i;
-        if (!ge.hasCharacter(id) || (st.cool[id] && st.cool[id] > Date.now()) || (island.reading && !st.read)) continue;
+        if (!ge.hasCharacter(id) || (st.cool[id] && st.cool[id] > Date.now()) || (island.reading && !st.read) || !areaRead()) continue;
         if (needFizz()) { var q0 = ge.getPosition(id); if (Math.abs(q0.x - hp.x) + Math.abs(q0.y - hp.y) === 1) noFizzYet(); continue; }
         var p = ge.getPosition(id);
         if (Math.abs(p.x - hp.x) + Math.abs(p.y - hp.y) === 1 && !ge.isMoving('hero')) { battle(id, area.fog[i], false); return; }
@@ -855,7 +865,8 @@
     if (id.indexOf('npc') === 0) {
       faceTo(id); var p = area.people[+id.slice(3)];
       st.talked[st.where + id.slice(3)] = true;
-      talk(p.crew, p.lines, p.briefing ? function () { st.met = true; hud(); if (island.reading && !st.read) reading(); else questLog(); } : null);
+      if (p.briefing && areaReading()) talk(p.crew, p.lines, function () { hud(); if (!areaRead()) roomReading(); else questLog(); });
+      else talk(p.crew, p.lines, p.briefing ? function () { st.met = true; hud(); if (island.reading && !st.read) reading(); else questLog(); } : null);
     }
     else if (id === 'pal') befriend();
     else if (id === 'boss') battle('boss', island.boss, true);
@@ -931,7 +942,8 @@
   }
 
   /* ---------- pickups ---------- */
-  function findPiece(id) { var out = null; areas().forEach(function (a) { a[1].pieces.forEach(function (p) { if (p.id === id) out = p; }); }); return out || { id: id, label: id, name: id }; }
+  function findPiece(id) { return findPieceAny(id); }
+  function findPieceAny(id) { var out = null; areas().forEach(function (a) { a[1].pieces.forEach(function (p) { if (p.id === id) out = p; }); }); return out || { id: id, label: id, name: id }; }
   function pickup(x, y) {
     Object.keys(scene.loot).forEach(function (key) {
       var l = scene.loot[key];
@@ -1031,8 +1043,37 @@
     });
   }
 
+  /* A room or the dungeon can have its own reading too (area.reading, Glowstone Isle, 14 Dec 2026): the second half
+     of a two-lesson island. Its briefing crewmate (briefing: true in that area's people) hands it over; nothing in that
+     area with questions opens until it's read. Done = st.done['r:' + area key]; its countdown = st.done['rl:' + key]. */
+  function areaReading(k) { k = k || st.where; var a = k !== 'o' && areaOf(k); return a && a.reading ? a.reading : null; }
+  function areaRead(k) { k = k || st.where; return !areaReading(k) || !!st.done['r:' + k] || isleDone(); }
+  function roomReading(fromLog) {
+    var k = st.where, R = areaReading(k); if (!R) return;
+    var done = areaRead(k), left = done ? 0 : (st.done['rl:' + k] != null ? st.done['rl:' + k] : quick ? 3 : (R.minSeconds || 30));
+    open('<span class="tag">Reading · ' + esc(here().name) + '</span><h2>' + esc(R.title) + '</h2>' +
+      '<div class="reading">' + R.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (R.tables || []).map(tableHtml).join('') + '</div>' +
+      (R.source ? '<p class="muted small">' + esc(R.source) + '</p>' : '') +
+      '<p id="timer" class="muted" aria-live="polite"></p>' +
+      '<div class="row"><button class="btn" id="readDone" disabled>' + (done ? (fromLog ? 'Back to quest log' : 'Close') : 'I’ve read it') + '</button></div>');
+    function tick() {
+      $('#timer').textContent = left > 0 ? 'Read carefully. Everything in here asks about this. You can close it in ' + mmss(left) + '.' : 'You can open this again any time with R or from the quest log (Q).';
+      $('#readDone').disabled = left > 0;
+      if (left <= 0) $('#readDone').setAttribute('data-close', '');
+    }
+    tick();
+    if (left > 0) st.timer = setInterval(function () { left--; st.done['rl:' + k] = left; tick(); if (left <= 0) { clearInterval(st.timer); st.timer = null; } }, 1000);
+    $('#readDone').onclick = function () {
+      var first = !done; st.done['r:' + k] = true; close();
+      if (first) { st.xp += 5; saveRun(); toast('Reading done. +5 renown. Now everything in ' + here().name + ' makes sense.'); }
+      hud(); checkBoss();
+      if (fromLog && !first) questLog();
+    };
+  }
+
   /* ---------- the reading: can't be closed for the first 30 seconds; reopen it any time ---------- */
   function reading(fromLog) {
+    if (areaReading() && (st.read || !island.reading)) return roomReading(fromLog);
     var R = island.reading; if (!R) return;
     // the countdown carries on where it stopped if you close the page some other way and come back
     if (st.readLeft == null) st.readLeft = quick ? 3 : (R.minSeconds || 30);
@@ -1067,6 +1108,7 @@
     if (island.reading) q.push([st.read, 'Read: ' + island.reading.title + (st.read ? ' (press R to read it again)' : b ? ' (' + crewName(b.crew) + ' gives it to you)' : '')]);
     areas().forEach(function (a) {
       var tag = a[0] !== 'o' ? ' (in ' + a[1].name + ')' : '';
+      if (areaReading(a[0])) q.push([areaRead(a[0]), 'Read: ' + a[1].reading.title + tag]);
       a[1].fog.forEach(function (f, i) { if (f.drops && !f.bonus) { var p = findPiece(f.drops); q.push([st.bag.indexOf(f.drops) >= 0, 'Defeat the ' + f.name + tag + ': it carries the ' + p.name]); } });
       a[1].missions.forEach(function (m) { q.push([st.done['m:' + m.id], 'Mission: ' + m.title + tag]); });
       a[1].stops.forEach(function (s) { q.push([st.done['s:' + s.id], s.title + tag]); });
@@ -1083,7 +1125,7 @@
       '<h3>Logbook</h3><p>' + esc(island.brief) + '</p>' +
       '<div class="chips">' + island.words.map(function (w) { return '<span class="chip">' + esc(w) + '</span>'; }).join('') + '</div>' +
       '<p class="muted">Look in: ' + esc(island.pages) + '</p>' +
-      '<div class="row"><button class="btn" id="ok" data-close>Got it</button>' + (island.reading && st.read ? '<button class="btn ghost" id="toRead">📄 Reading</button>' : '') +
+      '<div class="row"><button class="btn" id="ok" data-close>Got it</button>' + ((island.reading && st.read) || (areaReading() && areaRead()) ? '<button class="btn ghost" id="toRead">📄 Reading</button>' : '') +
       '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button></div><div id="codeHere"></div>');
     $('#ok').onclick = close; $('#toBag').onclick = bag; $('#toChart').onclick = chart;
     $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
@@ -1182,6 +1224,7 @@
     var a = areaOf(k), out = [], fog = a.fog.filter(function (f, i) { return !st.beaten[k + i] && ready(f); }).length;
     var ms = a.missions.filter(function (m) { return !st.done['m:' + m.id] && !(m.requires && !has(m.requires)); }).length, ss = a.stops.filter(function (x) { return !st.done['s:' + x.id] && ready(x); }).length;
     if (island.reading && !st.read) out.push('the reading');
+    if (!areaRead(k)) out.push('the reading in here');
     if (fog) out.push(fog + ' monster' + (fog > 1 ? 's' : ''));
     if (ms) out.push(ms + ' mission' + (ms > 1 ? 's' : ''));
     if (ss) out.push(ss + ' logbook stop' + (ss > 1 ? 's' : ''));
@@ -1733,6 +1776,8 @@
     if (m.kind === 'punnett') return punnettMission(n, m);
     if (m.kind === 'vocab') return vocabMission(n, m);
     if (m.kind === 'key') return keyMission(n, m);
+    if (m.kind === 'raystand') return rayStand(n, m);
+    if (m.kind === 'rays') return rayCannon(n, m);
     return assemble(n, m);
   }
 
@@ -1751,6 +1796,7 @@
       '<div class="row"><button class="btn" id="ok" data-close>Continue</button></div>');
     $('#ok').onclick = function () {
       close(); hud(); checkBoss();
+      if (m.breaks && !already) blastDoor(m.breaks);
       var a = here(), woke = m.makes && [].concat(a.fog, a.stops).some(function (x) { return x.requires === m.makes; });
       if (woke && !already) {
         var h = ge.getPosition('hero'); st.spawn = [h.x, h.y];
@@ -1761,20 +1807,210 @@
     say('Mission complete: ' + m.title + '.');
   }
 
+  /* ---------- Glowstone Isle (MYP 5 lessons 6-7, 14 Dec 2026): the ray stands and the ray cannon ----------
+     raystand: a Geiger–Müller absorber test, then questions. m.ray { name, sym, col, look: 'blobs'|'dots'|'wave' },
+       m.counts { none, paper, aluminium, lead } in counts per minute (background included), m.absorbers [[id, label], …],
+       m.qs [{ q, c, a, hint }] asked one after another. Every absorber must be tried before the questions start.
+     rays: the ray cannon. m.rays [{ id, name, sym, col, look, core, ion, range (cm in air), stoppedBy: ['paper', …] }],
+       m.targets [{ name, cm, shield: 'none'|'paper'|'aluminium', shieldName }]. A lock shatters when it's hit by the most
+       strongly ionising ray that can reach it. m.breaks = the id of the door that blows open when all locks are gone. */
+  function rayDraw(cv, o) {
+    // o: { ray, stopAt (0-1 along the beam, or 1), fade (0-1 strength after the absorber), absorber, absorberCol, label, t }
+    var x = cv.getContext('2d'), W = cv.width, H = cv.height, y = H / 2, x0 = 70, x1 = W - 90, ax = (x0 + x1) / 2;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#10182e'; x.fillRect(0, 0, W, H);
+    // source in a lead box, the Geiger–Müller tube on the right
+    x.fillStyle = '#5d5670'; x.fillRect(14, y - 22, 48, 44); x.fillStyle = o.ray.col; x.beginPath(); x.arc(52, y, 9, 0, 7); x.fill();
+    x.fillStyle = '#f6eedd'; x.font = 'bold 12px sans-serif'; x.fillText('source', 16, y + 38);
+    x.fillStyle = '#cfd6e6'; x.fillRect(x1 + 6, y - 10, 58, 20); x.fillStyle = '#3a3550'; x.fillRect(x1 + 2, y - 13, 8, 26);
+    x.fillStyle = '#f6eedd'; x.fillText('G–M tube', x1 + 4, y + 30);
+    if (o.absorber && o.absorber !== 'none') { x.fillStyle = o.absorberCol || '#e9e4d2'; x.fillRect(ax - (o.absorber === 'lead' ? 9 : o.absorber === 'aluminium' ? 5 : 2), y - 44, o.absorber === 'lead' ? 18 : o.absorber === 'aluminium' ? 10 : 4, 88); x.fillStyle = '#f6eedd'; x.fillText(o.label || '', ax - 30, y - 50); }
+    var stopX = x0 + (x1 - x0) * (o.stopAt == null ? 1 : o.stopAt), t = o.t || 0, look = o.ray.look;
+    for (var i = 0; i < 14; i++) {
+      var px = x0 + ((t * (look === 'blobs' ? 90 : look === 'dots' ? 260 : 340) + i * (x1 - x0) / 14) % (x1 - x0));
+      if (px > stopX) continue;
+      var after = px > ax && o.fade != null, a = after ? o.fade : 1; if (a <= 0.02) continue;
+      x.globalAlpha = a; x.fillStyle = o.ray.col;
+      if (look === 'blobs') { x.beginPath(); x.arc(px, y + Math.sin(i) * 6, 7, 0, 7); x.fill(); }
+      else if (look === 'dots') { x.beginPath(); x.arc(px, y + Math.sin(i * 2.3) * 12, 3, 0, 7); x.fill(); }
+    }
+    if (look === 'wave') { x.strokeStyle = o.ray.col; x.lineWidth = 3; x.beginPath(); for (var w = x0; w < stopX; w += 3) { x.globalAlpha = w > ax && o.fade != null ? o.fade : 1; x.lineTo(w, y + Math.sin(w / 7 - t * 20) * 9); } x.stroke(); }
+    x.globalAlpha = 1;
+    if (o.stopAt != null && o.stopAt < 1) { x.fillStyle = o.ray.col; for (var k = 0; k < 6; k++) { var an = t * 6 + k; x.globalAlpha = 0.6; x.beginPath(); x.arc(stopX - 4 + Math.cos(an) * 6, y + Math.sin(an * 1.7) * 14, 2.5, 0, 7); x.fill(); } x.globalAlpha = 1; }
+  }
+  function rayStand(n, m) {
+    var tried = {}, raf = null, ab = m.absorbers || [['none', 'No absorber'], ['paper', 'A sheet of paper'], ['aluminium', '3 mm aluminum'], ['lead', '2 cm lead']];
+    var cols = { paper: '#f6eedd', aluminium: '#b9c3d1', lead: '#6e6a84' }, bg = m.background || 20;
+    open('<span class="tag">Ray stand · Geiger–Müller test</span><h2>' + esc(m.title) + '</h2>' +
+      '<p class="q-text">' + esc(m.prompt) + '</p>' +
+      '<canvas id="gm" width="560" height="150" style="width:100%;border-radius:10px;border:2px solid var(--line)"></canvas>' +
+      '<p id="gmRead" class="q-text" aria-live="polite" style="font-family:var(--font-mono)">Pick an absorber to put between the source and the tube.</p>' +
+      '<div class="choices" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">' + ab.map(function (a) { return '<button class="choice gmab" data-a="' + a[0] + '">' + esc(a[1]) + '</button>'; }).join('') + '</div>' +
+      '<table class="mini" id="gmTab" style="width:100%;margin-top:10px"></table>' +
+      '<div id="nudge"></div><div class="row"><button class="btn" id="gmNext" disabled>Next: questions</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
+    var cv = $('#gm'), t0 = performance.now(), cur = { ray: m.ray, absorber: 'none' };
+    function frame(now) { if (!document.body.contains(cv)) return; cur.t = (now - t0) / 1000; rayDraw(cv, cur); raf = requestAnimationFrame(frame); }
+    if (calm) rayDraw(cv, cur); else raf = requestAnimationFrame(frame);
+    function table() {
+      $('#gmTab').innerHTML = '<tr><th style="text-align:left">Absorber</th><th style="text-align:right">Counts per minute</th></tr>' + ab.filter(function (a) { return tried[a[0]] != null; }).map(function (a) { return '<tr><td>' + esc(a[1]) + '</td><td style="text-align:right">' + tried[a[0]] + '</td></tr>'; }).join('');
+    }
+    $$('.gmab').forEach(function (b) {
+      b.onclick = function () {
+        var a = b.dataset.a, c = m.counts[a], full = m.counts.none, strength = Math.max(0, (c - bg) / (full - bg));
+        $$('.gmab').forEach(function (x) { x.classList.remove('right'); }); b.classList.add('right');
+        cur = { ray: m.ray, absorber: a, absorberCol: cols[a], label: b.textContent, stopAt: strength < 0.03 ? 0.5 : null, fade: strength, t: cur.t };
+        if (calm) rayDraw(cv, cur);
+        var shown = 0, steps = calm ? 1 : 12, k = 0, iv = setInterval(function () {
+          k++; shown = Math.round(c * k / steps); $('#gmRead').textContent = 'Count rate: ' + shown + ' counts per minute' + (k < steps ? '…' : (strength < 0.03 ? '  (about the background count: nothing gets through)' : ''));
+          if (k % 3 === 0 && strength > 0.03) sfx('pop');
+          if (k >= steps) { clearInterval(iv); tried[a] = c; table(); if (ab.every(function (q) { return tried[q[0]] != null; })) $('#gmNext').disabled = false; }
+        }, 90);
+      };
+    });
+    $('#ok').onclick = function () { if (raf) cancelAnimationFrame(raf); close(); };
+    $('#gmNext').onclick = function () { if (raf) cancelAnimationFrame(raf); ask(0); };
+    function ask(i) {
+      var Q = m.qs[i]; if (!Q) return missionDone(n);
+      Q.topic = Q.topic || m.topic;
+      open('<span class="tag">Ray stand · question ' + (i + 1) + ' of ' + m.qs.length + '</span><h2>' + esc(m.title) + '</h2>' +
+        '<table class="mini" style="width:100%;margin-bottom:8px"><tr><th style="text-align:left">Absorber</th><th style="text-align:right">Counts per minute</th></tr>' + ab.map(function (a) { return '<tr><td>' + esc(a[1]) + '</td><td style="text-align:right">' + m.counts[a[0]] + '</td></tr>'; }).join('') + '</table>' +
+        '<p class="q-text">' + esc(Q.q) + '</p>' + choicesHtml(Q.c) + '<div id="nudge"></div>');
+      wireChoices(Q, m.crew, function () { setTimeout(function () { ask(i + 1); }, calm ? 300 : 700); });
+    }
+  }
+
+  function rayCannon(n, m) {
+    var gone = {}, raf = null, pick = null, anim = null;
+    var rays = m.rays.filter(function (r) { return has(r.core) || st.bag.indexOf(r.core) >= 0; });
+    function lane(i) { return 40 + i * 62; }
+    function outcome(r, tg) {
+      if (tg.cm > r.range) return 'range';   // it never gets as far as the shield
+      if (tg.shield !== 'none' && r.stoppedBy.indexOf(tg.shield) >= 0) return 'shield';
+      return 'ok';
+    }
+    function best(tg) { return m.rays.filter(function (r) { return outcome(r, tg) === 'ok'; }).sort(function (a, b) { return b.ion - a.ion; })[0]; }
+    open('<span class="tag">Mission · the ray cannon</span><h2>' + esc(m.title) + '</h2>' +
+      '<p class="q-text">' + esc(m.prompt) + '</p>' +
+      '<canvas id="rc" width="600" height="210" style="width:100%;border-radius:10px;border:2px solid var(--line);cursor:pointer"></canvas>' +
+      '<div id="nudge"></div><p class="muted small">' + esc(m.rule) + '</p>' +
+      '<p><b>1. Pick a lock</b></p><div class="choices" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">' + m.targets.map(function (tg, i) { return '<button class="choice rclock" data-i="' + i + '">' + esc(tg.name) + '<br><span class="muted small">' + esc(tg.where) + '</span></button>'; }).join('') + '</div>' +
+      '<p><b>2. Fire a ray</b></p><div class="row" id="rcRays">' + m.rays.map(function (r) { var ok = rays.indexOf(r) >= 0; return '<button class="btn' + (ok ? '' : ' ghost') + ' rcray" data-id="' + r.id + '"' + (ok ? '' : ' disabled') + ' style="' + (ok ? 'background:' + r.col + ';color:#1a1630' : '') + '">' + esc(r.sym + ' ' + r.name) + (ok ? '' : ' (no core yet)') + '</button>'; }).join('') + '</div>' +
+      '<div class="row"><button class="btn ghost" id="ok" data-close>Later</button></div>');
+    var cv = $('#rc'), cx = cv.getContext('2d'), t0 = performance.now();
+    function draw(now) {
+      if (!document.body.contains(cv)) return;
+      var t = (now - t0) / 1000, W = cv.width; cx.clearRect(0, 0, W, cv.height); cx.fillStyle = '#10182e'; cx.fillRect(0, 0, W, cv.height);
+      m.targets.forEach(function (tg, i) {
+        var y = lane(i), lockX = W - 60, shX = W - 130;
+        cx.fillStyle = pick === i ? 'rgba(255,200,69,.16)' : 'rgba(255,255,255,.04)'; cx.fillRect(0, y - 26, W, 52);
+        cx.fillStyle = '#8c8aa3'; cx.fillRect(10, y - 10, 34, 20); cx.fillStyle = '#ffc845'; cx.fillRect(42, y - 4, 10, 8);   // the cannon
+        cx.fillStyle = '#f6eedd'; cx.font = 'bold 12px sans-serif'; cx.fillText(tg.name + ' · ' + tg.where, 62, y - 13);
+        if (tg.shield !== 'none') { cx.fillStyle = tg.shield === 'paper' ? '#f6eedd' : '#b9c3d1'; cx.fillRect(shX, y - 20, tg.shield === 'paper' ? 3 : 9, 40); }
+        if (!gone[i]) { cx.fillStyle = ['#ff6f61', '#5aa9ff', '#ffd35c'][i % 3]; cx.beginPath(); cx.moveTo(lockX, y - 16); cx.lineTo(lockX + 12, y); cx.lineTo(lockX, y + 16); cx.lineTo(lockX - 12, y); cx.closePath(); cx.fill(); cx.strokeStyle = '#1a1630'; cx.lineWidth = 2; cx.stroke(); }
+        else { cx.fillStyle = 'rgba(255,255,255,.25)'; cx.fillText('shattered', lockX - 26, y + 4); }
+      });
+      if (anim) {
+        var a = anim, y2 = lane(a.i), p = Math.min(1, (now - a.at) / 900), endX = a.endX, x2 = 54 + (endX - 54) * p;
+        if (a.r.look === 'wave') { cx.strokeStyle = a.r.col; cx.lineWidth = 3; cx.beginPath(); for (var w = 54; w < x2; w += 3) cx.lineTo(w, y2 + Math.sin(w / 6 - t * 20) * 7); cx.stroke(); }
+        else for (var k = 0; k < 8; k++) { var px = x2 - k * (a.r.look === 'blobs' ? 18 : 12); if (px < 54) break; cx.fillStyle = a.r.col; cx.beginPath(); cx.arc(px, y2 + Math.sin(k * 1.7) * 6, a.r.look === 'blobs' ? 7 : 3, 0, 7); cx.fill(); }
+        if (p >= 1 && a.res === 'win') { var q = Math.min(1, (now - a.at - 900) / 700); for (var f = 0; f < 10; f++) { cx.fillStyle = ['#ff6f61', '#5aa9ff', '#ffd35c'][a.i % 3]; cx.globalAlpha = 1 - q; cx.fillRect(W - 60 + Math.cos(f) * q * 60, y2 + Math.sin(f * 2.1) * q * 40, 6, 6); } cx.globalAlpha = 1; }
+        if (p >= 1 && a.res !== 'win') { cx.fillStyle = a.r.col; for (var s2 = 0; s2 < 6; s2++) { cx.globalAlpha = 0.5; cx.beginPath(); cx.arc(endX + Math.cos(t * 7 + s2) * 8, y2 + Math.sin(t * 9 + s2) * 10, 3, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    raf = requestAnimationFrame(draw);
+    cv.onclick = function (e) { var r = cv.getBoundingClientRect(), y = (e.clientY - r.top) * cv.height / r.height; m.targets.forEach(function (tg, i) { if (Math.abs(y - lane(i)) < 28 && !gone[i]) selectLock(i); }); };
+    function selectLock(i) { pick = i; $$('.rclock').forEach(function (b) { b.classList.toggle('right', +b.dataset.i === i); }); }
+    $$('.rclock').forEach(function (b) { if (gone[+b.dataset.i]) b.disabled = true; b.onclick = function () { selectLock(+b.dataset.i); }; });
+    $$('.rcray').forEach(function (b) {
+      b.onclick = function () {
+        if (pick == null) { $('#nudge').innerHTML = nudge(m.crew || 'pip', 'Pick a lock first: tap one of the three, then fire.'); return; }
+        if (anim && performance.now() - anim.at < 1100) return;
+        var i = pick, tg = m.targets[i], r = m.rays.filter(function (x) { return x.id === b.dataset.id; })[0], res = outcome(r, tg), top = best(tg), W = cv.width;
+        var win = res === 'ok' && top === r;
+        anim = { i: i, r: r, at: performance.now(), res: win ? 'win' : res, endX: res === 'shield' ? W - 132 : res === 'range' ? 54 + 40 : W - 70 };
+        sfx(win ? 'boom' : 'zap');
+        var Q = { q: 'Ray cannon: ' + tg.name + ' (' + tg.where + ')', c: m.rays.map(function (x) { return x.name; }), a: m.rays.indexOf(top), topic: m.topic };
+        tally(Q, win, m.rays.indexOf(r));
+        var why = res === 'shield' ? r.name + ' can’t get through ' + tg.shieldName + '. ' + r.stopLine
+          : res === 'range' ? r.name + ' runs out of energy before it gets there. ' + r.rangeLine + (tg.shield !== 'none' && r.stoppedBy.indexOf(tg.shield) >= 0 ? ' And even up close, ' + tg.shieldName + ' would stop it.' : '')
+          : !win ? r.name + ' reaches the lock, but it ionizes less strongly than another ray that also gets there. The crystal only fizzes.' : '';
+        setTimeout(function () {
+          if (!document.body.contains(cv)) return;
+          if (!win) { loseHeart(b, m.crew, why); return; }
+          gone[i] = true; pick = null; sfx('win');
+          $('#nudge').innerHTML = '<div class="nudge good-nudge">' + face(m.crew || 'pip', 'happy') + '<p><b>' + esc(crewName(m.crew || 'pip')) + ':</b> ' + esc(tg.win) + '</p></div>';
+          $$('.rclock').forEach(function (x) { x.classList.remove('right'); if (gone[+x.dataset.i]) x.disabled = true; });
+          if (Object.keys(gone).length === m.targets.length) setTimeout(finale, calm ? 400 : 1600);
+        }, calm ? 200 : 1000);
+      };
+    });
+    $('#ok').onclick = function () { if (raf) cancelAnimationFrame(raf); close(); };
+    function finale() {
+      if (raf) cancelAnimationFrame(raf);
+      open('<span class="tag">Mission · the ray cannon</span><h2>The door gives way!</h2>' +
+        '<canvas id="boom" width="600" height="260" style="width:100%;border-radius:10px;border:2px solid var(--line)"></canvas>' +
+        '<p class="q-text" id="boomTxt">All three locks are gone. Stand back…</p><div id="boomQ"></div>');
+      var c2 = $('#boom'), x = c2.getContext('2d'), start = performance.now(), bits = [];
+      for (var r0 = 0; r0 < 5; r0++) for (var c0 = 0; c0 < 4; c0++) bits.push({ x: 240 + c0 * 30, y: 60 + r0 * 34, vx: (c0 - 1.5) * (1 + Math.random()), vy: -2 - Math.random() * 3, rot: 0, vr: (Math.random() - 0.5) * 0.2 });
+      sfx('boom');
+      function frame2(now) {
+        if (!document.body.contains(c2)) return;
+        var t = (now - start) / 1000; x.clearRect(0, 0, 600, 260); x.fillStyle = '#10182e'; x.fillRect(0, 0, 600, 260);
+        x.fillStyle = '#b9b6c9'; x.fillRect(150, 30, 300, 230); x.fillStyle = '#eef1f8'; x.beginPath(); x.arc(300, 40, 150, Math.PI, 0); x.fill();
+        x.fillStyle = '#1a1630'; x.beginPath(); x.moveTo(236, 260); x.lineTo(236, 80); x.quadraticCurveTo(300, 40, 364, 80); x.lineTo(364, 260); x.closePath(); x.fill();
+        x.fillStyle = 'rgba(255,240,190,' + Math.min(0.7, t * 0.4) + ')'; x.fillRect(250, 90, 100, 170);
+        bits.forEach(function (b2) {
+          if (t > 0.5 && !calm) { b2.x += b2.vx; b2.y += b2.vy; b2.vy += 0.25; b2.rot += b2.vr; }
+          x.save(); x.translate(b2.x + 15, b2.y + 17); x.rotate(b2.rot); x.fillStyle = '#6e6a84'; x.fillRect(-15, -17, 29, 33); x.strokeStyle = '#1a1630'; x.lineWidth = 2; x.strokeRect(-15, -17, 29, 33); x.restore();
+        });
+        if (t < 0.5 && !calm) { x.strokeStyle = '#ffd35c'; x.lineWidth = 2; for (var k = 0; k < 6; k++) { x.beginPath(); x.moveTo(300, 140); x.lineTo(300 + Math.cos(k * 1.1) * 90 * t * 2, 140 + Math.sin(k * 1.1) * 110 * t * 2); x.stroke(); } }
+        if (t < 2.6 && !calm) requestAnimationFrame(frame2);
+        else { $('#boomTxt').textContent = m.doneText || 'The way into the observatory is open.'; showQ(); }
+      }
+      requestAnimationFrame(frame2);
+      function showQ() {
+        if ($('#boomQ').innerHTML) return;
+        if (!m.then) { $('#boomQ').innerHTML = '<div class="row"><button class="btn" id="go">Continue</button></div>'; $('#go').onclick = function () { missionDone(n); }; return; }
+        m.then.topic = m.then.topic || m.topic;
+        $('#boomQ').innerHTML = '<p class="q-text">' + esc(m.then.q) + '</p>' + choicesHtml(m.then.c) + '<div id="nudge"></div>';
+        wireChoices(m.then, m.crew, function () { setTimeout(function () { missionDone(n); }, calm ? 300 : 700); });
+      }
+    }
+  }
+  // the door on the map blows open: shake, flash, rubble flying, and its picture swaps to the open doorway
+  function blastDoor(id) {
+    var i = here().doors.map(function (d) { return d.id; }).indexOf(id); if (i < 0 || !scene) return;
+    var s = scene.sprites['d' + i]; if (!s) return;
+    sfx('boom'); s.setFrame(1);
+    if (calm) return;
+    var cam = scene.cameras.main; cam.shake(700, 0.02); cam.flash(400, 255, 230, 160);
+    for (var k = 0; k < 14; k++) {
+      var r = scene.add.rectangle(s.x, s.y, 6, 6, [0x6e6a84, 0xff6f61, 0x5aa9ff, 0xffd35c][k % 4]).setDepth(1002);
+      scene.tweens.add({ targets: r, x: s.x + Math.cos(k) * (40 + k * 4), y: s.y + Math.sin(k * 1.9) * 40 + 30, angle: 360, alpha: 0, duration: 900 + k * 30, ease: 'Cubic.easeOut', onComplete: function () { this.targets[0].destroy(); } });
+    }
+  }
+
   /* assemble: put collected pieces in the slots, ordered or any order, then answer a follow-up */
-  function pouch() { return st.bag.filter(function (id) { return !findPiece(id).tool; }); }   // tools (the water flask) don't go in slots
+  function pouchBag() { return st.bag.filter(function (id) { return !findPieceAny(id).tool; }); }   // tools (the water flask) don't go in slots
+  /* m.cards [{ id, label, name }]: the pieces come with the mission (shuffled), nothing to collect first.
+     Used for ordering puzzles: the half-life tunnel, the longest ruler, the spectrum dial (Glowstone Isle). */
   function assemble(n, m) {
     var slots = [];
+    var deck = m.cards ? m.cards.map(function (c) { return c.id; }).sort(function () { return Math.random() - 0.5; }) : null;
+    if (deck && deck.join() === m.need.join()) deck.reverse();
+    function findPiece(id) { if (m.cards) { var c = m.cards.filter(function (x) { return x.id === id; })[0]; if (c) return c; } return findPieceAny(id); }
+    function pouch() { return deck || pouchBag(); }
     function draw() {
       var spare = pouch().filter(function (id) { return slots.indexOf(id) < 0; });
       open('<span class="tag">Mission</span><h2>' + esc(m.title) + '</h2>' +
         '<p class="q-text">' + esc(m.prompt) + '</p>' +
-        '<div class="slots' + (m.ordered ? ' ordered' : '') + '">' + m.need.map(function (x, i) {
+        '<div class="slots' + (m.ordered ? ' ordered' : '') + (m.cards ? ' cards' : '') + '">' + m.need.map(function (x, i) {
           return '<button class="slot' + (slots[i] ? ' full' : '') + '" data-i="' + i + '" aria-label="Slot ' + (i + 1) + (slots[i] ? ': ' + esc(findPiece(slots[i]).name) + '. Tap to take it out' : ', empty') + '">' + (slots[i] ? esc(findPiece(slots[i]).label) : (m.ordered ? (i + 1) : '?')) + '</button>';
         }).join(m.ordered ? '<span class="arrow" aria-hidden="true">→</span>' : '') + '</div>' +
         (m.ordered ? '<p class="muted small">' + esc(m.orderHint || 'In order, left to right.') + ' Tap a slot to take a piece back out.</p>' : '') +
         '<p><b>Your pieces</b></p><div class="pieces">' + (spare.length ? spare.map(function (id) { return '<button class="piece" data-id="' + esc(id) + '"><b>' + esc(findPiece(id).label) + '</b> ' + esc(findPiece(id).name) + '</button>'; }).join('') : '<span class="muted">' + (pouch().length ? 'All in the slots.' : 'You haven’t found any pieces yet.') + '</span>') + '</div>' +
-        (pouch().length < m.need.length ? '<p class="muted">You need ' + m.need.length + ' pieces and you’re carrying ' + pouch().length + '. Look for glowing orbs around the island.</p>' : '') +
+        (!m.cards && pouch().length < m.need.length ? '<p class="muted">You need ' + m.need.length + ' pieces and you’re carrying ' + pouch().length + '. Look for glowing orbs around the island.</p>' : '') +
         '<div id="nudge"></div><div class="row"><button class="btn" id="check"' + (slots.filter(Boolean).length === m.need.length ? '' : ' disabled') + '>Check</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
       $$('.piece').forEach(function (b) { b.onclick = function () { var i = 0; while (slots[i]) i++; if (i < m.need.length) { slots[i] = b.dataset.id; draw(); } }; });
       $$('.slot').forEach(function (b) { b.onclick = function () { slots[+b.dataset.i] = null; draw(); }; });
@@ -2118,6 +2354,11 @@
   /* ---------- logbook stops: the game pauses for a real-world task (reading, process journal, a link) ---------- */
   // nothing with questions opens until the island's reading is done (the briefing crewmate hands it to you)
   function needsReading(foe) {
+    if ((!island.reading || st.read) && !areaRead()) {
+      var b2 = here().people.filter(function (p) { return p.briefing; })[0], who2 = b2 ? crewName(b2.crew) : 'the crew';
+      talk('pip', foe ? ['Hold on! This is a whole new lesson in here.', 'Talk to ' + who2 + ' first and read what they hand you (the gold ! over their head).'] : ['I can’t read this yet. It’s about the new lesson in here.', 'Talk to ' + who2 + ' first. Look for the gold ! over their head.'], null);
+      return true;
+    }
     if (!island.reading || st.read) return false;
     var b = island.people.filter(function (p) { return p.briefing; })[0], who = b ? crewName(b.crew) : 'the crew';
     if (foe) talk('pip', ['Whoa, easy! Why would you want to hurt ' + (foe.kind && foe.kind !== 'fog' ? 'this poor defenceless ' + ({ mite: 'rust mite', crab: 'crab', bat: 'bat' }[foe.kind] || 'monster') : 'this poor defenceless fog') + '?', 'We don’t even know what we’re here for yet. Talk to ' + who + ' first' + (b ? ' (the gold ! over their head).' : '.')], null);
@@ -2394,7 +2635,7 @@
       if (e.key === 'q' || e.key === 'Q' || e.key === 'l' || e.key === 'L') questLog();
       if (e.key === 'b' || e.key === 'B') bag();
       if (e.key === 'm' || e.key === 'M') chart();
-      if ((e.key === 'r' || e.key === 'R') && island.reading && st.read) reading();
+      if ((e.key === 'r' || e.key === 'R') && ((island.reading && st.read) || (areaReading() && areaRead()))) reading();
     }
     if (e.key === 'Escape' && !$('#panel').hidden && $('#sheet [data-close]')) $('#sheet [data-close]').click();
     if ((e.key === ' ' || e.key === 'Enter') && !$('#talk').hidden && document.activeElement !== $('#talkNext')) { e.preventDefault(); $('#talkNext').click(); }
