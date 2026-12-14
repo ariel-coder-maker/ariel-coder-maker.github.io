@@ -172,7 +172,7 @@ window.VOYAGE_CATALOGUE = {
       islands: [
         { id: 'L01', lessons: '1–2',  name: 'Codon Coast',        map: 'harbour', theme: 'reef', status: 'planned', idea: 'DNA structure, transcription and translation: forge a protein codon by codon' },
         { id: 'L03', lessons: '3–5',  name: 'Mendel’s Garden',    map: 'atoll', theme: 'jungle',   status: 'planned', idea: 'Mitosis, meiosis, inheritance, mutation' },
-        { id: 'L06', lessons: '6–7',  name: 'Glowstone Isle',     map: 'glowstone', theme: 'sea', status: 'draft', idea: 'Lesson 6 review (alpha, beta, gamma, Geiger–Müller absorber tests, half-life) charges three ray stands; the ray cannon blasts the observatory door; inside, lesson 7 (AU, light year, red-shift, Big Bang)' },
+        { id: 'L06', lessons: '6–7',  name: 'Glowstone Isle',     map: 'glowstone', theme: 'sea', status: 'live', idea: 'Lesson 6 review (decay, half-life tunnel, alpha, beta, gamma Geiger–Müller stands, the Glow King) charges the ray cannon that blasts the observatory door; inside, lesson 7 (AU, light year, EM spectrum, red-shift, Big Bang). Worksheet stops Q3–Q7' },
         { id: 'L08', lessons: '8–9',  name: 'Starfall Point',     map: 'reef', theme: 'sky',    status: 'planned', idea: 'The Solar System, gravity, the life of a star, Earth’s spheres and cycles' },
         { id: 'L10', lessons: '10–12', name: 'Smelter Isle',      map: 'cove', theme: 'sea',    status: 'planned', idea: 'Metal extraction, rates of reaction, collision theory' },
         { id: 'R',   lessons: '17–18', name: 'Starfall Observatory', map: 'harbour', theme: 'sky', status: 'planned', idea: 'Review isle' }
