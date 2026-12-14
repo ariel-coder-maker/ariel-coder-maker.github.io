@@ -201,6 +201,12 @@ window.VoyageArt = (function () {
       x.fillStyle = '#26305e'; x.beginPath(); x.arc(cx, oy + 8 + bob, 5.6, Math.PI, 0); x.closePath(); x.fill(); x.stroke();   // fringe
       x.fillStyle = '#b98cf0'; x.beginPath(); x.arc(cx + 5, oy + 4 + bob, 2, 0, 7); x.fill(); x.stroke();
       if (dir !== 'up') { x.fillStyle = INK; x.fillRect(cx - 3, oy + 9 + bob, 1.6, 1.6); x.fillRect(cx + 1.4, oy + 9 + bob, 1.6, 1.6); x.fillStyle = '#ff8fa3'; x.fillRect(cx - 1, oy + 12 + bob, 2, 1); }
+    } else if (kind === 'nucling') {   // radioactive decay: a glowing nucleus (protons red, neutrons grey), an alpha, beta and gamma orbiting it
+      var spin = frame * 2.1;
+      x.fillStyle = 'rgba(120,255,140,.28)'; x.beginPath(); x.arc(cx, oy + 17 + bob, 14, 0, 7); x.fill();
+      [[-4, 14, '#ff6f61'], [4, 13, '#b3b1c8'], [-2, 21, '#b3b1c8'], [5, 21, '#ff6f61'], [0, 17, '#ff6f61']].forEach(function (n) { x.fillStyle = n[2]; x.beginPath(); x.arc(cx + n[0], oy + n[1] + bob, 4.5, 0, 7); x.fill(); x.stroke(); });
+      [['#ff6f61', 0], ['#5aa9ff', 2.1], ['#ffd35c', 4.2]].forEach(function (o) { x.fillStyle = o[0]; x.beginPath(); x.arc(cx + Math.cos(spin + o[1]) * 13, oy + 17 + bob + Math.sin(spin + o[1]) * 6, 2, 0, 7); x.fill(); });
+      if (dir !== 'up') { eye(cx - 3, oy + 15 + bob, 2.1); eye(cx + 3, oy + 15 + bob, 2.1); }
     } else if (kind === 'gogglet') {   // safety: a round lab buddy in oversized goggles
       x.fillStyle = '#ffd35c'; x.beginPath(); x.arc(cx, oy + 19 + bob, 10, 0, 7); x.fill(); x.stroke();
       x.fillStyle = '#ff8a3d'; x.fillRect(cx - 11, oy + 12 + bob, 22, 3);
@@ -271,7 +277,7 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup', 'gogglet', 'enzymite', 'glowmote', 'rustling', 'taxbug', 'bondling', 'boing', 'mermaid'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup', 'gogglet', 'enzymite', 'glowmote', 'rustling', 'taxbug', 'bondling', 'boing', 'mermaid', 'nucling'];
   /* ---------- island themes ----------
      island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
      jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)
@@ -380,7 +386,9 @@ window.VoyageArt = (function () {
     lantern:  { w: 1, h: 1, block: [] },
     head:     { w: 7, h: 6, block: 'all' },   // the Gut Tower: a giant head, mouth door at [3, 5] of the prop
     microscope: { w: 2, h: 3, block: 'all' },
-    nucleus:  { w: 10, h: 8, block: 'all' }   // inside the cell: the nucleus, over the Y/W block in maps/cell.js
+    nucleus:  { w: 10, h: 8, block: 'all' },   // inside the cell: the nucleus, over the Y/W block in maps/cell.js
+    observatory: { w: 5, h: 5, block: 'all' },   // Glowstone Isle: a domed observatory, telescope out of the slit; its door sits at [2, 4] of the prop
+    bigscope: { w: 3, h: 3, block: 'all' }       // inside the observatory: the big telescope on its mount
   };
   function prop(kind) {
     var P = PROPS[kind], c = cv(P.w * T, P.h * T), x = c.getContext('2d'), W = P.w * T, H = P.h * T;
@@ -506,6 +514,30 @@ window.VoyageArt = (function () {
         x.save(); x.translate(26, 30); x.rotate(-0.35); rr(x, '#eef1f8', -6, -26, 14, 44, 4); x.stroke(); rr(x, '#3a3550', -4, -32, 10, 8, 2); x.stroke(); rr(x, '#ffc845', -3, 16, 8, 8, 2); x.stroke(); x.restore();
         blob(20, 48, 6, 'rgba(111,208,216,.6)');
         break;
+      case 'observatory': {   // stone drum, white dome with an open slit, the telescope poking out; dark arch for the door at the bottom middle
+        shadow(W / 2, H - 4, W / 2 - 6, 7);
+        rr(x, '#b9b6c9', 10, 74, W - 20, H - 78, 3); x.stroke();
+        x.strokeStyle = '#8c8aa3'; x.lineWidth = 1.5; for (var sr = 0; sr < 5; sr++) { x.beginPath(); x.moveTo(11, 86 + sr * 14); x.lineTo(W - 11, 86 + sr * 14); x.stroke(); }
+        for (var sc2 = 0; sc2 < 5; sc2++) for (var sr2 = 0; sr2 < 5; sr2++) { var bx = 22 + sc2 * 26 + (sr2 % 2) * 13; x.beginPath(); x.moveTo(bx, 74 + sr2 * 14 + 12); x.lineTo(bx, 74 + sr2 * 14 + 26); x.stroke(); }
+        x.strokeStyle = INK; x.lineWidth = 2;
+        x.fillStyle = '#eef1f8'; x.beginPath(); x.moveTo(4, 78); x.arc(W / 2, 78, W / 2 - 4, Math.PI, 0); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = '#d7dbe6'; x.beginPath(); x.moveTo(W / 2 + 10, 78); x.arc(W / 2, 78, W / 2 - 4, -0.05, -Math.PI / 2 + 0.2, true); x.lineTo(W / 2 + 10, 78); x.fill();
+        x.fillStyle = '#1a1630'; x.beginPath(); x.moveTo(W / 2 - 9, 78); x.lineTo(W / 2 - 7, 8); x.lineTo(W / 2 + 7, 8); x.lineTo(W / 2 + 9, 78); x.closePath(); x.fill(); x.stroke();   // the slit
+        x.fillStyle = '#ffe9a8'; [[W / 2 - 3, 24], [W / 2 + 2, 46], [W / 2 - 2, 64]].forEach(function (d) { x.fillRect(d[0], d[1], 2, 2); });
+        x.save(); x.translate(W / 2, 46); x.rotate(-0.7); rr(x, '#3a3550', -6, -46, 12, 50, 3); x.stroke(); rr(x, '#ffc845', -7, -50, 14, 7, 2); x.stroke(); x.restore();
+        x.fillStyle = '#c4473c'; x.fillRect(6, 74, W - 12, 6); x.strokeRect(6, 74, W - 12, 6);
+        x.fillStyle = '#1a1630'; x.beginPath(); x.moveTo(64, H); x.lineTo(64, H - 26); x.quadraticCurveTo(80, H - 42, 96, H - 26); x.lineTo(96, H); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = '#f6eedd'; x.font = 'bold 9px sans-serif'; x.textAlign = 'center'; x.fillText('SKYGLASS OBSERVATORY', W / 2, 96); x.textAlign = 'left';
+        break;
+      }
+      case 'bigscope': {   // a big refracting telescope on a tripod mount, pointing up at the slit
+        shadow(W / 2, H - 6, 34, 6);
+        x.strokeStyle = '#3a3550'; x.lineWidth = 5; x.beginPath(); x.moveTo(W / 2, 58); x.lineTo(22, H - 6); x.moveTo(W / 2, 58); x.lineTo(W - 22, H - 6); x.moveTo(W / 2, 58); x.lineTo(W / 2, H - 4); x.stroke(); x.lineWidth = 2; x.strokeStyle = INK;
+        blob(W / 2, 58, 7, '#8c8aa3'); x.stroke();
+        x.save(); x.translate(W / 2, 54); x.rotate(-0.75); rr(x, '#eef1f8', -9, -52, 18, 70, 4); x.stroke(); rr(x, '#ffc845', -10, -56, 20, 8, 2); x.stroke(); rr(x, '#3a3550', -4, 16, 8, 10, 2); x.stroke(); x.fillStyle = '#c4473c'; x.fillRect(-9, -20, 18, 5); x.restore();
+        x.fillStyle = 'rgba(160,200,255,.6)'; x.beginPath(); x.arc(W - 14, 10, 4, 0, 7); x.fill();
+        break;
+      }
       case 'lantern':
         x.fillStyle = '#5a3820'; x.fillRect(15, 0, 2, 8); rr(x, '#ff6f61', 9, 8, 14, 14, 6); x.stroke(); x.fillStyle = 'rgba(255,200,69,.4)'; x.beginPath(); x.arc(16, 15, 13, 0, 7); x.fill(); break;
     }
@@ -595,6 +627,36 @@ window.VoyageArt = (function () {
       for (var aw = 0; aw < 6; aw++) { x.fillStyle = aw % 2 ? '#f6eedd' : '#3aa5c4'; x.fillRect(2 + aw * 4.7, 5, 4.7, 7); }
       x.strokeRect(2, 5, 28, 7);
       x.fillStyle = done ? '#9ff5ff' : '#5ff2e0'; x.beginPath(); x.moveTo(16, 14); x.lineTo(20, 17); x.lineTo(16, 20); x.lineTo(12, 17); x.closePath(); x.fill(); x.stroke();
+    } else if (name === 'standa' || name === 'standb' || name === 'standg') {   // Glowstone Isle ray stands: a stone pedestal, a radioactive core on top; frame 1 = the core charged and glowing
+      var rc = { standa: ['#ff6f61', 'α'], standb: ['#5aa9ff', 'β'], standg: ['#ffd35c', 'γ'] }[name];
+      x.fillStyle = '#8c8aa3'; x.beginPath(); x.moveTo(9, 31); x.lineTo(11, 17); x.lineTo(21, 17); x.lineTo(23, 31); x.closePath(); x.fill(); x.stroke();
+      rr(x, '#b3b1c8', 7, 14, 18, 4, 1); x.stroke();
+      if (done) { x.fillStyle = rc[0]; x.globalAlpha = 0.35; x.beginPath(); x.arc(16, 9, 10, 0, 7); x.fill(); x.globalAlpha = 1; }
+      x.fillStyle = done ? rc[0] : '#5d5670'; x.beginPath(); x.moveTo(16, 1); x.lineTo(22, 8); x.lineTo(16, 14); x.lineTo(10, 8); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = done ? '#fff' : '#b3b1c8'; x.font = 'bold 8px sans-serif'; x.textAlign = 'center'; x.fillText(rc[1], 16, 27); x.textAlign = 'left';
+    } else if (name === 'raygun') {   // the ray cannon: three barrels on a swivel stand, one per ray; frame 1 = all three lit
+      x.fillStyle = '#5a3820'; x.fillRect(14, 20, 4, 10); rr(x, '#3a3550', 8, 27, 16, 4, 1); x.stroke();
+      rr(x, '#8c8aa3', 6, 9, 20, 13, 3); x.stroke();
+      [['#ff6f61', 4], ['#5aa9ff', 10], ['#ffd35c', 16]].forEach(function (b2, k2) { rr(x, done ? b2[0] : '#5d5670', 10 + k2 * 5, 1, 4, 10, 1); x.stroke(); });
+      x.fillStyle = '#ffc845'; x.beginPath(); x.arc(16, 15, 3, 0, 7); x.fill(); x.stroke();
+    } else if (name === 'telescope') {   // a small brass telescope on a stand
+      x.strokeStyle = '#5a3820'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(16, 17); x.lineTo(9, 31); x.moveTo(16, 17); x.lineTo(23, 31); x.moveTo(16, 17); x.lineTo(16, 31); x.stroke(); x.lineWidth = 1.5; x.strokeStyle = INK;
+      x.save(); x.translate(16, 15); x.rotate(-0.6); rr(x, done ? '#ffc845' : '#d9a441', -4, -13, 8, 20, 2); x.stroke(); rr(x, '#3a3550', -5, -15, 10, 4, 1); x.stroke(); x.restore();
+      if (done) { x.fillStyle = '#fff6d0'; x.fillRect(25, 3, 2, 2); x.fillRect(4, 6, 2, 2); }
+    } else if (name === 'starchart') {   // a star chart on an easel
+      x.fillStyle = '#7a4e2d'; x.fillRect(7, 18, 3, 13); x.fillRect(22, 18, 3, 13); rr(x, '#1a2a5a', 4, 3, 24, 18, 2); x.stroke();
+      x.fillStyle = '#fff6d0'; [[8, 7], [13, 12], [19, 8], [23, 15], [10, 16]].forEach(function (d) { x.fillRect(d[0], d[1], 2, 2); });
+      x.strokeStyle = 'rgba(255,246,208,.6)'; x.lineWidth = 1; x.beginPath(); x.moveTo(9, 8); x.lineTo(14, 13); x.lineTo(20, 9); x.lineTo(24, 16); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5;
+      if (done) { x.fillStyle = '#ffc845'; x.fillRect(21, 4, 6, 4); }
+    } else if (name === 'sealdoor') {   // the observatory door, sealed by three crystal locks; frame 1 = blasted open, rubble at the sides
+      if (!done) {
+        rr(x, '#6e6a84', 3, 2, 26, 30, 3); x.stroke(); x.fillStyle = '#5d5670'; x.fillRect(5, 10, 22, 2); x.fillRect(5, 20, 22, 2);
+        [['#ff6f61', 9, 7], ['#5aa9ff', 16, 15], ['#ffd35c', 23, 24]].forEach(function (k3) { x.fillStyle = k3[0]; x.beginPath(); x.moveTo(k3[1], k3[2] - 4); x.lineTo(k3[1] + 3.5, k3[2]); x.lineTo(k3[1], k3[2] + 4); x.lineTo(k3[1] - 3.5, k3[2]); x.closePath(); x.fill(); x.stroke(); });
+      } else {
+        x.clearRect(0, 0, T, T); x.fillStyle = '#1a1630'; x.beginPath(); x.moveTo(5, 32); x.lineTo(5, 12); x.quadraticCurveTo(16, 0, 27, 12); x.lineTo(27, 32); x.closePath(); x.fill();
+        x.fillStyle = 'rgba(255,240,190,.55)'; x.fillRect(10, 14, 12, 18);
+        x.fillStyle = '#6e6a84'; [[0, 26, 7, 6], [25, 24, 7, 8], [3, 18, 4, 5], [27, 16, 4, 5]].forEach(function (r4) { x.fillRect(r4[0], r4[1], r4[2], r4[3]); x.strokeRect(r4[0], r4[1], r4[2], r4[3]); });
+      }
     } else if (name === 'whirlpool') {   // a whirlpool you can dive into on a water crewmate; frame 1 = swirling faster (brighter)
       x.clearRect(0, 0, T, T);
       x.fillStyle = done ? '#1a6fa0' : '#0d3b66'; x.beginPath(); x.ellipse(16, 17, 14, 12, 0, 0, 7); x.fill();

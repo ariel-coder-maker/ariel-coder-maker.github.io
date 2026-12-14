@@ -13,6 +13,7 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
 | `index.html?course=MYP1_T1` | Another course file from `courses/` |
 | `…&quick=1&unlock=all` | Teacher testing: timers wait 3 seconds, every island open |
 | `index.html?course=MYP2_T2&island=L04` | Lesson 4 islands: Shrink Lab for MYP 2 (`MYP2_T2`) and MYP 5 (`MYP5_T2`), Gut Tower (`MYP3_T2`), Key Jungle (`MYP4_T2`). On the site: `/tides/shrink-lab-2/`, `/tides/shrink-lab-5/`, `/tides/gut-tower/`, `/tides/key-jungle/` |
+| `index.html?course=MYP5_T2&island=L06` | Glowstone Isle, MYP 5 lessons 6–7: lesson 6 review outside, lesson 7 inside the observatory. On the site: `/tides/glowstone-isle/` |
 | `teacher.html` | Paste the class's result codes: stars, typed answers, feedback, CSV. Also makes new gate codes |
 
 ## How it plays
@@ -102,3 +103,16 @@ A win gives back 20% health; a spark potion heals 30%.
 (`pow`, `pierce`, `twice`, `solo`, `store`, `drain`, `heal`). Each species lists what it learns and when, in
 `learns: [[id, level], ...]`; it starts with one attack and unlocks the rest as it levels. It knows at most 4 at a time (`known`); a new one with all 4 slots full waits in `pending` until the player picks an attack to forget, or skips it. To give a new creature
 its moves, add any new attacks to `ATTACKS` first, then list their ids in the species' `learns`.
+
+## Two-lesson islands, ray stands and the ray cannon (Glowstone Isle, Dec 2026)
+
+- **A reading per area:** a room or the dungeon can carry its own `reading` (same shape as the island's). The crewmate
+  with `briefing: true` in that area hands it over; until it's read, that area's monsters, missions and stops say
+  "talk to them first". Use it when one island covers two lessons: the island reading reviews the first lesson outside,
+  the room reading teaches the second one inside. It counts as a task for the boss and reopens with R.
+- **`raystand` mission:** a Geiger–Müller absorber test (`ray`, `counts` per absorber in counts per minute, background
+  included) the student must run with every absorber, then the questions in `qs`, one after another. `makes` the core.
+- **`rays` mission:** the ray cannon. `rays` lists each ray's ionising rank (`ion`), range in air (`range`, cm) and what
+  stops it (`stoppedBy`); `targets` lists each lock's distance (`cm`) and `shield`. A lock shatters only when it's hit by
+  the most ionising ray that can reach it; wrong picks say why and cost a heart. `breaks: 'door id'` blows that door
+  open on the map afterwards (look `sealdoor` shows it open once you have the door's `needs` item).
