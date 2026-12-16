@@ -1908,7 +1908,7 @@
   }
   var HAB_RATE = { grass: 0.12, sand: 0.035, water: 0.07, cave: 0.04 };
   var HAB_NAME = { grass: 'the tall grass', sand: 'the sand', water: 'the waves', cave: 'the dark' };
-  function gradeOf() { var m = /MYP(\d)/.exec(V.id || ''); return m ? +m[1] : 3; }
+  function gradeOf() { if (V.grade) return +V.grade; var m = /MYP(\d)/i.exec(V.id || ''); return m ? +m[1] : 3; }   // course ids are lower case (myp2-t2)
   function wildOn(area) {
     area = area || here();
     return params.get('wild') !== 'off' && V.wild !== false && island && island.wild !== false && area.wild !== false && !!SAVE.pal && !needFizz() && !(island.reading && !st.read) && areaRead();
@@ -2201,6 +2201,7 @@
         fbList('Your summary', A) + fbList('Your APA reference', B) +
         (pass ? '<p class="muted small">Your teacher can read this summary and source.</p>' : '');
       say(pass ? 'Research checked. All correct.' : 'Research checked. Some lines need fixing.');
+      $('#rfb').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     };
   }
 
