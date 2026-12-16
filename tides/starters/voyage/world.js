@@ -198,7 +198,12 @@
     nucling: { type: 'Strength', kind: 'nucling', forms: ['Nucling', 'Isotopion', 'Half-Life Regent'],
       blurb: 'An unstable nucleus. Nobody can say when it will decay, but a crowd of them keeps perfect time.',
       base: { hp: 12, str: 5, def: 2, spd: 3, eva: 2 }, grow: { hp: 1, str: 0.7, def: 0.3, spd: 0.45, eva: 0.2 },
-      learns: [['alpha_burst', 1], ['beta_volley', 5], ['gamma_lance', 10], ['ion_beam', 16], ['exothermic_burst', 24], ['superconductor', 32]] }
+      learns: [['alpha_burst', 1], ['beta_volley', 5], ['gamma_lance', 10], ['ion_beam', 16], ['exothermic_burst', 24], ['superconductor', 32]] },
+    // Forensic Point, MYP 2 lesson 6 (16 Dec 2026): a little DNA double helix in a detective's cap
+    helixel: { type: 'Defense', elem: 'mind', kind: 'helixel', forms: ['Helixel', 'Genelock', 'Codex Sovereign'],
+      blurb: 'A coil of DNA with a detective’s cap. No two Helixels have the same band pattern, except twins.',
+      base: { hp: 14, str: 3, def: 4, spd: 3, eva: 2 }, grow: { hp: 1.05, str: 0.45, def: 0.6, spd: 0.4, eva: 0.2 },
+      learns: [['enzyme_bite', 1], ['ion_beam', 5], ['catalyst_boost', 10], ['refraction_ray', 16], ['osmosis_drain', 24], ['superconductor', 32]] }
   };
   /* ---------- the attack library (Dillon, 8 Dec 2026) ----------
      Every attack any creature can learn. A species lists the ones it learns and the level each unlocks (learns:
@@ -577,6 +582,8 @@
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
+      // stations an island brings with its own art file (art_forensic.js: ART.EXTRA_STATIONS), Forensic Point 16 Dec 2026
+      (ART.EXTRA_STATIONS || []).forEach(function (k) { if (tex.exists('st-' + k)) return; var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T); });
       if (!tex.exists('loot')) { var lt = tex.addCanvas('loot', ART.loot()); lt.add(0, 0, 0, 0, T, T); lt.add(1, 0, T, 0, T, T); lt.add(2, 0, T * 2, 0, T, T); }
 
       var data = [];
@@ -1778,6 +1785,7 @@
     if (m.kind === 'key') return keyMission(n, m);
     if (m.kind === 'raystand') return rayStand(n, m);
     if (m.kind === 'rays') return rayCannon(n, m);
+    if (m.kind === 'evidence') return evidenceMission(n, m);
     return assemble(n, m);
   }
 
@@ -2232,6 +2240,41 @@
       });
     }
     draw();
+  }
+
+  /* evidence (Forensic Point, 16 Dec 2026): look at the evidence, then answer its questions one by one.
+     m.gel = { rows: 8, lanes: [{ label, bands: [row numbers, 1 = largest piece] }] } draws a DNA gel (wells at the
+     negative end, small pieces furthest down); m.table = { head, rows } shows a table; both stay on screen for
+     every question. m.qs = [{ q, c, a, hint }]. Works with neither, as a plain run of case questions. */
+  function gelSvg(g) {
+    var L = g.lanes, rows = g.rows || 8, lw = 64, gap = 14, left = 76, top = 34, rh = 22, W = left + L.length * (lw + gap) + 10, H = top + rows * rh + 30;
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:' + W + 'px;display:block;margin:6px auto" role="img" aria-label="DNA gel: ' + esc(L.map(function (l) { return l.label + ' bands ' + l.bands.join(', '); }).join('; ')) + '">';
+    o += '<rect x="' + (left - 8) + '" y="' + (top - 14) + '" width="' + (W - left) + '" height="' + (rows * rh + 24) + '" rx="8" fill="#1d2b4f" stroke="#1a1630" stroke-width="2"/>';
+    o += '<text x="' + (left - 14) + '" y="' + (top - 2) + '" font-size="13" font-weight="bold" fill="#ff6f61" text-anchor="end">−</text><text x="' + (left - 14) + '" y="' + (top + rows * rh + 4) + '" font-size="13" font-weight="bold" fill="#5aa9ff" text-anchor="end">+</text>';
+    for (var r = 1; r <= rows; r++) o += '<text x="' + (left - 26) + '" y="' + (top + (r - 1) * rh + 15) + '" font-size="10" fill="#6b6788" text-anchor="end">' + r + (r === 1 ? ' big' : r === rows ? ' small' : '') + '</text>';
+    L.forEach(function (l, i) {
+      var x = left + i * (lw + gap);
+      o += '<rect x="' + (x + 6) + '" y="' + (top - 10) + '" width="' + (lw - 12) + '" height="6" fill="#0b1226"/>';
+      l.bands.forEach(function (b) { o += '<rect x="' + (x + 4) + '" y="' + (top + (b - 1) * rh + 5) + '" width="' + (lw - 8) + '" height="9" rx="3" fill="' + (l.col || (i ? '#7fe0f0' : '#ffd35c')) + '"/>'; });
+      o += '<text x="' + (x + lw / 2) + '" y="' + (H - 4) + '" font-size="11" font-weight="bold" fill="currentColor" text-anchor="middle">' + esc(l.label) + '</text>';
+    });
+    return o + '</svg>';
+  }
+  function evidenceMission(n, m) {
+    var show = function () { return (m.gel ? gelSvg(m.gel) : '') + (m.table ? tableHtml(m.table) : ''); };
+    open('<span class="tag">Mission · ' + esc(m.topic || 'evidence') + '</span><h2>' + esc(m.title) + '</h2>' +
+      '<p class="q-text">' + esc(m.prompt) + '</p>' + show() + (m.note ? '<p class="muted small">' + esc(m.note) + '</p>' : '') +
+      '<div class="row"><button class="btn" id="evGo">' + esc(m.go || 'I’ve looked: questions') + '</button><button class="btn ghost" id="ok" data-close>Later</button></div>');
+    $('#ok').onclick = close;
+    $('#evGo').onclick = function () { ask(0); };
+    function ask(i) {
+      var Q = m.qs[i]; if (!Q) return missionDone(n);
+      Q.topic = Q.topic || m.topic;
+      open('<span class="tag">Mission · question ' + (i + 1) + ' of ' + m.qs.length + '</span><h2>' + esc(m.title) + '</h2>' + show() +
+        '<p class="q-text">' + esc(Q.q) + '</p>' + choicesHtml(Q.c) + '<div id="nudge"></div><div class="row"><button class="btn ghost" id="ok" data-close>Later</button></div>');
+      $('#ok').onclick = close;
+      wireChoices(Q, m.crew, function () { if (Q.fact) $('#nudge').innerHTML = '<p class="good">' + esc(Q.fact) + '</p>'; setTimeout(function () { ask(i + 1); }, calm ? 300 : Q.fact ? 1800 : 700); });
+    }
   }
 
   /* forge: build an ionic compound atom by atom from the elements you've found. The charges have to cancel.
