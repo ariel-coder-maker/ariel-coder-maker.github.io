@@ -24,7 +24,7 @@ experience: a lesson, or a homework. Open `index.html` in a browser. No internet
   `minSeconds` (2 minutes on Rust Harbour) and the countdown resumes if the page is closed. Until it's read, stones,
   stations and monsters say "I can't read this yet". Reopen it any time with R or from the quest log.
 - **Markers:** gold **!** = something to do, ✎ = a logbook stone not done yet, ? = crew you haven't talked to, ♥ = the fizz.
-- **Collect:** sea glass (coins) and glowing orbs (mission pieces and elements) by walking over them.
+- **Collect:** glowing orbs (mission pieces and elements) by walking over them. Sea glass comes from battles, chests and research tasks; spark potions from the Tide Mart (loose glass and potion orbs on the ground were removed 16 Dec 2026; `island.pickups: true` brings them back).
 - **Missions:** `assemble` puts pieces in slots (ordered or not) then asks a follow-up; `forge` builds ionic compounds
   atom by atom (the charges must cancel; everything forged goes in the backpack); `spring` is a Hooke's law puzzle;
   `punnett` fills in a Punnett grid by tapping boxes (`p1`, `p2`, `given` boxes as a worked example, or `gametes: true` to fill

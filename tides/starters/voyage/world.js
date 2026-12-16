@@ -656,8 +656,13 @@
         if (!calm) scene.tweens.add({ targets: bits, y: '-=3', duration: 700 + Math.random() * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         loot[key] = { at: at, bits: bits };
       }
-      area.glass.forEach(function (g, i) { drop(W + ':g' + i, g, 0); });
-      area.potions.forEach(function (h, i) { drop(W + ':h' + i, h, 2); });
+      /* Dillon, 16 Dec 2026: no more loose sea glass or ♥ potion orbs on the ground. Glass now comes from battles
+         (wild and lesson monsters), chests and research tasks; potions from the Tide Mart. island.pickups: true
+         (or V.pickups) brings them back for one island or course. */
+      if (island.pickups || V.pickups) {
+        area.glass.forEach(function (g, i) { drop(W + ':g' + i, g, 0); });
+        area.potions.forEach(function (h, i) { drop(W + ':h' + i, h, 2); });
+      }
       area.pieces.forEach(function (p, i) { if (p.at) drop(W + ':p' + i, p.at, 1, p.label); });   // pieces with no place are carried by a monster (fog drops)
 
       // characters: you, the crew, stations, stones, doors, fog
@@ -1360,7 +1365,7 @@
     return '<span class="hp' + (f <= 0.34 ? ' low' : f <= 0.67 ? ' mid' : '') + '"><span class="bar"><i style="width:' + Math.round(f * 100) + '%"></i></span><b>' + Math.max(0, v) + '/' + max + '</b></span>';
   }
   function drink() {
-    if (!st.potions) return 'No spark potions. Look for the glowing ♥ orbs.';
+    if (!st.potions) return 'No spark potions. Buy them at the Tide Mart ◆.';
     var F = fighter(), mx = statsOf(F).hp;
     if (SAVE.pal && hpOf(F) < mx) { var heal = Math.max(1, Math.round(mx * 0.3)); setHp(F, Math.min(mx, hpOf(F) + heal)); st.potions--; sfx('heal'); hud(); return monName(F) + ' drinks the spark potion: +' + heal + ' health.'; }
     if (st.hearts < (V.hearts || 3)) { st.hearts++; st.potions--; sfx('heal'); hud(); return 'You drink the spark potion. One heart back.'; }
