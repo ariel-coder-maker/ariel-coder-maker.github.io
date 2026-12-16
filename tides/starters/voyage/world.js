@@ -292,7 +292,7 @@
   function statsOf(id) {
     var m = mon(id), S = SPECIES[m.sp] || SPECIES.fizz, L = lvlOf(m.xp), boost = Math.pow(1.15, m.form || 0), o = { lvl: L };
     STATS.forEach(function (k) { o[k] = Math.floor((S.base[k] + S.grow[k] * (L - 1)) * boost); });
-    o.eva = Math.min(25, o.eva); return o;
+    o.eva = Math.min(25, o.eva); heldBoost(m, o); return o;
   }
   /* the crew: Fizz plus every ✊ challenge crewmate won. PROF.active = who fights. Each has its own health this island. */
   function spOf(id) { return SPECIES[mon(id).sp] || SPECIES.fizz; }
@@ -368,6 +368,13 @@
     // the character: keep whichever copy is further along
     if (Pr && Pr.crew) Object.keys(Pr.crew).forEach(function (id) { var a = Pr.crew[id]; if (!PROF.crew[id] || (a.xp || 0) > PROF.crew[id].xp) PROF.crew[id] = a; });
     if (Pr && Pr.pal) PROF.pal = true;
+    if (Pr) {   // RPG v3: items, looks and the wild log
+      Object.keys(Pr.inv || {}).forEach(function (k) { PROF.inv[k] = Math.max(PROF.inv[k] || 0, Pr.inv[k]); });
+      (Pr.ward || []).forEach(function (k) { if (PROF.ward.indexOf(k) < 0) PROF.ward.push(k); });
+      Object.keys(Pr.look || {}).forEach(function (k) { if (!PROF.look[k]) PROF.look[k] = Pr.look[k]; });
+      Object.keys(Pr.dex || {}).forEach(function (k) { PROF.dex[k] = Math.max(PROF.dex[k] || 0, Pr.dex[k]); });
+      Object.keys(Pr.wq || {}).forEach(function (k) { PROF.wq[k] = 1; });
+    }
     SAVE.fxp = Math.max(SAVE.fxp || 0, mon('fizz').xp);
     persist();
   }
@@ -569,6 +576,12 @@
         (area.stamp || []).forEach(function (sp0) { sp0.rows.forEach(function (line, dy) { var rw = rowsN[sp0.at[1] + dy]; if (rw) line.split('').forEach(function (ch, dx) { if (ch !== ' ' && sp0.at[0] + dx < MAP.width) rw[sp0.at[0] + dx] = ch; }); }); });
         MAP.rows = rowsN.map(function (r) { return r.join(''); });
       }
+      MAP = growGrass(MAP, area, W);   // RPG v3: a few tall-grass patches where wild monsters live
+      if (area.shuffleFog) {   // RPG v3: the monsters swap places each visit, so their cards aren't found in order
+        area._ats = area._ats || area.fog.map(function (f) { return f.at; });
+        var mix = shuffle(area._ats); area.fog.forEach(function (f, i) { f.at = mix[i]; });
+      }
+      st.steps = 0; st.wildCalm = 6;
       st.cool = {};   // character ids (fog0, d1…) are reused in each area, so cooldowns from the last area don't carry over
       var tex = this.textures;
       var theme = params.get('theme') || area.theme || island.theme || 'sea', TH = ART.THEMES[theme] || ART.THEMES.sea;   // island.theme: sea, reef, sky, jungle
@@ -609,6 +622,18 @@
         cells.forEach(function (c) { var t = layer.getTileAt(pr.at[0] + c[0], pr.at[1] + c[1]); if (t) t.properties = { ge_collide: true }; });
       });
       var walkable = function (x, y) { var t = layer.getTileAt(x, y); return !!t && !t.properties.ge_collide; };
+      // RPG v3: tall grass (g tiles) gets thick blades drawn over it, so students can see where wild monsters hide
+      if (!MAP.indoor) {
+        if (!tex.exists('tallgrass')) {
+          var tg = document.createElement('canvas'); tg.width = tg.height = T; var tx0 = tg.getContext('2d');
+          [[3, '#2f7d43'], [9, '#3a9150'], [15, '#2f7d43'], [21, '#3a9150'], [27, '#2f7d43'], [6, '#4aa862'], [18, '#4aa862'], [24, '#4aa862'], [12, '#4aa862']].forEach(function (bl, n) {
+            var x0 = bl[0], base = n < 5 ? 31 : 20, h = n < 5 ? 15 : 13;
+            tx0.fillStyle = bl[1]; tx0.beginPath(); tx0.moveTo(x0 - 3, base); tx0.quadraticCurveTo(x0 - 1, base - h * 0.6, x0 + 1, base - h); tx0.quadraticCurveTo(x0 + 2, base - h * 0.5, x0 + 3, base); tx0.closePath(); tx0.fill();
+          });
+          tex.addCanvas('tallgrass', tg);
+        }
+        layer.forEachTile(function (t) { if (t.index === 22) scene.add.image(t.x * T, t.y * T, 'tallgrass').setOrigin(0).setDepth(0.4); });
+      }
 
       // loot lies on the ground, under everyone's feet
       var loot = this.loot = {};
@@ -693,7 +718,8 @@
         if (scene.stationAt) { add('cure', 'st-heal', scene.stationAt[0], 'down', 1, true); add('kshop', 'st-shop', scene.stationAt[1], 'down', 1, true); }
       }
       if (palAt) {   // the companion walks through you, so it never traps you in a corridor
-        var ps = scene.add.sprite(0, 0, 'fizz', 1); sprites.pal = ps;
+        var pk = SAVE.pal ? kindOf(fighter()) : 'fizz'; if (!tex.exists(pk)) { var pt = tex.addCanvas(pk, ART.sheet(pk)); for (var pi = 0; pi < 12; pi++) pt.add(pi, 0, (pi % 3) * T, Math.floor(pi / 3) * T, T, T); }
+        var ps = scene.add.sprite(0, 0, pk, 1); sprites.pal = ps;   // the lead crewmate follows you (RPG v3)
         chars.push({ id: 'pal', sprite: ps, startPosition: { x: palAt[0], y: palAt[1] }, facingDirection: 'down', speed: 4.5, walkingAnimationMapping: ART.mapping, collides: { collidesWithTiles: !swim, collisionGroups: ['pal'] } });
       }
       ge.create(map, { characters: chars, numberOfDirections: 4, characterCollisionStrategy: 'BLOCK_ONE_TILE_AHEAD' });
@@ -706,7 +732,8 @@
       area.doors.forEach(function (d, i) { if (sprites['d' + i]) sprites['d' + i].setFrame((d.code && (st.done['d:' + d.id] || noCode)) || (d.needs && d.look === 'sealdoor' && has(d.needs)) ? 1 : 0); });
       area.fog.forEach(function (f, i) { if (ge.hasCharacter('fog' + i) && !f.still) ge.moveRandomly('fog' + i, calm ? 2600 : 1400, 2); });   // still: stays put (the mermaid in the water)
       if (!calm) area.fog.forEach(function (f, i) { if (sprites['fog' + i]) scene.tweens.add({ targets: sprites['fog' + i], alpha: 0.75, duration: 900, yoyo: true, repeat: -1 }); });
-      ge.positionChangeFinished().subscribe(function (e) { if (e.charId === 'hero') pickup(e.enterTile.x, e.enterTile.y); });
+      ge.positionChangeFinished().subscribe(function (e) { if (e.charId === 'hero') { pickup(e.enterTile.x, e.enterTile.y); wildStep(e.enterTile.x, e.enterTile.y); } });
+      scene.hats = {}; dressUp(scene);
       // riding: while you're on water the water crewmate shows under you and the follower hides
       scene.surf = null;
       area.doors.forEach(function (d, i) { if (d.look === 'whirlpool' && sprites['d' + i] && !calm) scene.tweens.add({ targets: sprites['d' + i], angle: 360, duration: 2200, repeat: -1 }); });
@@ -796,7 +823,7 @@
       }
       // slow laptop: if the game runs under ~35 frames a second for a while, drop the drifting fog wisps and day/night
       if (!this.lite && this.game.loop.actualFps < 35 && this.time.now > 4000) { this.slow = (this.slow || 0) + 1; if (this.slow > 120) { this.lite = LITE = true; this.wisps.forEach(function (w) { w.destroy(); }); this.wisps = []; if (this.night) { this.night.destroy(); this.night = null; } } } else if (!this.lite) this.slow = 0;
-      radar(this);
+      radar(this); hatsFollow(this);
       if (!this.surf && !this.indoor && ge && canSwim()) { var sw = swimmer(), tx2 = this.textures; if (!tx2.exists(kindOf(sw))) { var tt = tx2.addCanvas(kindOf(sw), ART.sheet(kindOf(sw))); for (var q9 = 0; q9 < 12; q9++) tt.add(q9, 0, (q9 % 3) * T, Math.floor(q9 / 3) * T, T, T); } this.surf = this.add.sprite(0, 0, kindOf(sw), 1).setVisible(false); }
       // the water crewmate is drawn in front of your legs while you're on water: you're riding it
       if (this.surf && ge && ge.hasCharacter('hero')) {
@@ -1028,6 +1055,7 @@
   function topicOf(q) { return q.topic || homeOf(q) || (st.where && st.where !== 'o' && areaOf(st.where) && areaOf(st.where).name) || island.name; }
   function tally(q, right, k) {
     if (!island || !q || !q.q) return;
+    if (q.wild) { PROF.wq[hash('w|' + q.q).slice(0, 6)] = 1; logAnswer({ topic: q.topic || 'Wild monsters', q: q.q, pick: k != null && q.c ? String(q.c[k]) : '', ok: !!right }); persist(); return; }
     logAnswer({ topic: topicOf(q), q: q.q, pick: k != null && q.c ? String(q.c[k]) : (q.pick || ''), ok: !!right });
     SAVE.acc = SAVE.acc || {}; var A = SAVE.acc[island.id] = SAVE.acc[island.id] || {}, t = topicOf(q);
     var c = A[t] = A[t] || [0, 0]; c[right ? 0 : 1]++;
@@ -1152,13 +1180,13 @@
     var max = { hp: 90, str: 30, def: 30, spd: 40, eva: 25 };
     var evo = S.forms.map(function (f, i) { return i === 0 ? '<b' + (m.form === 0 ? ' class="now"' : '') + '>' + esc(f) + '</b>' : '<span>→</span><b' + (m.form === i ? ' class="now"' : '') + '>' + (m.form >= i ? esc(f) : '???') + '</b>'; }).join(' ');
     var nextEvo = m.evo[m.form || 0];
-    return '<div class="monpro"><h3>' + esc(monName(id)) + (m.nick ? ' <small>the ' + esc(formName(id)) + '</small>' : '') + ' <small>Lv ' + L + ' · ' + esc(S.type) + ' type</small></h3><p class="muted small">' + esc(S.blurb) + '</p>' +
+    return '<div class="monpro"><h3>' + lookPic(id, 'mini') + ' ' + esc(monName(id)) + (m.nick ? ' <small>the ' + esc(formName(id)) + '</small>' : '') + ' <small>Lv ' + L + ' · ' + esc(S.type) + ' style</small> ' + elemTag(S.elem) + '</h3><p class="muted small">' + esc(S.blurb) + '</p>' +
       '<p class="muted small">' + (next ? (next - m.xp) + ' XP to level ' + (L + 1) : 'Top level') + '</p>' +
       '<div class="xpbar" role="img" aria-label="' + bar + '% of the way to the next level"><span style="width:' + bar + '%"></span></div>' +
       '<table class="stats">' + STATS.map(function (x) { var w = Math.min(100, Math.round(100 * T[x] / max[x])); return '<tr><th scope="row">' + STAT_INFO[x][0] + '</th><td class="mono">' + T[x] + (x === 'eva' ? '%' : '') + '</td><td><div class="sbar"><span style="width:' + w + '%"></span></div></td></tr>'; }).join('') + '</table>' +
       '<p><b>Strong in</b> ' + strong.join(' and ') + ' · <b>Weak in</b> ' + weak + '</p>' +
       '<p><b>Attacks</b></p><ul class="atklist">' + movesOf(id, true).map(function (x) {
-        return '<li class="' + (x.known ? '' : 'locked') + '"><span aria-hidden="true">' + (x.known ? KIND_ICON[x.a.kind] : x.open ? '–' : '🔒') + '</span> <b>' + esc(x.a.name) + '</b> ' + (x.known ? '<span class="muted small">' + esc(x.a.blurb) + '</span>' : x.open ? '<span class="muted small">not in its 4 attacks</span>' : '<span class="muted small">unlocks at level ' + x.at + '</span>') + '</li>';
+        return '<li class="' + (x.known ? '' : 'locked') + '"><span aria-hidden="true">' + (x.known ? KIND_ICON[x.a.kind] : x.open ? '–' : '🔒') + '</span> <b>' + esc(x.a.name) + '</b> <small class="melem" style="--ec:' + ELEM[x.a.elem].c + '">' + ELEM[x.a.elem].i + ' ' + ELEM[x.a.elem].n + '</small> ' + (x.known ? '<span class="muted small">' + esc(x.a.blurb) + '</span>' : x.open ? '<span class="muted small">not in its 4 attacks</span>' : '<span class="muted small">unlocks at level ' + x.at + '</span>') + '</li>';
       }).join('') + '</ul><p class="muted small">It can know 4 attacks at a time. When it learns a 5th, you choose one to forget.</p>' +
       '<p class="evo">' + evo + '</p>' +
       (nextEvo != null ? '<p class="muted small">' + (L >= nextEvo ? 'Ready to evolve!' : 'Evolves somewhere between level ' + (m.form === 0 ? '8 and 12' : m.form === 1 ? '18 and 24' : '38 and 42') + '. Battling makes it stronger.') + '</p>' : '<p class="muted small">Fully evolved.</p>') +
@@ -1172,10 +1200,22 @@
       (st.potions ? '<p><button class="btn small" id="drink">♥ Use a spark potion</button></p>' : '') +
       '<p><b>Elements and pieces found here:</b></p><div class="chips">' + (els || '<span class="muted">Nothing yet. Look for glowing orbs.</span>') + '</div>' +
       '<p><b>Things you’ve made</b> (they stay in your backpack across islands):</p><div class="chips">' + (SAVE.items.length ? SAVE.items.map(function (i) { return '<span class="chip made">' + esc(i) + '</span>'; }).join('') : '<span class="muted">Nothing yet. The forge and missions make things.</span>') + '</div>' +
-      (SAVE.pal ? crewIds().map(function (c) { return '<div class="crewcard' + (c === fighter() ? ' on' : '') + '">' + profile(c) + '<p><button class="btn small ghost renamecrew" data-c="' + c + '">✎ Name ' + esc(monName(c)) + '</button></p>' + (crewIds().length > 1 ? (c === fighter() ? '<p class="good small">Fighting now · ' + hpOf(c) + ' of ' + statsOf(c).hp + ' HP</p>' : '<button class="btn small usecrew" data-c="' + c + '">Fight with ' + esc(monName(c)) + '</button>') : '') + '</div>'; }).join('') : '') +
+      '<p><b>Items</b> <span class="muted small">(they travel with you to every island)</span></p><div class="chips">' + (Object.keys(PROF.inv).filter(function (k) { return ITEMS[k] && PROF.inv[k]; }).map(function (k) { var I = ITEMS[k]; return '<span class="chip item-chip" title="' + esc(I.blurb) + '">' + esc(itemName(k)) + ' ×' + PROF.inv[k] + (I.kind === 'use' && k !== 'smoke' ? ' <button class="btn small ghost useinv" data-it="' + k + '">Use</button>' : '') + '</span>'; }).join('') || '<span class="muted">No items yet. Monsters sometimes drop them, and the Tide Mart sells them.</span>') + '</div>' +
+      (SAVE.pal ? '<p class="row"><button class="btn small ghost" id="studioBtn">🎨 Design studio</button> <span class="muted small">Wild monsters beaten: ' + Object.keys(PROF.dex).length + ' of ' + Object.keys(WILDDEX()).length + ' kinds</span></p>' : '') +
+      (SAVE.pal ? crewIds().map(function (c) {
+        var h = heldOf(c), give = Object.keys(PROF.inv).filter(function (k) { return ITEMS[k] && ITEMS[k].kind === 'held' && PROF.inv[k]; });
+        return '<div class="crewcard' + (c === fighter() ? ' on' : '') + '">' + profile(c) +
+          '<p class="helditem"><b>Holding:</b> ' + (h ? esc(itemName(h)) + ' <span class="muted small">' + esc(ITEMS[h].blurb) + '</span> <button class="btn small ghost takeheld" data-c="' + c + '">Take it back</button>' : '<span class="muted">nothing</span>') + '</p>' +
+          (give.length ? '<p class="helditem"><label>Give ' + esc(monName(c)) + ' an item: <select class="giveheld" data-c="' + c + '"><option value="">Choose…</option>' + give.map(function (k) { return '<option value="' + k + '">' + esc(itemName(k)) + ' (×' + PROF.inv[k] + ')</option>'; }).join('') + '</select></label></p>' : '') +
+          '<p><button class="btn small ghost renamecrew" data-c="' + c + '">✎ Name ' + esc(monName(c)) + '</button></p>' + (crewIds().length > 1 ? (c === fighter() ? '<p class="good small">Leading: follows you and fights first · ' + hpOf(c) + ' of ' + statsOf(c).hp + ' HP</p>' : '<button class="btn small usecrew" data-c="' + c + '">Lead with ' + esc(monName(c)) + '</button>') : '') + '</div>';
+      }).join('') : '') +
       '<div class="row"><button class="btn" id="ok" data-close>Close</button></div>');
+    $$('.useinv').forEach(function (b) { b.onclick = function () { var r = useItem(b.dataset.it, false); bag(); toast(r || 'Not needed right now.'); }; });
+    $$('.takeheld').forEach(function (b) { b.onclick = function () { giveItem(b.dataset.c, null); bag(); }; });
+    $$('.giveheld').forEach(function (sel) { sel.onchange = function () { if (!sel.value) return; giveItem(sel.dataset.c, sel.value); toast(monName(sel.dataset.c) + ' is holding ' + ITEMS[sel.value].n + '.'); bag(); }; });
+    if ($('#studioBtn')) $('#studioBtn').onclick = function () { studio('hero', bag); };
     $('#ok').onclick = close;
-    $$('.usecrew').forEach(function (b) { b.onclick = function () { PROF.active = b.dataset.c; persist(); toast(monName(b.dataset.c) + ' will fight next.'); bag(); }; });
+    $$('.usecrew').forEach(function (b) { b.onclick = function () { setLead(b.dataset.c); toast(monName(b.dataset.c) + ' leads now: it follows you and fights first.'); bag(); }; });
     $$('.renamecrew').forEach(function (b) { b.onclick = function () { nameIt(b.dataset.c, bag); }; });
     if ($('#drink')) $('#drink').onclick = function () { var m = drink(); bag(); toast(m); };
   }
@@ -1317,8 +1357,8 @@
   function foePicSrc(foe, isBoss) { return isBoss || !foe.kind || foe.kind === 'fog' ? null : ART.portrait(foe.kind); }   // a challenge crewmate carries its kind too
   function battle(id, foe, isBoss) {
     if (st.modal) return;
-    ge.stopMovement(id); ge.stopMovement('hero'); faceTo(id);
-    var key = isBoss ? 'boss' : st.where + id.slice(3);
+    if (foe.wild) ge.stopMovement('hero'); else { ge.stopMovement(id); ge.stopMovement('hero'); faceTo(id); }
+    var key = isBoss ? 'boss' : foe.wild ? 'w:' + foe.id : st.where + id.slice(3);
     st.introd = st.introd || {};
     var lines = foeIntro(foe, isBoss);
     if (lines.length && !st.introd[key]) {
@@ -1442,7 +1482,7 @@
     };
   })();
   function foeStats(foe, isBoss, F) {
-    var me = statsOf(F || 'fizz'), f = isBoss ? 1 : [0, 0.7, 0.8, 0.9][Math.min(3, foe.tier || 1)];
+    var me = statsOf(F || 'fizz'), f = foe.lvlF || (isBoss ? 1 : [0, 0.7, 0.8, 0.9][Math.min(3, foe.tier || 1)]);
     var L = Math.max(1, Math.round(me.lvl * f)), mult = isBoss ? 0.95 : 1, o = { lvl: L };
     ['hp', 'str', 'def', 'spd', 'eva'].forEach(function (k) { o[k] = Math.floor((WILD.base[k] + WILD.grow[k] * (L - 1)) * mult); });
     var hits = foeHp(foe, isBoss);
@@ -1458,8 +1498,9 @@
     var HP = { get v() { return hpOf(F); }, set v(x) { setHp(F, x); } };
     function setF(nf) { F = nf; me = statsOf(F); MV = movesOf(F); byId = {}; MV.forEach(function (x) { byId[x.id] = x.a; }); hpOf(F); if (B) { B.move = byId[st.lastMove] ? st.lastMove : MV[0].id; B.charged = false; } }
     var B = null; setF(F);
-    var B = st.battle = { boss: !!isBoss, hp: fo.hp, max: fo.hp, queue: [foe].concat(battlePool(foe)), turn: 0, move: byId[st.lastMove] ? st.lastMove : MV[0].id, charged: false, busy: false,
-      log: (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    var B = st.battle = { boss: !!isBoss, hp: fo.hp, max: fo.hp, queue: [foe.wildQ || foe].concat(battlePool(foe)), turn: 0, move: byId[st.lastMove] ? st.lastMove : MV[0].id, charged: false, busy: false,
+      log: foe.wild ? (foe.legend ? '⚠ A challenge monster! ' : 'A wild ') + foe.name + ' (' + ELEM[foeElem(foe)].n + ' type) attacks!' : (foe.more ? 'Battle! ' + foe.name + ' attacks.' : foe.story) || (isBoss ? 'The boss rises out of the fog!' : 'A wild ' + foe.name + ' blocks your way!') };
+    var FE = foeElem(foe, isBoss), needEsc = !!(isBoss || foe.legend);
     music(true);
     var foePic = isBoss || !foe.kind || foe.kind === 'fog' ? ART.fogSvg(isBoss) : '<img alt="" src="' + ART.portrait(foe.kind) + '">';
     function bars() {
@@ -1475,20 +1516,29 @@
     function render() {
       var q = B.queue[Math.min(B.turn, B.queue.length - 1)];
       open('<div class="arena">' +
-        '<div class="side" id="foeSide">' + foePic + '<div class="who"><span class="tag">' + (isBoss ? 'Boss' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + ' · Lv ' + fo.lvl + '</span><h2>' + esc(foe.name) + '</h2>' + hpBar(B.hp, B.max) + '</div></div>' +
-        '<div class="side me' + (B.charged ? ' charged' : '') + '" id="meSide"><img alt="" class="hop" src="' + ART.portrait(kindOf(F)) + '"><div class="who"><span class="tag">Your crewmate · Lv ' + me.lvl + '</span><h2>' + esc(monName(F)) + '</h2>' + hpBar(HP.v, me.hp) + '</div></div>' +
+        '<div class="side" id="foeSide">' + foePic + '<div class="who"><span class="tag">' + (isBoss ? 'Boss' : foe.legend ? '⚠ Challenge' : foe.wild ? 'Wild' : foe.kind && foe.kind !== 'fog' ? 'Monster' : 'Fog creature') + ' · Lv ' + fo.lvl + '</span> ' + elemTag(FE) + '<h2>' + esc(foe.name) + '</h2>' + hpBar(B.hp, B.max) + '</div></div>' +
+        '<div class="side me' + (B.charged ? ' charged' : '') + '" id="meSide">' + lookPic(F, 'hop') + '<div class="who"><span class="tag">Your crewmate · Lv ' + me.lvl + '</span> ' + elemTag(spOf(F).elem) + (heldOf(F) ? ' <span class="heldtag" title="' + esc(ITEMS[heldOf(F)].blurb) + '">' + esc(itemName(heldOf(F))) + '</span>' : '') + '<h2>' + esc(monName(F)) + '</h2>' + hpBar(HP.v, me.hp) + '</div></div>' +
         '</div><p class="battle-log" id="blog" aria-live="polite">' + esc(B.log) + '</p>' +
         (crewIds().length > 1 ? '<div class="fighters" role="radiogroup" aria-label="Who fights?"><span class="muted small">Who fights?</span>' + crewIds().map(function (c) { return '<button class="fighter' + (c === F ? ' on' : '') + '" data-f="' + c + '" role="radio" aria-checked="' + (c === F) + '"><img alt="" src="' + ART.portrait(kindOf(c)) + '"> ' + esc(monName(c)) + ' <small>Lv ' + statsOf(c).lvl + ' · ' + hpOf(c) + ' HP</small></button>'; }).join('') + '</div>' : '') +
-        '<p class="muted small" style="margin:6px 0 0">Choose an attack, then answer to use it.</p>' +
+        '<p class="muted small" style="margin:6px 0 0">Choose an attack, then answer to use it. <span aria-hidden="true">▲</span> = super effective on this monster, <span aria-hidden="true">▼</span> = not very effective.</p>' +
         '<div class="moves" role="radiogroup" aria-label="Choose an attack">' + MV.concat(movesOf(F, true).filter(function (x) { return !x.open; })).slice(0, MAX_MOVES).map(function (x) {
           if (!x.open) return '<button class="move locked" disabled aria-disabled="true"><span aria-hidden="true">🔒</span> Lv ' + x.at + '</button>';
-          return '<button class="move k-' + x.a.kind + (B.move === x.id ? ' on' : '') + '" data-m="' + x.id + '" role="radio" aria-checked="' + (B.move === x.id) + '" title="' + esc(x.a.blurb) + '"><span aria-hidden="true">' + KIND_ICON[x.a.kind] + '</span> ' + esc(x.a.name) + '</button>';
+          var mE = x.a.store || x.a.heal ? 1 : eff(x.a.elem, FE);
+          return '<button class="move k-' + x.a.kind + (B.move === x.id ? ' on' : '') + '" data-m="' + x.id + '" role="radio" aria-checked="' + (B.move === x.id) + '" title="' + esc(x.a.blurb) + '"><span aria-hidden="true">' + KIND_ICON[x.a.kind] + '</span> ' + esc(x.a.name) + ' <small class="melem" style="--ec:' + ELEM[x.a.elem].c + '">' + ELEM[x.a.elem].i + (mE > 1 ? ' ▲' : mE < 1 ? ' ▼' : '') + '</small></button>';
         }).join('') + '</div><p class="muted small" id="mvhint">' + esc(byId[B.move].blurb) + '</p>' +
         '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
-        (st.potions ? '<div class="row"><button class="btn ghost small" id="bdrink">♥ Spark potion (' + st.potions + ')</button></div>' : ''));
+        '<div class="row battle-tools">' + (st.potions ? '<button class="btn ghost small" id="bdrink">♥ Spark potion (' + st.potions + ')</button>' : '') +
+        (invN('tonic') + invN('smoke') ? '<button class="btn ghost small" id="bitems">🎒 Items</button>' : '') +
+        (foe.challenge && !foe.wild || B.noRun ? '' : '<button class="btn ghost small" id="brun">🏃 Run' + (needEsc ? ' (challenge question)' : '') + '</button>') + '</div>');
       say(B.log + ' ' + q.q);
+      if ($('#brun')) $('#brun').onclick = function () { if (!B.busy) runAway(); };
+      if ($('#bitems')) $('#bitems').onclick = function () {
+        if (B.busy) return;
+        $('#nudge').innerHTML = '<div class="itemlist">' + ['tonic', 'smoke'].filter(invN).map(function (k) { return '<button class="btn small useit" data-it="' + k + '">' + esc(itemName(k)) + ' ×' + invN(k) + '</button>'; }).join('') + '</div>';
+        $$('.useit').forEach(function (u) { u.onclick = function () { var r = useItem(u.dataset.it, true); if (r === 'smoke') return escaped('You throw a Smoke Puff and slip away!'); if (!r) { $('#nudge').innerHTML = '<p class="muted small">Your fighter is already at full health.</p>'; return; } B.log = r; render(); }; });
+      };
       $$('.fighter[data-f]').forEach(function (fb) {
-        fb.onclick = function () { if (B.busy || fb.dataset.f === F) return; PROF.active = fb.dataset.f; persist(); setF(fb.dataset.f); B.log = monName(F) + ' steps up to fight!'; sfx('pop'); render(); };
+        fb.onclick = function () { if (B.busy || fb.dataset.f === F) return; setLead(fb.dataset.f); setF(fb.dataset.f); B.log = monName(F) + ' steps up to fight!'; sfx('pop'); render(); };
       });
       $$('.move[data-m]').forEach(function (m) {
         m.onclick = function () {
@@ -1504,7 +1554,7 @@
           var right = +b.dataset.k === q.a; tally(q, right, +b.dataset.k);
           B.busy = true;
           var ar = $('.arena'); if (ar && ar.getBoundingClientRect().top < 0) $('#sheet').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });   // bring the fight into view on small screens
-          if (right) { b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); attack(); }
+          if (right) { b.classList.add('right'); $$('.choice').forEach(function (x) { x.disabled = true; }); B.fact = q.fact || null; attack(); }
           else {
             b.classList.add('wrong'); b.disabled = true; B.wrong = (B.wrong || 0) + 1;
             var hint = q.hint || foe.hint, who = q.crew || foe.crew || 'pip';
@@ -1531,16 +1581,17 @@
         $('#blog').textContent = name + '! +' + h + ' health.'; say(name + '. Plus ' + h + ' health.');
         if (!last) return setTimeout(counter, calm ? 500 : 900);
       }
-      var pow = A.pow || 1, def = fo.def * (1 - (A.pierce || 0));
+      var pow = A.pow || 1, def = fo.def * (1 - (A.pierce || 0)), mult = eff(A.elem, FE);
+      if (heldOf(F) && ITEMS[heldOf(F)].charm === A.elem) mult *= 1.25;
       if (B.charged) { pow *= 2.5; B.charged = false; }
-      var d = dmgOf(me.str, def, pow * (0.9 + Math.random() * 0.2));
+      var d = dmgOf(me.str, def, pow * mult * (0.9 + Math.random() * 0.2));
       if (last && d < B.hp) d = B.hp;
-      var msg = name + '! ' + d + ' damage.' + (last ? ' A finishing blow!' : ''), total = d;
+      var msg = name + '! ' + d + ' damage.' + effWord(eff(A.elem, FE)) + (last ? ' A finishing blow!' : ''), total = d;
       B.hp -= d; sfx(k === 'speed' ? 'dash' : k === 'magic' ? 'zap' : 'hit'); if (calm) pop('#foeSide', '-' + d); (FX[k] || FX.power)(d);
       var foeBar = B.hp; setTimeout(function () { if ($('#foeSide')) $('#foeSide').querySelector('.hp').outerHTML = hpBar(foeBar, B.max); }, 300);
       var twice = Math.max(0, (me.spd - fo.spd) / me.spd) * 0.6 + (A.twice || 0);
       if (B.hp > 0 && !A.solo && Math.random() < Math.min(0.6, twice)) {
-        var d2 = dmgOf(me.str, def, pow * 0.6); B.hp -= d2; total += d2; msg += ' So fast it strikes again: ' + d2 + ' more!';
+        var d2 = dmgOf(me.str, def, pow * mult * 0.6); B.hp -= d2; total += d2; msg += ' So fast it strikes again: ' + d2 + ' more!';
         setTimeout(function () { sfx('dash'); if (calm) pop('#foeSide', '-' + d2); FX.speed(d2); }, 520);
       }
       if (A.drain) { var dr = Math.max(1, Math.round(total * A.drain)); HP.v = Math.min(me.hp, HP.v + dr); msg += ' +' + dr + ' health.'; }
@@ -1555,29 +1606,75 @@
         sfx('pop'); if (calm) pop('#meSide', 'DODGE', 'miss'); FX.dodge();
         $('#blog').textContent = foe.name + ' attacks… ' + monName(F) + ' dodges!';
       } else {
-        var d = dmgOf(fo.str * 0.85, me.def, 1); if (guard) d = Math.max(1, Math.floor(d / 2));
+        var fm = eff(FE, spOf(F).elem), d = dmgOf(fo.str * 0.85 * fm, me.def, 1); if (guard) d = Math.max(1, Math.floor(d / 2));
         HP.v = Math.max(0, HP.v - d); sfx('ouch'); if (calm) { anim('#meSide', 'hurt'); pop('#meSide', '-' + d, 'bad'); } FX.foeHit(d, guard); setTimeout(bars, calm ? 0 : 300);
-        $('#blog').textContent = foe.name + ' hits back: ' + d + ' damage' + (guard ? ' (guarded)' : '') + '.';
-        if (HP.v <= 0) {
-          $('#blog').textContent = monName(F) + ' is knocked out! You lose a heart.'; FX.faint();
-          HP.v = Math.ceil(me.hp / 2);
-          var dead = loseHeart(null, 'pip', 'Your crewmate got back up with half its health. A spark potion would help.');
-          hud(); if (dead) return;
-        }
+        $('#blog').textContent = foe.name + (foe.move ? ' uses ' + foe.move + ': ' : ' hits back: ') + d + ' damage' + (guard ? ' (guarded)' : '') + '.' + effWord(fm);
+        if (HP.v <= 0 && heldOf(F) === 'grit_band' && !B.grit) { B.grit = true; HP.v = 1; $('#blog').textContent += ' ' + monName(F) + ' hangs on with its Grit Band!'; }
+        if (HP.v <= 0) return lostFight();
+        if (heldOf(F) === 'tide_pearl' && HP.v < me.hp) { var pr = Math.max(1, Math.round(me.hp * 0.06)); HP.v = Math.min(me.hp, HP.v + pr); $('#blog').textContent += ' Tide Pearl: +' + pr + ' health.'; setTimeout(bars, calm ? 0 : 500); }
       }
       hud();
       setTimeout(function () {
         if (!$('#meSide')) return;
         B.busy = false;
-        if ($$('.choice.right').length) { B.turn = Math.min(B.turn + 1, B.queue.length - 1); B.log = $('#blog').textContent + ' Next question!'; render(); }
-        else $('#blog').textContent += ' Try again.';   // same question, the wrong choice stays crossed out
+        if ($$('.choice.right').length) { B.turn = Math.min(B.turn + 1, B.queue.length - 1); B.log = $('#blog').textContent + (B.fact ? ' 💡 ' + B.fact : '') + ' Next question!'; B.fact = null; render(); }
+        else { $('#blog').textContent += B.escFail ? ' You couldn’t get away!' : ' Try again.'; B.escFail = false; }   // same question, the wrong choice stays crossed out
       }, calm ? 600 : 1100);
     }
+    function escaped(msg) {
+      st.battle = null; close(); sfx('pop');
+      if (!foe.wild) st.cool[id] = Date.now() + 5000;   // a moment to walk away before it notices you again
+      toast(msg || 'You got away safely.');
+    }
+    // run: free from ordinary monsters; a ⚠ challenge monster or a boss lets you go only after a right answer to a challenge question
+    function runAway() {
+      if (!needEsc) return escaped('You got away safely.');
+      if (B.noRun) { $('#nudge').innerHTML = nudge('pip', foe.name + ' won’t let you go now. Fight on, or use a Smoke Puff.'); return; }
+      var pool = (foe.spare || []).concat(B.queue.slice(B.turn + 1)).filter(function (x) { return x && x.q && x.c; });
+      var cq = pool[0] || B.queue[B.turn];
+      B.busy = true;
+      open('<span class="tag">⚠ Challenge question</span><h2>Answer to escape ' + esc(foe.name) + '</h2><p class="muted small">Right: you get away. Wrong: you’re stuck, it attacks, and you can’t run again this battle.</p>' +
+        '<p class="q-text">' + esc(cq.q) + '</p>' + choicesHtml(cq.c) + '<div id="nudge"></div>');
+      say('Challenge question. ' + cq.q);
+      $$('.choice').forEach(function (b) {
+        b.onclick = function () {
+          var ok = +b.dataset.k === cq.a; tally(cq, ok, +b.dataset.k);
+          $$('.choice').forEach(function (x) { x.disabled = true; }); b.classList.add(ok ? 'right' : 'wrong');
+          if (ok) return setTimeout(function () { escaped('Right! You slip away from ' + foe.name + '.' + (cq.fact ? ' 💡 ' + cq.fact : '')); }, calm ? 300 : 700);
+          B.noRun = true; B.escFail = true; sfx('ouch');
+          setTimeout(function () { B.log = 'Wrong! You can’t escape. ' + foe.name + ' blocks the way.'; render(); B.busy = true; $$('.choice').forEach(function (x) { x.disabled = true; }); setTimeout(function () { counter(); setTimeout(function () { if ($('#meSide') && !$$('.choice.right').length) $$('.choice').forEach(function (x) { x.disabled = false; }); }, calm ? 700 : 1200); }, calm ? 300 : 700); }, calm ? 500 : 900);
+        };
+      });
+    }
+    // knocked out = the battle is lost: 5–10% of your sea glass, half health back, and a heart if it was an island monster
+    function lostFight() {
+      FX.faint(); HP.v = Math.ceil(me.hp / 2);
+      var pen = glassPenalty(), dead = false;
+      if (!foe.wild) dead = loseHeart(null, 'pip', 'Heal at the Tide Station before you try again.');
+      hud(); saveRun();
+      if (dead) return;
+      setTimeout(function () {
+        st.battle = null; if (!foe.wild) st.cool[id] = Date.now() + 6000;
+        open('<span class="tag">Battle lost</span><h2>' + esc(monName(F)) + ' is knocked out</h2>' +
+          '<p>' + (pen.n ? 'You dropped <b class="mono">' + pen.n + '</b> sea glass (' + pen.pct + '%) as you ran.' : 'You had no sea glass to drop.') + (foe.wild ? '' : ' You lose a heart too.') + '</p>' +
+          '<p>' + esc(monName(F)) + ' got back up with half its health. ' + (foe.wild ? foe.name + ' wanders off.' : foe.name + ' is still out there.') + ' Heal at the Tide Station ⚕, drink a potion, or give a crewmate a held item before you try again.</p>' +
+          '<div class="row"><button class="btn" id="ok">Back to the island</button></div>');
+        say(monName(F) + ' is knocked out. You dropped ' + pen.n + ' sea glass.');
+        $('#ok').onclick = close;
+      }, calm ? 400 : 1300);
+    }
     function won() {
-      toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes'));
-      st.xp += foeXp(foe, isBoss);   // renown for the island result stays fixed
-      var gain = battleXp(fo.lvl, statsOf(F).lvl, isBoss), grow = gainXp(F, gain);
-      $('#blog').textContent = foe.name + ' (Lv ' + fo.lvl + ') is beaten! Plus ' + gain + ' XP.' + grow;
+      if (!foe.wild) { toForm((isBoss ? 'Boss · ' : 'Monster · ') + foe.name + ': ' + foe.q, 'beaten' + (B.wrong ? ', ' + B.wrong + ' wrong ' + (B.wrong > 1 ? 'tries' : 'try') : ', no mistakes')); st.xp += foeXp(foe, isBoss); }   // renown for the island result stays fixed
+      var gain = battleXp(fo.lvl, statsOf(F).lvl, isBoss); if (heldOf(F) === 'study_lens') gain = Math.round(gain * 1.25);
+      var grow = gainXp(F, gain), drop = rollDrop(foe, isBoss, F);
+      $('#blog').textContent = foe.name + ' (Lv ' + fo.lvl + ') is beaten! Plus ' + gain + ' XP.' + grow + (B.fact ? ' 💡 ' + B.fact : '');
+      if (foe.wild) {
+        var g = (foe.glass || 1) + (heldOf(F) === 'lucky_clover' ? 1 : 0); st.glass += g; PROF.dex[foe.id] = (PROF.dex[foe.id] || 0) + 1; persist(); saveRun();
+        say(foe.name + ' is beaten. Plus ' + gain + ' XP and ' + g + ' sea glass.'); sfx('win'); hud(); FX.defeat(); bars();
+        if (grow.indexOf('grew') >= 0) setTimeout(FX.levelUp, 650);
+        return setTimeout(function () { close(); st.battle = null; toast(foe.name + ' runs off. You found ' + g + ' sea glass' + (drop ? ' and ' + itemName(drop) : '') + '.'); if (mon(F).pending && mon(F).pending.length) learnPrompt(F); }, calm ? 600 : (grow.indexOf('grew') >= 0 ? 2800 : 2000));
+      }
+      if (drop) setTimeout(function () { toast(foe.name + ' dropped ' + itemName(drop) + '! It’s in your backpack (B).'); }, calm ? 700 : 2700);
       say(foe.name + ' is beaten. Plus ' + gain + ' XP.' + grow); sfx('win'); hud(); FX.defeat(); bars();
       if (grow.indexOf('grew') >= 0) setTimeout(FX.levelUp, 650);
       if (foe.challenge) return setTimeout(function () { close(); joinCrew(id, foe); }, calm ? 600 : 1500);
@@ -1598,7 +1695,7 @@
       '<p><img alt="" class="joinpic" src="' + ART.portrait(kindOf(foe.sp)) + '"> “' + esc(foe.joinLine || 'You beat me fair and square. I’m coming with you!') + '”</p>' +
       nameBox(foe.sp) + profile(foe.sp) +
       '<div class="row"><button class="btn" id="useNew">Make it my fighter</button><button class="btn ghost" id="ok" data-close>Keep ' + esc(monName(fighter())) + ' fighting</button></div>');
-    $('#useNew').onclick = function () { takeName(foe.sp); PROF.active = foe.sp; persist(); close(); toast(monName(foe.sp) + ' will fight next. Swap any time at the top of a battle or in your backpack (B).'); };
+    $('#useNew').onclick = function () { takeName(foe.sp); setLead(foe.sp); close(); toast(monName(foe.sp) + ' will fight next. Swap any time at the top of a battle or in your backpack (B).'); };
     $('#ok').onclick = function () { takeName(foe.sp); persist(); close(); };
   }
 
@@ -1615,6 +1712,285 @@
     $('#saveNick').onclick = function () { done(true); }; $('#ok').onclick = function () { done(false); };
     $('#nick').onkeydown = function (e) { if (e.key === 'Enter') done(true); };
     setTimeout(function () { if ($('#nick')) $('#nick').focus(); }, 50);
+  }
+
+  /* ==================== RPG v3 (Dillon, 16 Dec 2026) ====================
+     Types, wild monsters in tall grass / sand / water / caves, running away, held items and drops, the Tide Mart,
+     the design studio, and losing sea glass when you lose a battle. All of it is shared by every island.
+
+     TYPES (our own names, Pokémon-style matchups): every species, attack and monster has one elem.
+       A strong match hits ×1.5 ("Super effective!"), a weak one ×0.6. foe.elem sets a monster's type; without it the
+       type comes from its look (KIND_ELEM), and fog creatures and bosses are Shade.
+     WILD MONSTERS (wilddex.js, window.VOYAGE_WILD): walk through tall grass (g tiles), desert sand, the sea (only while a
+       water crewmate carries you) or a mine floor and one may jump out. Each asks only its own questions, picked near the
+       course's grade; after a right answer the battle shows a new fact. ⚠ legends are rarer and stronger, and running
+       from them (or from a boss) needs a right answer to a challenge question. Wrong = no escape for this battle.
+       Switch off: ?wild=off, island.wild = false or area.wild = false. Rates per area: area.wild = { grass: 0.12, ... }.
+       island.wildMons = [{ id, name, elem, hab, look, move, intro, qs }] adds island-only wild monsters.
+       Outdoor areas with almost no tall grass get a few patches painted on open grass (area.tallGrass = false stops it).
+     LOSING: your fighter knocked out = the battle is lost. You drop a random 5–10% of your sea glass, the crewmate gets
+       back up with half its health, and an island monster or boss also costs a heart. The monster stays.
+     ITEMS (PROF.inv, shared by every island): monsters sometimes drop them, the Tide Mart sells them. Use items work in
+       the backpack or mid-battle; held items are given to one crewmate each for a boost.
+     LOOKS (PROF.ward = what you own, PROF.look = who wears what): colours and hats for you and every crewmate, bought in
+       the Mart's Style corner and put on in the design studio. They show on the map and in battles.
+     LEAD: the crewmate you pick to lead is the one that follows you round the map AND fights first. */
+  var ELEM = {
+    spark:   { n: 'Spark',   i: '⚡', c: '#f2c14e', good: ['tide', 'gust', 'metal'], bad: ['leaf', 'stone', 'spark'] },
+    tide:    { n: 'Tide',    i: '💧', c: '#4fa8e8', good: ['flame', 'stone'], bad: ['tide', 'leaf', 'frost'] },
+    flame:   { n: 'Flame',   i: '🔥', c: '#ff7a45', good: ['leaf', 'frost', 'critter', 'metal'], bad: ['flame', 'tide', 'stone'] },
+    leaf:    { n: 'Leaf',    i: '🌿', c: '#5cbf5a', good: ['tide', 'stone'], bad: ['flame', 'leaf', 'toxic', 'gust', 'critter'] },
+    stone:   { n: 'Stone',   i: '🪨', c: '#b08a5a', good: ['flame', 'frost', 'gust', 'critter', 'spark'], bad: ['metal', 'leaf'] },
+    gust:    { n: 'Gust',    i: '🌪', c: '#9fd8e8', good: ['leaf', 'critter', 'toxic'], bad: ['spark', 'stone', 'metal'] },
+    toxic:   { n: 'Toxic',   i: '☠', c: '#a65fd0', good: ['leaf', 'critter'], bad: ['toxic', 'stone', 'shade', 'metal'] },
+    frost:   { n: 'Frost',   i: '❄', c: '#9ee6ff', good: ['leaf', 'gust', 'stone'], bad: ['flame', 'tide', 'frost', 'metal'] },
+    metal:   { n: 'Metal',   i: '⚙', c: '#a9b3c2', good: ['frost', 'stone'], bad: ['flame', 'tide', 'spark', 'metal'] },
+    mind:    { n: 'Mind',    i: '🔮', c: '#e27ad0', good: ['toxic', 'critter'], bad: ['mind', 'metal', 'shade'] },
+    critter: { n: 'Critter', i: '🐞', c: '#9cbf3a', good: ['leaf', 'mind'], bad: ['flame', 'gust', 'toxic', 'metal'] },
+    shade:   { n: 'Shade',   i: '🌑', c: '#6a5f9a', good: ['mind', 'shade'], bad: ['critter', 'metal'] }
+  };
+  var SP_ELEM = { fizz: 'spark', peapod: 'leaf', tidepup: 'tide', gogglet: 'mind', enzymite: 'toxic', glowmote: 'gust', rustling: 'metal', taxbug: 'critter', bondling: 'stone', boing: 'metal', nucling: 'flame' };
+  Object.keys(SPECIES).forEach(function (k) { SPECIES[k].elem = SPECIES[k].elem || SP_ELEM[k] || 'spark'; });
+  var ATK_ELEM = { spark_dash: 'spark', static_slam: 'spark', ion_beam: 'spark', capacitor_charge: 'spark', arc_flash: 'spark', superconductor: 'metal', acid_splash: 'toxic', exothermic_burst: 'flame', catalyst_boost: 'toxic', enzyme_bite: 'critter', photosynthesis: 'leaf', osmosis_drain: 'leaf', momentum_ram: 'stone', sound_wave: 'gust', refraction_ray: 'mind', bubble_barrage: 'tide', pressure_jet: 'tide', current_shield: 'tide', tidal_crash: 'tide', alpha_burst: 'flame', beta_volley: 'spark', gamma_lance: 'shade', friction_guard: 'stone' };
+  Object.keys(ATTACKS).forEach(function (k) { ATTACKS[k].elem = ATTACKS[k].elem || ATK_ELEM[k] || SPECIES.fizz.elem; });
+  var KIND_ELEM = { mite: 'critter', crab: 'tide', bat: 'shade', jelly: 'tide', cloudling: 'gust', raptor: 'stone', chromo: 'mind', cellblob: 'toxic', food: 'leaf', organ: 'toxic', electron: 'spark', mermaid: 'tide' };
+  Object.keys(SPECIES).forEach(function (k) { if (SPECIES[k].kind) KIND_ELEM[SPECIES[k].kind] = SPECIES[k].elem; });
+  function foeElem(foe, isBoss) { if (foe.elem && ELEM[foe.elem]) return foe.elem; if (foe.sp && SPECIES[foe.sp]) return SPECIES[foe.sp].elem; if (isBoss || !foe.kind || foe.kind === 'fog') return 'shade'; return KIND_ELEM[foe.kind] || (WILDDEX()[foe.kind] || {}).elem || 'shade'; }
+  function eff(a, d) { var E = ELEM[a]; if (!E || !ELEM[d]) return 1; return E.good.indexOf(d) >= 0 ? 1.5 : E.bad.indexOf(d) >= 0 ? 0.6 : 1; }
+  function elemTag(e) { var E = ELEM[e] || ELEM.shade; return '<span class="elem" style="--ec:' + E.c + '"><span aria-hidden="true">' + E.i + '</span> ' + E.n + '</span>'; }
+  function effWord(m) { return m > 1 ? ' Super effective!' : m < 1 ? ' Not very effective…' : ''; }
+
+  /* ---------- items ---------- */
+  var ITEMS = {
+    tonic:        { n: 'Tide Tonic', i: '🧪', kind: 'use', price: 8, blurb: 'Heals 60% of your fighter’s health, even mid-battle.' },
+    smoke:        { n: 'Smoke Puff', i: '💨', kind: 'use', price: 6, blurb: 'Escape any battle at once, even a ⚠ challenge monster or a boss.' },
+    heartshell:   { n: 'Heart Shell', i: '🐚', kind: 'use', price: 5, blurb: 'Gives you back one heart on this island.' },
+    kelp_band:    { n: 'Kelp Band', i: '🌿', kind: 'held', price: 14, blurb: 'Held: Defense +15%.' },
+    iron_tooth:   { n: 'Iron Tooth', i: '🦷', kind: 'held', price: 14, blurb: 'Held: Strength +15%.' },
+    swift_fin:    { n: 'Swift Fin', i: '🐟', kind: 'held', price: 14, blurb: 'Held: Speed +20%, so more double hits.' },
+    mist_veil:    { n: 'Mist Veil', i: '☁', kind: 'held', price: 16, blurb: 'Held: Evasion +5 (up to 30%).' },
+    tide_pearl:   { n: 'Tide Pearl', i: '💠', kind: 'held', price: 20, blurb: 'Held: heals 6% of its health after every enemy turn.' },
+    grit_band:    { n: 'Grit Band', i: '🎗', kind: 'held', price: 18, blurb: 'Held: once a battle, hangs on with 1 health instead of being knocked out.' },
+    lucky_clover: { n: 'Lucky Clover', i: '🍀', kind: 'held', price: 16, blurb: 'Held: +1 sea glass from every win, and monsters drop items more often.' },
+    study_lens:   { n: 'Study Lens', i: '🔍', kind: 'held', price: 16, blurb: 'Held: +25% XP from every win.' }
+  };
+  Object.keys(ELEM).forEach(function (e) { ITEMS['charm_' + e] = { n: ELEM[e].n + ' Charm', i: ELEM[e].i, kind: 'held', price: 12, charm: e, blurb: 'Held: ' + ELEM[e].n + ' attacks hit 25% harder.' }; });
+  PROF.inv = PROF.inv || {}; PROF.ward = PROF.ward || []; PROF.look = PROF.look || {}; PROF.dex = PROF.dex || {}; PROF.wq = PROF.wq || {};
+  function invN(id) { return PROF.inv[id] || 0; }
+  function invAdd(id, n) { PROF.inv[id] = invN(id) + (n || 1); persist(); }
+  function invTake(id) { if (!invN(id)) return false; PROF.inv[id]--; if (!PROF.inv[id]) delete PROF.inv[id]; persist(); return true; }
+  function heldOf(id) { var h = mon(id).held; return h && ITEMS[h] ? h : null; }
+  function itemName(id) { var I = ITEMS[id]; return I ? I.i + ' ' + I.n : id; }
+  // held stat boosts (statsOf calls this)
+  function heldBoost(m, o) {
+    var h = m.held; if (!h) return;
+    if (h === 'kelp_band') o.def = Math.round(o.def * 1.15);
+    if (h === 'iron_tooth') o.str = Math.round(o.str * 1.15);
+    if (h === 'swift_fin') o.spd = Math.round(o.spd * 1.2);
+    if (h === 'mist_veil') o.eva = Math.min(30, o.eva + 5);
+  }
+  function giveItem(c, item) {
+    var old = heldOf(c);
+    if (item && !invTake(item)) return;
+    if (old) invAdd(old);
+    if (item) mon(c).held = item; else delete mon(c).held;
+    persist();
+  }
+  // a beaten monster sometimes drops an item (wild 30%, island monsters 15%; a Lucky Clover adds 15%; a ⚠ legend always drops a held item)
+  var DROP_POOL = [['tonic', 4], ['smoke', 3], ['heartshell', 2], ['kelp_band', 1], ['iron_tooth', 1], ['swift_fin', 1], ['mist_veil', 1], ['tide_pearl', 0.6], ['grit_band', 0.6], ['lucky_clover', 0.6], ['study_lens', 0.6], ['charm', 1.5]];
+  function rollDrop(foe, isBoss, F) {
+    var lucky = heldOf(F) === 'lucky_clover' ? 0.15 : 0, ch = foe.legend || isBoss ? 1 : (foe.wild ? 0.3 : 0.15) + lucky;
+    if (Math.random() >= ch) return null;
+    var pool = DROP_POOL.filter(function (p) { return !(foe.legend || isBoss) || p[0] === 'charm' || ITEMS[p[0]] && ITEMS[p[0]].kind === 'held'; });
+    var tot = pool.reduce(function (s, p) { return s + p[1]; }, 0), r = Math.random() * tot, pick = pool[0][0];
+    for (var i = 0; i < pool.length; i++) { r -= pool[i][1]; if (r <= 0) { pick = pool[i][0]; break; } }
+    if (pick === 'charm') pick = 'charm_' + foeElem(foe, isBoss);
+    invAdd(pick); return pick;
+  }
+  // a use item: returns the message, or null when it can't be used now
+  function useItem(id, inBattle) {
+    var F = fighter(), mx = statsOf(F).hp;
+    if (id === 'tonic') { if (!SAVE.pal || hpOf(F) >= mx) return null; invTake(id); var h = Math.max(1, Math.round(mx * 0.6)); setHp(F, Math.min(mx, hpOf(F) + h)); sfx('heal'); hud(); saveRun(); return monName(F) + ' drinks the Tide Tonic: +' + h + ' health.'; }
+    if (id === 'heartshell') { if (st.hearts >= (V.hearts || 3)) return null; invTake(id); st.hearts++; sfx('heal'); hud(); saveRun(); return 'The Heart Shell glows. One heart back.'; }
+    if (id === 'smoke') { if (!inBattle) return null; invTake(id); return 'smoke'; }
+    return null;
+  }
+
+  /* ---------- looks: colours and hats (design studio) ---------- */
+  var COLORS = { coral: ['Coral', '#ff9a8a'], sunny: ['Sunny', '#ffe27a'], mint: ['Mint', '#9df0c0'], sky: ['Sky', '#9ad8ff'], grape: ['Grape', '#c9a8ff'], rose: ['Rose', '#ffb3d9'], ember: ['Ember', '#ffb070'], shadow: ['Shadow', '#9a94bf'] };
+  var COLOR_PRICE = 4;
+  var HATS = { bow: ['Bow', '🎀', 5], flower: ['Flower', '🌸', 5], sprout: ['Sprout', '🌱', 5], cap: ['Cap', '🧢', 6], star: ['Star clip', '⭐', 6], anchor: ['Anchor pin', '⚓', 6], shades: ['Shades', '🕶', 8], tophat: ['Top hat', '🎩', 8], gradcap: ['Grad cap', '🎓', 12], crown: ['Crown', '👑', 15] };
+  function lookOf(who) { return PROF.look[who] || {}; }
+  function ownsLook(k) { return PROF.ward.indexOf(k) >= 0; }
+  var tintCache = {};
+  function sheetFor(key) { return key === 'hero' ? ART.sheet('hero') : ART.sheet(key); }
+  function tinted(key, hex) {   // frame 1 (standing, facing you) of a sprite, multiplied by a colour like Phaser's setTint
+    var ck = key + '|' + (hex || ''); if (tintCache[ck]) return tintCache[ck];
+    var src = sheetFor(key), c = document.createElement('canvas'); c.width = c.height = T; var x = c.getContext('2d');
+    x.drawImage(src, T, 0, T, T, 0, 0, T, T);
+    if (hex) { x.globalCompositeOperation = 'multiply'; x.fillStyle = hex; x.fillRect(0, 0, T, T); x.globalCompositeOperation = 'destination-in'; x.drawImage(src, T, 0, T, T, 0, 0, T, T); }
+    return (tintCache[ck] = c.toDataURL());
+  }
+  function lookPic(who, cls) {   // who = 'hero' or a crewmate id
+    var L = lookOf(who), key = who === 'hero' ? 'hero' : kindOf(who), hex = L.c && COLORS[L.c] ? COLORS[L.c][1] : null;
+    return '<span class="lookpic' + (cls ? ' ' + cls : '') + '"><img alt="" src="' + tinted(key, hex) + '">' + (L.h && HATS[L.h] ? '<span class="hat" aria-hidden="true">' + HATS[L.h][1] + '</span>' : '') + '</span>';
+  }
+  function hexNum(h) { return parseInt(h.slice(1), 16); }
+  // the map: tint the sprite, float the hat over its head
+  function dressUp(sc) {
+    if (!sc || !sc.sprites) return;
+    sc.hats = sc.hats || {};
+    [['hero', 'hero'], ['pal', SAVE.pal ? fighter() : null]].forEach(function (p) {
+      var s = sc.sprites[p[0]], who = p[1]; if (!s) return;
+      var L = who ? lookOf(who) : {};
+      if (L.c && COLORS[L.c]) s.setTint(hexNum(COLORS[L.c][1])); else s.clearTint();
+      var hat = L.h && HATS[L.h] ? HATS[L.h][1] : null, t = sc.hats[p[0]];
+      if (!hat) { if (t) { t.destroy(); delete sc.hats[p[0]]; } return; }
+      if (!t) t = sc.hats[p[0]] = sc.add.text(0, 0, hat, { fontSize: '15px', fontFamily: 'sans-serif' }).setOrigin(0.5, 1).setResolution(3).setDepth(1002);
+      t.setText(hat);
+    });
+  }
+  function hatsFollow(sc) {
+    if (!sc.hats) return;
+    Object.keys(sc.hats).forEach(function (k) { var s = sc.sprites[k], t = sc.hats[k]; if (!s || !s.active) { t.setVisible(false); return; } t.setVisible(s.alpha > 0.5).setPosition(s.x + 16, s.y + (k === 'hero' ? 7 : 11)); });
+  }
+  // the crewmate that leads: follows you on the map and fights first
+  function setLead(id) {
+    PROF.active = id; persist();
+    var s = scene && scene.sprites && scene.sprites.pal; if (!s || !SAVE.pal) return;
+    var key = kindOf(fighter()), tex = scene.textures;
+    if (!tex.exists(key)) { var t = tex.addCanvas(key, ART.sheet(key)); for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T); }
+    s.setTexture(key, 1); dressUp(scene);
+  }
+
+  /* ---------- wild monsters ---------- */
+  function WILDDEX() {
+    var D = {}, base = window.VOYAGE_WILD || {};
+    Object.keys(base).forEach(function (k) { D[k] = base[k]; });
+    ((island && island.wildMons) || []).forEach(function (w) { if (w && w.id) D[w.id] = w; });
+    return D;
+  }
+  var HAB_RATE = { grass: 0.12, sand: 0.035, water: 0.07, cave: 0.04 };
+  var HAB_NAME = { grass: 'the tall grass', sand: 'the sand', water: 'the waves', cave: 'the dark' };
+  function gradeOf() { var m = /MYP(\d)/.exec(V.id || ''); return m ? +m[1] : 3; }
+  function wildOn(area) {
+    area = area || here();
+    return params.get('wild') !== 'off' && V.wild !== false && island && island.wild !== false && area.wild !== false && !!SAVE.pal && !needFizz() && !(island.reading && !st.read) && areaRead();
+  }
+  function habAt(x, y) {
+    var sc = scene; if (!sc || !sc.layer) return null;
+    var t = sc.layer.getTileAt(x, y); if (!t) return null;
+    var area = here();
+    if (t.index === 22) return 'grass';
+    if (!sc.indoor && t.index === 2) return 'sand';
+    if (!sc.indoor && (t.index === 0 || t.index === 1)) return canSwim() ? 'water' : null;
+    if (sc.indoor && t.index === 14 && (area.map === 'mine' || area.cave)) return 'cave';
+    return null;
+  }
+  function wildStep(x, y) {
+    if (st.modal || st.finished && false) return;
+    if (!wildOn()) return;
+    st.steps = (st.steps || 0) + 1;
+    if (st.steps < (st.wildCalm || 6)) return;   // a few safe steps after landing and after every wild battle
+    var h = habAt(x, y); if (!h) return;
+    var A = here().wild, rate = A && typeof A === 'object' && A[h] != null ? A[h] : HAB_RATE[h];
+    if (Math.random() < rate) startWild(h);
+  }
+  function startWild(h) {
+    var D = WILDDEX(), ids = Object.keys(D).filter(function (k) { return (D[k].hab || 'grass') === h; });
+    if (!ids.length) return;
+    var legends = ids.filter(function (k) { return D[k].legend; }), common = ids.filter(function (k) { return !D[k].legend; });
+    var id = legends.length && (Math.random() < 0.06 || !common.length) ? legends[Math.floor(Math.random() * legends.length)] : common[Math.floor(Math.random() * common.length)];
+    var foe = makeWild(id); if (!foe) return;
+    st.wildCalm = (st.steps || 0) + 7;
+    ge.stopMovement('hero'); st.held = null;
+    say((foe.legend ? 'Warning! A challenge monster: ' : 'A wild ') + foe.name + ' jumps out of ' + HAB_NAME[h] + '!');
+    var flash = document.createElement('div'); flash.className = 'wildflash' + (foe.legend ? ' legend' : ''); document.body.appendChild(flash); setTimeout(function () { flash.remove(); }, 700);
+    setTimeout(function () { if (!st.modal) battle('wild', foe, false); }, calm ? 0 : 450);
+  }
+  // each battle uses only that monster's own questions, picked near the course's grade (a stretch one is fine)
+  function makeWild(id) {
+    var D = WILDDEX()[id]; if (!D || !D.qs || !D.qs.length) return null;
+    var g = gradeOf(), band = g <= 1 ? [1] : g <= 3 ? [1, 2] : [2, 3];
+    var seen = function (q) { return !!PROF.wq[hash('w|' + q.q).slice(0, 6)]; };
+    var inBand = shuffle(D.qs.filter(function (q) { return band.indexOf(q.lvl || 1) >= 0; })), rest = shuffle(D.qs.filter(function (q) { return band.indexOf(q.lvl || 1) < 0; }));
+    var order = inBand.filter(function (q) { return !seen(q); }).concat(rest.filter(function (q) { return !seen(q) && (q.lvl || 1) > band[band.length - 1]; }), inBand.filter(seen), rest);
+    order = order.filter(function (q, i) { return order.indexOf(q) === i; });
+    var n = Math.min(order.length, D.legend ? 4 : (Math.random() < 0.5 ? 2 : 3));
+    var tag = function (q) { return Object.assign({}, q, { wild: true, topic: 'Wild · ' + D.name }); };
+    var picks = order.slice(0, n).map(tag), spare = order.slice(n).map(tag).sort(function (a, b) { return (b.lvl || 1) - (a.lvl || 1); });
+    var first = picks[0];
+    return { wild: true, id: id, name: D.name, kind: D.look || id, elem: D.elem, move: D.move, legend: !!D.legend, intro: D.intro,
+      tier: D.legend ? 3 : 1, lvlF: D.legend ? 1.05 : 0.6 + Math.random() * 0.25, hp: n, glass: D.legend ? 6 : 1 + Math.floor(Math.random() * 2),
+      q: first.q, c: first.c, a: first.a, hint: first.hint, fact: first.fact, topic: first.topic, wildQ: first, more: picks.slice(1), spare: spare, crew: 'pip' };
+  }
+
+  /* ---------- painted tall grass: a few patches on open grass where an outdoor area has hardly any ---------- */
+  function growGrass(M0, area, W) {
+    if (M0.indoor || area.tallGrass === false || area.wild === false || island.wild === false || V.wild === false) return M0;
+    var rows = M0.rows.map(function (r) { return (r || '').padEnd(M0.width, '~').slice(0, M0.width).split(''); }), have = 0;
+    rows.forEach(function (r) { r.forEach(function (c) { if (c === 'g') have++; }); });
+    if (have >= 10) return M0;
+    var busy = {}, mark = function (at, r) { if (!at) return; for (var dx = -r; dx <= r; dx++) for (var dy = -r; dy <= r; dy++) busy[(at[0] + dx) + ',' + (at[1] + dy)] = 1; };
+    [].concat(area.people, area.missions, area.stops, area.doors, area.things, area.fog, area.challenges).forEach(function (e) { mark(e.at, 1); });
+    [].concat(area.glass, area.potions).forEach(function (g) { mark(g, 0); }); area.pieces.forEach(function (p) { mark(p.at, 0); });
+    mark(area.start, 3); mark(area.pal, 1); if (island.boss && W === bossArea()) mark(island.boss.at, 2);
+    var seed = parseInt(hash('grass|' + island.id + '|' + W).slice(0, 6), 36) || 7, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var spots = [], PW = 4, PH = 3;
+    [[4, 3], [3, 3], [3, 2]].some(function (sz) {   // the biggest patch size that fits somewhere
+      PW = sz[0]; PH = sz[1];
+      for (var y = 1; y < M0.height - PH; y++) for (var x = 1; x < M0.width - PW; x++) {
+        var ok = true;
+        for (var dy = 0; dy < PH && ok; dy++) for (var dx = 0; dx < PW && ok; dx++) if (rows[y + dy][x + dx] !== ',' || busy[(x + dx) + ',' + (y + dy)]) ok = false;
+        if (ok) spots.push([x, y]);
+      }
+      return spots.length >= 2;
+    });
+    var picked = [];
+    for (var n = 0; n < 40 && picked.length < 3 && spots.length; n++) {
+      var s = spots[Math.floor(rnd() * spots.length)];
+      if (picked.some(function (p) { return Math.abs(p[0] - s[0]) < PW + 3 && Math.abs(p[1] - s[1]) < PH + 2; })) continue;
+      picked.push(s);
+    }
+    if (!picked.length) return M0;
+    picked.forEach(function (p) { for (var dy = 0; dy < PH; dy++) for (var dx = 0; dx < PW; dx++) { var corner = PH > 2 && (dy === 0 || dy === PH - 1) && (dx === 0 || dx === PW - 1); if (!corner || rnd() < 0.5) rows[p[1] + dy][p[0] + dx] = 'g'; } });
+    return Object.assign({}, M0, { rows: rows.map(function (r) { return r.join(''); }) });
+  }
+
+  /* ---------- losing a battle ---------- */
+  function glassPenalty() {
+    var have = glassLeft(); if (!have) return { n: 0, pct: 0 };
+    var pct = 5 + Math.floor(Math.random() * 6), n = Math.max(1, Math.round(have * pct / 100));
+    SAVE.sp = (SAVE.sp || 0) + n; persist(); hud(); return { n: n, pct: pct };
+  }
+
+  /* ---------- the design studio ---------- */
+  function studio(who, back) {
+    var ids = ['hero'].concat(SAVE.pal ? crewIds() : []);
+    who = ids.indexOf(who) >= 0 ? who : 'hero';
+    var L = lookOf(who), have = glassLeft();
+    var nm = function (w) { return w === 'hero' ? 'You' : monName(w); };
+    open('<span class="tag">🎨 Design studio</span><h2>Dress up ' + esc(who === 'hero' ? 'yourself' : monName(who)) + '</h2>' +
+      '<div class="who-pick" role="radiogroup" aria-label="Who are you designing?">' + ids.map(function (w) { return '<button class="whobtn' + (w === who ? ' on' : '') + '" data-w="' + w + '" role="radio" aria-checked="' + (w === who) + '">' + lookPic(w, 'mini') + ' ' + esc(nm(w)) + '</button>'; }).join('') + '</div>' +
+      '<div class="studio"><div class="preview">' + lookPic(who, 'big') + '</div><div>' +
+      '<p><b>Colour</b> <span class="muted small">(you own ' + Object.keys(COLORS).filter(ownsLook).length + ' of ' + Object.keys(COLORS).length + ')</span></p><div class="swatches">' +
+      '<button class="swatch' + (!L.c ? ' on' : '') + '" data-c="" title="Original">✕</button>' +
+      Object.keys(COLORS).map(function (k) { var o = ownsLook(k); return '<button class="swatch' + (L.c === k ? ' on' : '') + (o ? '' : ' locked') + '" data-c="' + k + '" style="--sw:' + COLORS[k][1] + '" title="' + esc(COLORS[k][0]) + (o ? '' : ' · ' + COLOR_PRICE + ' sea glass') + '">' + (o ? '' : '🔒') + '</button>'; }).join('') + '</div>' +
+      '<p><b>Hat or accessory</b></p><div class="hats">' +
+      '<button class="hatbtn' + (!L.h ? ' on' : '') + '" data-h="">None</button>' +
+      Object.keys(HATS).map(function (k) { var o = ownsLook(k); return '<button class="hatbtn' + (L.h === k ? ' on' : '') + (o ? '' : ' locked') + '" data-h="' + k + '">' + HATS[k][1] + ' ' + esc(HATS[k][0]) + (o ? '' : ' <small>' + HATS[k][2] + ' ◆</small>') + '</button>'; }).join('') + '</div>' +
+      '<p class="muted small">You have <b class="mono">' + have + '</b> ◆ sea glass. Locked looks cost sea glass once; after that anyone in your crew can wear them.</p>' +
+      '</div></div><div id="nudge"></div><div class="row"><button class="btn" id="ok">Done</button></div>');
+    say('Design studio. Choose a colour and a hat.');
+    var put = function (k, v) { var o = PROF.look[who] = PROF.look[who] || {}; if (v) o[k] = v; else delete o[k]; persist(); saveRun(); dressUp(scene); studio(who, back); };
+    var buy = function (key, price, then) {
+      if (glassLeft() < price) { $('#nudge').innerHTML = '<p class="bad">That costs ' + price + ' sea glass. You have ' + glassLeft() + '. Win battles to find more.</p>'; return; }
+      SAVE.sp = (SAVE.sp || 0) + price; PROF.ward.push(key); persist(); hud(); sfx('pop'); then();
+    };
+    $$('.whobtn').forEach(function (b) { b.onclick = function () { studio(b.dataset.w, back); }; });
+    $$('.swatch').forEach(function (b) { b.onclick = function () { var k = b.dataset.c; if (!k || ownsLook(k)) return put('c', k); buy(k, COLOR_PRICE, function () { put('c', k); }); }; });
+    $$('.hatbtn').forEach(function (b) { b.onclick = function () { var k = b.dataset.h; if (!k || ownsLook(k)) return put('h', k); buy(k, HATS[k][2], function () { put('h', k); }); }; });
+    $('#ok').onclick = function () { if (back) back(); else close(); };
   }
 
   /* ---------- Tide Station (Dillon, 9 Dec 2026) ---------- */
@@ -1640,35 +2016,63 @@
     });
     return Object.keys(out).filter(function (sp) { return SPECIES[sp] && sp !== 'fizz' && !owned(sp); });
   }
-  function crewShop(msg) {
+  /* The Tide Mart (RPG v3, Dillon 16 Dec 2026): the old crew shop grown into four corners, all paid in sea glass.
+     Supplies (potions and use items), Gear (held items for your crewmates), Style (colours and hats, then the design
+     studio) and Crew (✊ crewmates you missed). */
+  function crewShop(msg, tab) {
+    tab = tab || 'supplies';
     var have = glassLeft(), list = forSale(), lvl = Math.max(1, Math.round(statsOf(fighter()).lvl * 0.7));
-    open('<span class="tag">Tide Station · crew shop</span><h2>Spend your sea glass</h2>' +
-      '<p>You have <b class="mono">' + have + '</b> ◆ sea glass.' + (msg ? ' <span class="good">' + esc(msg) + '</span>' : '') + '</p>' +
-      '<h3>Crewmates you missed</h3>' +
-      (list.length ? list.map(function (sp) {
+    var row = function (pic, title, sub, blurb, price, cls, data) {
+      return '<div class="shoprow">' + pic + '<div><b>' + title + '</b> <span class="muted small">' + sub + '</span><p class="muted small">' + esc(blurb) + '</p></div>' +
+        '<button class="btn small ' + cls + '" ' + data + (have < price ? ' disabled' : '') + '>' + price + ' ◆</button></div>';
+    };
+    var tabs = [['supplies', '⚗ Supplies'], ['gear', '🎒 Gear'], ['style', '🎨 Style'], ['crew', '✊ Crew']];
+    var body = '';
+    if (tab === 'supplies') {
+      body = row('<span class="potion-ic" aria-hidden="true">⚗</span>', 'Spark potion', 'you have ' + (st.potions || 0), 'Heals 30% of your fighter’s health, even mid-battle. Kept for this island.', POTION_PRICE, 'buyPotion', '') +
+        ['tonic', 'smoke', 'heartshell'].map(function (k) { var I = ITEMS[k]; return row('<span class="potion-ic" aria-hidden="true">' + I.i + '</span>', esc(I.n), 'you have ' + invN(k), I.blurb, I.price, 'buyItem', 'data-it="' + k + '"'); }).join('');
+    } else if (tab === 'gear') {
+      var crewEl = crewIds().map(function (c) { return spOf(c).elem; });
+      var rank = function (k) { var I = ITEMS[k]; return I.charm ? (crewEl.indexOf(I.charm) >= 0 ? 0 : 2) : 1; };
+      body = '<p class="muted small">Held items: give one to each crewmate in your backpack (B). Charms for your crew’s types are at the top.</p>' +
+        Object.keys(ITEMS).filter(function (k) { return ITEMS[k].kind === 'held'; }).sort(function (a, b) { return rank(a) - rank(b); })
+          .map(function (k) { var I = ITEMS[k]; return row('<span class="potion-ic" aria-hidden="true">' + I.i + '</span>', esc(I.n), 'you have ' + invN(k), I.blurb, I.price, 'buyItem', 'data-it="' + k + '"'); }).join('');
+    } else if (tab === 'style') {
+      body = '<p>' + lookPic('hero', 'mini') + (SAVE.pal ? lookPic(fighter(), 'mini') : '') + ' Colours and hats for you and your crew. Buy a look once, then put it on anyone in the design studio.</p>' +
+        '<p><button class="btn" id="openStudio">🎨 Open the design studio</button></p>' +
+        Object.keys(HATS).filter(function (k) { return !ownsLook(k); }).map(function (k) { return row('<span class="potion-ic" aria-hidden="true">' + HATS[k][1] + '</span>', esc(HATS[k][0]), 'hat or accessory', 'Shows on the map and in battles.', HATS[k][2], 'buyLook', 'data-lk="' + k + '"'); }).join('') +
+        Object.keys(COLORS).filter(function (k) { return !ownsLook(k); }).map(function (k) { return row('<span class="potion-ic swatch-ic" style="--sw:' + COLORS[k][1] + '" aria-hidden="true"></span>', esc(COLORS[k][0]), 'colour', 'Tints you or a crewmate.', COLOR_PRICE, 'buyLook', 'data-lk="' + k + '"'); }).join('');
+    } else {
+      body = list.length ? list.map(function (sp) {
         var S = SPECIES[sp];
-        return '<div class="shoprow"><img alt="" src="' + ART.portrait(S.kind || sp) + '"><div><b>' + esc(S.forms[0]) + '</b> <span class="muted small">' + esc(S.type) + ' type · joins at Lv ' + lvl + '</span><p class="muted small">' + esc(S.blurb) + '</p></div>' +
-          '<button class="btn small buycrew" data-sp="' + sp + '"' + (have < CREW_PRICE ? ' disabled' : '') + '>' + CREW_PRICE + ' ◆</button></div>';
-      }).join('') : '<p class="muted">Nobody yet. A ✊ crewmate you don’t beat on an island turns up here once that island is cleared.</p>') +
-      '<h3>Supplies</h3><div class="shoprow"><span class="potion-ic" aria-hidden="true">⚗</span><div><b>Spark potion</b> <span class="muted small">you have ' + (st.potions || 0) + '</span><p class="muted small">Heals 30% of your fighter’s health, even mid-battle.</p></div>' +
-      '<button class="btn small" id="buyPotion"' + (have < POTION_PRICE ? ' disabled' : '') + '>' + POTION_PRICE + ' ◆</button></div>' +
+        return row('<img alt="" src="' + ART.portrait(S.kind || sp) + '">', esc(S.forms[0]), esc(S.type) + ' style · ' + ELEM[S.elem].i + ' ' + ELEM[S.elem].n + ' · joins at Lv ' + lvl, S.blurb, CREW_PRICE, 'buycrew', 'data-sp="' + sp + '"');
+      }).join('') : '<p class="muted">Nobody yet. A ✊ crewmate you don’t beat on an island turns up here once that island is cleared.</p>';
+    }
+    open('<span class="tag">Tide Station · Tide Mart</span><h2>Spend your sea glass</h2>' +
+      '<p>You have <b class="mono">' + have + '</b> ◆ sea glass.' + (msg ? ' <span class="good">' + esc(msg) + '</span>' : '') + '</p>' +
+      '<div class="marttabs" role="tablist">' + tabs.map(function (t) { return '<button class="marttab' + (t[0] === tab ? ' on' : '') + '" role="tab" aria-selected="' + (t[0] === tab) + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="martbody">' + body + '</div>' +
       '<div class="row"><button class="btn ghost" id="ok">Leave the shop</button></div>');
-    say('Crew shop. You have ' + have + ' sea glass.');
+    say('Tide Mart. You have ' + have + ' sea glass.');
+    var pay = function (n) { if (glassLeft() < n) return false; SAVE.sp = (SAVE.sp || 0) + n; return true; };
     $('#ok').onclick = close;
-    $('#buyPotion').onclick = function () { if (glassLeft() < POTION_PRICE) return; SAVE.sp = (SAVE.sp || 0) + POTION_PRICE; st.potions = (st.potions || 0) + 1; persist(); saveRun(); hud(); sfx('pop'); crewShop('Bought a spark potion.'); };
+    $$('.marttab').forEach(function (b) { b.onclick = function () { crewShop(null, b.dataset.t); }; });
+    if ($('.buyPotion')) $('.buyPotion').onclick = function () { if (!pay(POTION_PRICE)) return; st.potions = (st.potions || 0) + 1; persist(); saveRun(); hud(); sfx('pop'); crewShop('Bought a spark potion.', tab); };
+    $$('.buyItem').forEach(function (b) { b.onclick = function () { var k = b.dataset.it; if (!pay(ITEMS[k].price)) return; invAdd(k); saveRun(); hud(); sfx('pop'); crewShop('Bought ' + ITEMS[k].n + '.' + (ITEMS[k].kind === 'held' ? ' Give it to a crewmate in your backpack (B).' : ''), tab); }; });
+    $$('.buyLook').forEach(function (b) { b.onclick = function () { var k = b.dataset.lk, price = HATS[k] ? HATS[k][2] : COLOR_PRICE; if (ownsLook(k) || !pay(price)) return; PROF.ward.push(k); persist(); saveRun(); hud(); sfx('pop'); crewShop('Bought ' + (HATS[k] ? HATS[k][0] : COLORS[k][0]) + '. Put it on in the design studio.', tab); }; });
+    if ($('#openStudio')) $('#openStudio').onclick = function () { studio('hero', function () { crewShop(null, 'style'); }); };
     $$('.buycrew').forEach(function (b) {
       b.onclick = function () {
-        var sp = b.dataset.sp; if (glassLeft() < CREW_PRICE || owned(sp)) return;
-        SAVE.sp = (SAVE.sp || 0) + CREW_PRICE;
+        var sp = b.dataset.sp; if (owned(sp) || !pay(CREW_PRICE)) return;
         var m = PROF.crew[sp] = blankMon(sp, lvl); m.own = true; knownOf(sp);
         here().challenges.forEach(function (c, i) { if (c.sp === sp && ge.hasCharacter('ch' + i)) { ge.removeCharacter('ch' + i); if (scene.sprites['ch' + i]) scene.sprites['ch' + i].destroy(); } });
         if (SPECIES[sp].swim) swimOn();
         persist(); saveRun(); hud(); cloudPush(true); sfx('win');
         open('<span class="tag">✊ New crewmate</span><h2>' + esc(SPECIES[sp].forms[0]) + ' joins your crew!</h2>' +
           '<p><img alt="" class="joinpic" src="' + ART.portrait(kindOf(sp)) + '"> It hops off the shelf and looks up at you.</p>' + nameBox(sp) +
-          '<div class="row"><button class="btn" id="useNew">Make it my fighter</button><button class="btn ghost" id="ok">Back to the shop</button></div>');
-        $('#useNew').onclick = function () { takeName(sp); PROF.active = sp; persist(); close(); toast(monName(sp) + ' will fight next.'); };
-        $('#ok').onclick = function () { takeName(sp); persist(); crewShop(monName(sp) + ' joined your crew.'); };
+          '<div class="row"><button class="btn" id="useNew">Make it my leader</button><button class="btn ghost" id="ok">Back to the shop</button></div>');
+        $('#useNew').onclick = function () { takeName(sp); setLead(sp); close(); toast(monName(sp) + ' leads now: it follows you and fights first.'); };
+        $('#ok').onclick = function () { takeName(sp); persist(); crewShop(monName(sp) + ' joined your crew.', 'crew'); };
       };
     });
   }
@@ -2008,7 +2412,13 @@
     var deck = m.cards ? m.cards.map(function (c) { return c.id; }).sort(function () { return Math.random() - 0.5; }) : null;
     if (deck && deck.join() === m.need.join()) deck.reverse();
     function findPiece(id) { if (m.cards) { var c = m.cards.filter(function (x) { return x.id === id; })[0]; if (c) return c; } return findPieceAny(id); }
-    function pouch() { return deck || pouchBag(); }
+    var mixed = null;   // RPG v3: ordered puzzles show your collected pieces shuffled, never in the answer order
+    function pouch() {
+      if (deck || !m.ordered) return deck || pouchBag();
+      var b = pouchBag();
+      if (!mixed || mixed.length !== b.length || b.some(function (x) { return mixed.indexOf(x) < 0; })) { mixed = shuffle(b); if (mixed.length > 1 && mixed.join() === m.need.slice(0, mixed.length).join()) mixed.reverse(); }
+      return mixed;
+    }
     function draw() {
       var spare = pouch().filter(function (id) { return slots.indexOf(id) < 0; });
       open('<span class="tag">Mission</span><h2>' + esc(m.title) + '</h2>' +
@@ -2736,5 +3146,6 @@
     challenge: function (n) { st.modal = false; fight('ch' + (n || 0), Object.assign({}, here().challenges[n || 0], { challenge: true, tier: 3 }), false); }, swim: function () { return canSwim(); }, travel: function (k) { travel(k); }, door: function (n) { door(n); },
     mission: function (n) { st.modal = false; mission(n); },
     mus: function () { return { on: !!mus.timer, bpm: mus.tune && mus.tune.bpm, step: mus.step }; },
+    wild: function (id) { st.modal = false; var f = makeWild(id); if (f) battle('wild', f, false); return f; }, wildStep: function (x, y) { wildStep(x, y); }, studio: function (w) { studio(w || 'hero'); }, bag: function () { bag(); }, lead: function (id) { setLead(id); },
     fight: function (n, boss) { st.modal = false; if (boss) fight('boss', island.boss, true); else fight('fog' + (n || 0), here().fog[n || 0], false); } };   // handy for testing
 })();

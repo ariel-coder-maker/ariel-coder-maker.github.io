@@ -161,7 +161,7 @@ window.VOYAGE = {
         }
       },
       inside: {
-        name: 'the inside of a cell', map: 'cell', start: [2, 18],
+        name: 'the inside of a cell', map: 'cell', start: [2, 18], shuffleFog: true,   // the phase monsters swap places each visit, so the cards don't turn up in order (Dillon, 16 Dec 2026)
         props: [{ kind: 'nucleus', at: [10, 6] }],
         enterLine: 'Whoa. We’re inside the cell. That big round thing in the middle is the nucleus. Watch out for the phase monsters!', enterCrew: 'pip',
         glass: [[8, 2], [27, 10], [2, 8], [20, 17]],

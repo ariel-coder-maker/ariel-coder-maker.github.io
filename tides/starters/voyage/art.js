@@ -110,6 +110,85 @@ window.VoyageArt = (function () {
   }
 
   /* Monsters and the companion. kind: mite (rust mite), crab (zinc-shell crab), bat (mine bat), fizz (the friendly one that follows you). */
+  /* ---------- wild monsters (RPG v3, Dillon 16 Dec 2026) ----------
+     Wild creatures that jump out of tall grass, sand, water and caves. One shared, code-drawn body with
+     per-species colours and features, so a new wild monster is one line here. Names are our own. */
+  var WILDLINGS = {
+    sproutle:     { col: '#7fcf6a', shape: 'round', feat: ['sprout'] },
+    buzzwing:     { col: '#ffd24a', shape: 'round', feat: ['stripes', 'wings', 'antenna'] },
+    zaptoad:      { col: '#ffe066', shape: 'wide', feat: ['bolt', 'cheeks'] },
+    mindmoth:     { col: '#c9a8ff', shape: 'round', feat: ['wings', 'antenna'], acc: '#8a5cf0' },
+    sporecap:     { col: '#f4e2c8', shape: 'tall', feat: ['cap'], acc: '#e2514a' },
+    dunemole:     { col: '#c99b62', shape: 'wide', feat: ['claws', 'nose'] },
+    scorchid:     { col: '#ff8a4c', shape: 'round', feat: ['tail', 'flame'] },
+    cactoon:      { col: '#5fae5a', shape: 'tall', feat: ['spikes', 'flower'] },
+    sandwhirl:    { col: '#efd9a0', shape: 'round', feat: ['swirl'] },
+    quartzback:   { col: '#b8bfd0', shape: 'wide', feat: ['crystal'], acc: '#ffb6d9' },
+    bubblefin:    { col: '#6cc6ff', shape: 'round', feat: ['fins', 'bubbles'] },
+    glimmerjelly: { col: '#fff0a0', shape: 'round', feat: ['tentacles', 'glow'], acc: '#e0a020' },
+    frostkelp:    { col: '#a8e6ff', shape: 'tall', feat: ['frond', 'crystal'], acc: '#e8fbff' },
+    murkquid:     { col: '#6b5a9a', shape: 'tall', feat: ['tentacles'], acc: '#4a3a78' },
+    shellbrute:   { col: '#8a9bb0', shape: 'wide', feat: ['claws', 'shell'], acc: '#d98c5f' },
+    crystite:     { col: '#bfefff', shape: 'round', feat: ['crystal'], acc: '#8fd8ff' },
+    magnetick:    { col: '#c0c6cf', shape: 'round', feat: ['mag'] },
+    lavaling:     { col: '#6a4040', shape: 'round', feat: ['cracks', 'flame'] },
+    shadeling:    { col: '#3a3456', shape: 'tall', feat: ['glow'], glowEyes: true },
+    fossilisk:    { col: '#d9c9a3', shape: 'wide', feat: ['tail', 'spikes'] },
+    oakwarden:    { col: '#8a6a3f', shape: 'tall', feat: ['horns', 'leaf'], big: true },
+    sunscorch:    { col: '#ffb347', shape: 'round', feat: ['halo', 'flame'], big: true },
+    deepmaw:      { col: '#1f4f7a', shape: 'wide', feat: ['fins', 'lure', 'teeth'], big: true },
+    gravitar:     { col: '#6b5bd6', shape: 'round', feat: ['rings'], big: true }
+  };
+  function shade(hex, f) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; var m = function (v) { return Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f))); }; return 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')'; }
+  function wildling(x, cx, oy, frame, dir, kind, eye) {
+    var W0 = WILDLINGS[kind], bob = frame === 1 ? 0 : -1, s = W0.big ? 1.15 : 1, f = W0.feat, has = function (k) { return f.indexOf(k) >= 0; };
+    var rx = (W0.shape === 'wide' ? 12 : W0.shape === 'tall' ? 8 : 10) * s, ry = (W0.shape === 'wide' ? 7.5 : W0.shape === 'tall' ? 11 : 9) * s;
+    var cy = oy + (W0.shape === 'tall' ? 17 : W0.shape === 'wide' ? 21 : 19) + bob, top = cy - ry, flap = frame === 1 ? 0 : 3, sway = frame === 1 ? 0 : (frame - 1) * 2;
+    var col = W0.col, dk = shade(col, -0.35), lt = shade(col, 0.45), acc = W0.acc || dk;
+    x.lineWidth = 1.5; x.strokeStyle = INK;
+    // behind the body
+    if (has('halo')) { x.fillStyle = 'rgba(255,214,90,.45)'; x.beginPath(); x.arc(cx, cy - 2, rx + 5, 0, 7); x.fill(); }
+    if (has('glow')) { x.fillStyle = W0.glowEyes ? 'rgba(160,120,255,.3)' : 'rgba(255,240,140,.4)'; x.beginPath(); x.arc(cx, cy, rx + 4, 0, 7); x.fill(); }
+    if (has('wings')) { x.fillStyle = W0.acc ? shade(W0.acc, 0.3) : 'rgba(220,240,255,.85)'; [-1, 1].forEach(function (d) { x.beginPath(); x.ellipse(cx + d * (rx + 2), cy - 5 - flap, 6, 8 - flap / 2, d * 0.5, 0, 7); x.fill(); x.stroke(); }); }
+    if (has('fins')) { x.fillStyle = dk; [-1, 1].forEach(function (d) { x.beginPath(); x.moveTo(cx + d * rx * 0.8, cy); x.lineTo(cx + d * (rx + 6), cy - 4 + sway); x.lineTo(cx + d * (rx + 5), cy + 5); x.closePath(); x.fill(); x.stroke(); }); x.beginPath(); x.moveTo(cx - 3, top + 1); x.lineTo(cx, top - 6); x.lineTo(cx + 4, top + 1); x.closePath(); x.fill(); x.stroke(); }
+    if (has('tail')) { x.strokeStyle = dk; x.lineWidth = 3.5; x.beginPath(); x.moveTo(cx + rx * 0.6, cy + 3); x.quadraticCurveTo(cx + rx + 7, cy + 4 + sway, cx + rx + 5, cy - 6); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    if (has('bolt')) { x.fillStyle = '#ffc845'; x.beginPath(); x.moveTo(cx + rx - 1, cy); x.lineTo(cx + rx + 7, cy - 6 + sway); x.lineTo(cx + rx + 4, cy - 6 + sway); x.lineTo(cx + rx + 9, cy - 13); x.lineTo(cx + rx + 1, cy - 5); x.lineTo(cx + rx + 4, cy - 5); x.closePath(); x.fill(); x.stroke(); }
+    if (has('rings')) { x.strokeStyle = '#ffc845'; x.lineWidth = 2; x.beginPath(); x.ellipse(cx, cy + 1, rx + 6, 4, -0.25, Math.PI, 2 * Math.PI); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    // feet
+    if (!has('tentacles')) { x.fillStyle = dk; x.fillRect(cx - rx * 0.6 - 1, cy + ry - 2 + (frame === 0 ? -1 : 0), 5, 3); x.fillRect(cx + rx * 0.6 - 4, cy + ry - 2 + (frame === 2 ? -1 : 0), 5, 3); }
+    // body
+    x.fillStyle = col; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = lt; x.beginPath(); x.ellipse(cx, cy + ry * 0.35, rx * 0.6, ry * 0.45, 0, 0, 7); x.fill();
+    if (has('tentacles')) { x.strokeStyle = W0.acc || dk; x.lineWidth = 2.6; [-6, -2, 2, 6].forEach(function (d, n) { x.beginPath(); x.moveTo(cx + d, cy + ry - 1); x.quadraticCurveTo(cx + d + (n % 2 ? sway : -sway), cy + ry + 3, cx + d, oy + 31); x.stroke(); }); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    if (has('stripes')) { x.fillStyle = '#2a2440'; [-0.35, 0.15].forEach(function (k) { x.fillRect(cx - rx + 2, cy + ry * k, rx * 2 - 4, 2.5); }); }
+    if (has('cracks')) { x.strokeStyle = '#ff8a3c'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 6, cy + 2); x.lineTo(cx - 2, cy + 5); x.lineTo(cx - 3, cy + 8); x.moveTo(cx + 5, cy - 1); x.lineTo(cx + 2, cy + 3); x.lineTo(cx + 6, cy + 6); x.stroke(); x.strokeStyle = INK; }
+    if (has('shell')) { x.fillStyle = acc; x.beginPath(); x.ellipse(cx, cy - 2, rx * 0.95, ry * 0.75, 0, Math.PI, 2 * Math.PI); x.closePath(); x.fill(); x.stroke(); x.beginPath(); x.moveTo(cx, cy - 2 - ry * 0.75); x.lineTo(cx, cy - 2); x.moveTo(cx - rx * 0.5, cy - 2 - ry * 0.6); x.lineTo(cx - rx * 0.3, cy - 2); x.moveTo(cx + rx * 0.5, cy - 2 - ry * 0.6); x.lineTo(cx + rx * 0.3, cy - 2); x.stroke(); }
+    if (has('swirl')) { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.8; x.beginPath(); x.arc(cx, cy + 2, rx + 3, 0.3 + sway * 0.2, 2.2 + sway * 0.2); x.stroke(); x.beginPath(); x.arc(cx, cy + 1, rx + 5, 3.4 + sway * 0.2, 5 + sway * 0.2); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    if (has('claws')) { x.fillStyle = dk; [-1, 1].forEach(function (d) { x.beginPath(); x.arc(cx + d * (rx + 2), cy + 2 - flap / 2, 3.5, 0, 7); x.fill(); x.stroke(); }); }
+    // on top of the head
+    if (has('sprout')) { x.strokeStyle = '#3d8f3a'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, top + 1); x.lineTo(cx, top - 5); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5; x.fillStyle = '#5fc24f'; [-1, 1].forEach(function (d) { x.beginPath(); x.ellipse(cx + d * 4, top - 6 + (d > 0 ? sway / 2 : -sway / 2), 4.5, 2.5, d * 0.5, 0, 7); x.fill(); x.stroke(); }); }
+    if (has('leaf')) { x.fillStyle = '#4fae4a'; [-6, 0, 6].forEach(function (d) { x.beginPath(); x.ellipse(cx + d, top - 1, 3.5, 5.5, d * 0.08, 0, 7); x.fill(); x.stroke(); }); }
+    if (has('antenna')) { [-1, 1].forEach(function (d) { x.beginPath(); x.moveTo(cx + d * 3, top + 1); x.lineTo(cx + d * 6, top - 6); x.stroke(); x.fillStyle = acc; x.beginPath(); x.arc(cx + d * 6, top - 6, 1.8, 0, 7); x.fill(); }); }
+    if (has('flame')) { var fl = frame === 1 ? 0 : 1.5; x.fillStyle = '#ff6b3c'; x.beginPath(); x.moveTo(cx - 6, top + 3); x.quadraticCurveTo(cx - 7, top - 6, cx - 1, top - 10 - fl); x.quadraticCurveTo(cx + 1, top - 5, cx + 4, top - 8 + fl); x.quadraticCurveTo(cx + 8, top - 2, cx + 6, top + 3); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#ffd34d'; x.beginPath(); x.ellipse(cx, top - 1, 2.5, 4, 0, 0, 7); x.fill(); }
+    if (has('spikes')) { x.fillStyle = has('flower') ? '#e8f3c8' : dk; for (var sp = -2; sp <= 2; sp++) { var sx = cx + sp * rx * 0.38, sy = cy - Math.sqrt(Math.max(0, 1 - Math.pow(sp * 0.38, 2))) * ry; x.beginPath(); x.moveTo(sx - 2, sy + 1); x.lineTo(sx, sy - 4); x.lineTo(sx + 2, sy + 1); x.closePath(); x.fill(); x.stroke(); } }
+    if (has('flower')) { x.fillStyle = '#ff8fc8'; [0, 1.26, 2.51, 3.77, 5.03].forEach(function (a) { x.beginPath(); x.arc(cx + 5 + Math.cos(a) * 2.6, top + 1 + Math.sin(a) * 2.6, 1.9, 0, 7); x.fill(); }); x.fillStyle = '#ffe066'; x.beginPath(); x.arc(cx + 5, top + 1, 1.5, 0, 7); x.fill(); }
+    if (has('crystal')) { x.fillStyle = acc; [[-5, 7], [0, 10], [5, 6]].forEach(function (c) { x.beginPath(); x.moveTo(cx + c[0] - 2.5, top + 3); x.lineTo(cx + c[0], top + 3 - c[1]); x.lineTo(cx + c[0] + 2.5, top + 3); x.closePath(); x.fill(); x.stroke(); }); }
+    if (has('frond')) { x.strokeStyle = '#3fa08a'; x.lineWidth = 2.5; [-1, 1].forEach(function (d) { x.beginPath(); x.moveTo(cx + d * 2, top + 2); x.quadraticCurveTo(cx + d * 9 + sway, top - 2, cx + d * 7, top - 9); x.stroke(); }); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    if (has('cap')) { x.fillStyle = acc; x.beginPath(); x.ellipse(cx, top + 3, rx + 5, 7, 0, Math.PI, 2 * Math.PI); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#fff'; [[-6, -1], [0, -5], [6, -1]].forEach(function (d) { x.beginPath(); x.arc(cx + d[0], top + 3 + d[1], 1.8, 0, 7); x.fill(); }); }
+    if (has('horns')) { x.fillStyle = '#efe2c0'; [-1, 1].forEach(function (d) { x.beginPath(); x.moveTo(cx + d * 3, top + 2); x.lineTo(cx + d * 9, top - 6); x.lineTo(cx + d * 6, top + 3); x.closePath(); x.fill(); x.stroke(); }); }
+    if (has('mag')) { x.strokeStyle = '#e2514a'; x.lineWidth = 3.5; x.beginPath(); x.arc(cx, top - 2, 5, Math.PI, 2 * Math.PI); x.stroke(); x.strokeStyle = '#e8ecf2'; x.beginPath(); x.moveTo(cx - 5, top - 2); x.lineTo(cx - 5, top + 2); x.moveTo(cx + 5, top - 2); x.lineTo(cx + 5, top + 2); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    if (has('lure')) { x.beginPath(); x.moveTo(cx, top + 1); x.quadraticCurveTo(cx + 4, top - 8, cx + 9, top - 5); x.stroke(); x.fillStyle = '#fff36b'; x.beginPath(); x.arc(cx + 9, top - 5, 2.5 + (frame === 1 ? 0 : 0.6), 0, 7); x.fill(); }
+    if (has('rings')) { x.strokeStyle = '#ffc845'; x.lineWidth = 2; x.beginPath(); x.ellipse(cx, cy + 1, rx + 6, 4, -0.25, 0, Math.PI); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    if (has('bubbles')) { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.2; [[rx + 3, -8, 2], [rx + 6, -13, 1.4]].forEach(function (b) { x.beginPath(); x.arc(cx + b[0], cy + b[1] - flap, b[2], 0, 7); x.stroke(); }); x.strokeStyle = INK; x.lineWidth = 1.5; }
+    // the face
+    if (dir === 'up') return;
+    var ex = dir === 'left' ? -3 : dir === 'right' ? 3 : 0, ey = cy - ry * 0.25;
+    if (W0.glowEyes) { x.fillStyle = '#c9b8ff'; x.fillRect(cx - 5 + ex, ey - 1, 3, 3); x.fillRect(cx + 2 + ex, ey - 1, 3, 3); }
+    else { eye(cx - 4 * s + ex, ey, 2.6 * s); eye(cx + 4 * s + ex, ey, 2.6 * s); }
+    if (has('cheeks')) { x.fillStyle = '#ff6b5e'; x.beginPath(); x.arc(cx - rx + 3 + ex, ey + 4, 2.3, 0, 7); x.arc(cx + rx - 3 + ex, ey + 4, 2.3, 0, 7); x.fill(); }
+    if (has('nose')) { x.fillStyle = '#ff8fa3'; x.beginPath(); x.arc(cx + ex, ey + 4, 2.2, 0, 7); x.fill(); x.stroke(); }
+    if (has('teeth')) { x.fillStyle = '#fff'; for (var t9 = -2; t9 <= 2; t9++) { x.beginPath(); x.moveTo(cx + t9 * 3 - 1.5 + ex, ey + 4); x.lineTo(cx + t9 * 3 + ex, ey + 7); x.lineTo(cx + t9 * 3 + 1.5 + ex, ey + 4); x.fill(); } }
+  }
   function critter(x, ox, oy, frame, dir, kind) {
     var cx = ox + 16, bob = frame === 1 ? 0 : -1, eye = function (ex, ey, r) { x.fillStyle = '#fff'; x.beginPath(); x.arc(ex, ey, r, 0, 7); x.fill(); x.fillStyle = INK; x.beginPath(); x.arc(ex + (dir === 'left' ? -1 : dir === 'right' ? 1 : 0), ey + 0.5, r * 0.55, 0, 7); x.fill(); };
     x.lineWidth = 1.5; x.strokeStyle = INK;
@@ -261,6 +340,7 @@ window.VoyageArt = (function () {
       x.fillStyle = '#f6eedd'; x.fillRect(cx + face * 9 - 1, oy + 14 + bob, 2, 2); x.fillRect(cx + face * 11 - 1, oy + 13 + bob, 2, 2);
       x.fillStyle = '#ffc845'; [[-2, 14], [1, 13], [4, 15]].forEach(function (s) { x.beginPath(); x.moveTo(cx + s[0] - 2, oy + s[1] + bob); x.lineTo(cx + s[0], oy + s[1] - 4 + bob); x.lineTo(cx + s[0] + 2, oy + s[1] + bob); x.fill(); });
       if (dir !== 'up') eye(cx + face * 8, oy + 9 + bob, 2.4);
+    } else if (WILDLINGS[kind]) { wildling(x, cx, oy, frame, dir, kind, eye);
     } else {   // fizz: round, fluffy, a little spark on top
       var hop = frame === 1 ? 0 : -2;
       x.fillStyle = '#f2c14e'; x.beginPath(); x.moveTo(cx, oy + 4 + hop); x.lineTo(cx + 4, oy + 9 + hop); x.lineTo(cx + 1, oy + 9 + hop); x.lineTo(cx + 3, oy + 13 + hop); x.lineTo(cx - 3, oy + 8 + hop); x.lineTo(cx, oy + 8 + hop); x.closePath(); x.fill(); x.stroke();
@@ -277,7 +357,7 @@ window.VoyageArt = (function () {
     }
   }
 
-  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup', 'gogglet', 'enzymite', 'glowmote', 'rustling', 'taxbug', 'bondling', 'boing', 'mermaid', 'nucling'];
+  var CRITTERS = ['mite', 'crab', 'bat', 'fizz', 'jelly', 'cloudling', 'raptor', 'chromo', 'cellblob', 'food', 'organ', 'electron', 'peapod', 'tidepup', 'gogglet', 'enzymite', 'glowmote', 'rustling', 'taxbug', 'bondling', 'boing', 'mermaid', 'nucling'].concat(Object.keys(WILDLINGS));
   /* ---------- island themes ----------
      island.theme picks a look for the same maps: sea (default harbour), reef (underwater), sky (floating islands),
      jungle (dinosaur island). Only the ground changes here; each theme also has its own monsters (critters below)
@@ -711,7 +791,7 @@ window.VoyageArt = (function () {
     },
     useSkin: function (img) { SKIN = img; },
     useDungeon: function (img) { DSKIN = img; },
-    prop: prop, PROPS: PROPS, CRITTERS: CRITTERS,
+    prop: prop, PROPS: PROPS, CRITTERS: CRITTERS, WILDLINGS: WILDLINGS,
     /* one standing frame, big, as an image for the battle panel */
     portrait: function (name) { var c = cv(T, T), x = c.getContext('2d'); if (CRITTERS.indexOf(name) >= 0) critter(x, 0, 0, 1, 'down', name); else wisp(x, 0, 0, 1, LOOKS[name] || LOOKS.fog); return c.toDataURL(); },
     sheet: function (name) {

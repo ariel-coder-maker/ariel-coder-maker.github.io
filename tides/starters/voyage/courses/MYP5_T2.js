@@ -161,7 +161,7 @@ window.VOYAGE = {
         }
       },
       inside: {
-        name: 'the inside of a cell', map: 'cell', start: [2, 18],
+        name: 'the inside of a cell', map: 'cell', start: [2, 18], shuffleFog: true,   // the phase monsters swap places each visit, so the cards don't turn up in order (Dillon, 16 Dec 2026)
         props: [{ kind: 'nucleus', at: [10, 6] }],
         enterLine: 'We’re inside a diploid cell. The nucleus is that purple dome. Mitosis monsters first, then the meiosis pair at the bottom.', enterCrew: 'pip',
         glass: [[8, 2], [27, 10], [2, 8], [20, 17]],

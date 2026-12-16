@@ -261,3 +261,40 @@ html.projector .dz { border-color: #8a8698; background: #fff; }
 .sheet table.mini { border-collapse: collapse; font-size: 15px; }
 .sheet table.mini th, .sheet table.mini td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
 .slots.cards .slot { width: auto; min-width: 64px; height: auto; min-height: 52px; border-radius: 14px; padding: 6px 10px; font-size: 15px; }
+
+/* RPG v3 (16 Dec 2026): types, wild monsters, items, Tide Mart, design studio */
+.elem { display: inline-flex; align-items: center; gap: 3px; font: 700 11px var(--font-body); padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ec) 28%, transparent); border: 1px solid var(--ec); color: var(--text); vertical-align: middle; white-space: nowrap; }
+.melem { font-size: 11px; opacity: .9; }
+.heldtag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: rgba(255,200,69,.15); border: 1px solid rgba(255,200,69,.5); vertical-align: middle; }
+.lookpic { position: relative; display: inline-block; flex: 0 0 auto; line-height: 0; vertical-align: middle; }
+.lookpic img { image-rendering: pixelated; }
+.lookpic .hat { position: absolute; left: 50%; top: 2%; transform: translate(-50%, -45%); font-size: 26px; line-height: 1; pointer-events: none; }
+.lookpic.mini img { width: 32px; height: 32px; }
+.lookpic.mini .hat { font-size: 13px; }
+.lookpic.big img { width: 128px; height: 128px; }
+.lookpic.big .hat { font-size: 44px; }
+.side .lookpic img { width: 88px; height: 88px; }
+.side .lookpic .hat { font-size: 30px; }
+.battle-tools { flex-wrap: wrap; gap: 6px; }
+.itemlist { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.wildflash { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 18px, transparent 18px 36px); animation: wildflash .7s steps(4) forwards; }
+.wildflash.legend { background: repeating-linear-gradient(90deg, rgba(255,90,80,.8) 0 18px, transparent 18px 36px); }
+@keyframes wildflash { 0% { opacity: 1; } 100% { opacity: 0; } }
+html.calm .wildflash { display: none; }
+.marttabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.marttab { font: 700 14px var(--font-body); color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+.marttab.on { border-color: #ffc845; background: rgba(255,200,69,.15); }
+.swatch-ic { display: inline-block; border-radius: 50%; background: var(--sw); border: 2px solid var(--line); width: 40px !important; height: 40px !important; margin: 4px; }
+.studio { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.studio .preview { padding: 18px 12px 6px; border-radius: 14px; background: rgba(95,242,224,.08); border: 1px solid rgba(95,242,224,.25); }
+.studio > div:last-child { flex: 1; min-width: 220px; }
+.who-pick, .swatches, .hats { display: flex; flex-wrap: wrap; gap: 6px; }
+.whobtn, .hatbtn { display: inline-flex; align-items: center; gap: 4px; font: 600 13px var(--font-body); color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 3px 9px 3px 4px; cursor: pointer; }
+.hatbtn { padding: 5px 9px; }
+.whobtn.on, .hatbtn.on, .swatch.on { border-color: #ffc845; box-shadow: 0 0 0 2px rgba(255,200,69,.4); }
+.hatbtn.locked { opacity: .7; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--sw, var(--panel-2)); cursor: pointer; font-size: 13px; color: var(--text); }
+.swatch.locked { opacity: .55; }
+.helditem { margin: 4px 0; }
+.helditem select { font: inherit; padding: 2px 6px; border-radius: 8px; }
+.item-chip .btn { margin-left: 4px; padding: 1px 8px; }
