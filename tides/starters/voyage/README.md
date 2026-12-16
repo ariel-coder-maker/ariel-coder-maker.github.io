@@ -117,3 +117,19 @@ its moves, add any new attacks to `ATTACKS` first, then list their ids in the sp
   stops it (`stoppedBy`); `targets` lists each lock's distance (`cm`) and `shield`. A lock shatters only when it's hit by
   the most ionising ray that can reach it; wrong picks say why and cost a heart. `breaks: 'door id'` blows that door
   open on the map afterwards (look `sealdoor` shows it open once you have the door's `needs` item).
+
+## RPG v3: types, wild monsters, items, the Tide Mart and the design studio (16 Dec 2026)
+
+Dillon asked for these on 16 Dec 2026. They work on every island with no course changes.
+
+- **Lead crewmate.** The crewmate you pick to lead (backpack B → "Lead with …", or "Who fights?" in a battle) follows you round the map and fights first. Fizz until you choose someone else.
+- **Types.** 12 types with our own names: Spark, Tide, Flame, Leaf, Stone, Gust, Toxic, Frost, Metal, Mind, Critter, Shade (`ELEM` in world.js). Every species, attack and monster has one. A strong match hits ×1.5 ("Super effective!"), a weak one ×0.6; the attack buttons show ▲ and ▼ against the monster in front of you. Island monsters take their type from `foe.elem`, or else from their look; fog creatures and bosses are Shade. A battle still ends after the monster's own questions are answered, so types change damage, never how many questions a student must answer.
+- **Wild monsters** (`wilddex.js`). 20 wild monsters plus 4 rare ⚠ challenge ones, each with 5 questions of its own, written for MYP 1–5 (`lvl` 1–3; a battle picks questions near the course's grade, and stretch ones beyond it). Many go past the lessons on purpose, and each right answer shows a new fact. They appear in tall grass, desert sand, the sea (only while a water crewmate carries you) and mine floors. Outdoor areas with almost no tall grass get two or three patches painted on open grass. Wild answers go to the class sheet with the topic `Wild · name`; they don't count in the island's accuracy or stars.
+  - Off switches: `?wild=off` on the link, `island.wild = false`, or `area.wild = false`. Rates per area: `area.wild = { grass: 0.12, sand: 0.035, water: 0.07, cave: 0.04 }`. `area.tallGrass = false` stops the painted patches; `area.cave = true` makes another indoor map's stone floor a cave.
+  - An island can add its own: `island.wildMons = [{ id, name, elem, hab, look, move, intro: [...], qs: [{ lvl, q, c, a, hint, fact }] }]`, where `look` is any critter in art.js.
+- **Running away.** 🏃 Run in any battle. Ordinary monsters let you go. A ⚠ challenge monster or a boss asks a challenge question first: right = you escape, wrong = it attacks and you can't run again this battle. A Smoke Puff escapes anything.
+- **Losing.** Your fighter knocked out = the battle is lost. You drop a random 5–10% of your sea glass, the crewmate gets back up with half its health, and an island monster or boss also costs a heart. The monster stays.
+- **Items** (`ITEMS`, saved in the shared profile as `PROF.inv`). Monsters drop them sometimes (wild 30%, island monsters 15%, ⚠ legends always). Use items: Tide Tonic, Smoke Puff, Heart Shell. Held items, one per crewmate, given in the backpack: Kelp Band, Iron Tooth, Swift Fin, Mist Veil, Tide Pearl, Grit Band, Lucky Clover, Study Lens, and a Charm for each type.
+- **The Tide Mart** (the shop at every Tide Station): Supplies, Gear, Style and Crew corners, all paid in sea glass.
+- **Design studio** (Mart → Style, or backpack): colours and hats for you and every crewmate. Buy a look once, then anyone can wear it. Looks show on the map and in battles (`PROF.ward`, `PROF.look`).
+- **Ordered puzzles** (`assemble` with `ordered: true`) now show the pieces you carry in a shuffled order. `area.shuffleFog: true` makes an area's monsters swap places each visit; the Shrink Lab cell uses it so the mitosis cards never turn up in order.
