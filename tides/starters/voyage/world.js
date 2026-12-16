@@ -616,7 +616,14 @@
       (MAP.props || []).concat(area.props).forEach(function (pr) {
         var P = ART.PROPS[pr.kind]; if (!P) return;
         if (!tex.exists('prop-' + pr.kind)) tex.addCanvas('prop-' + pr.kind, ART.prop(pr.kind));
-        scene.add.image(pr.at[0] * T, pr.at[1] * T, 'prop-' + pr.kind).setOrigin(0).setDepth(0);
+        var pimg = scene.add.image(pr.at[0] * T, pr.at[1] * T, 'prop-' + pr.kind).setOrigin(0).setDepth(0);
+        /* P.behind = how many top rows of a building you can walk behind (Forensic Point, Dillon 16 Dec 2026). Those
+           rows are drawn in front of everyone and fade out while you stand behind them, so you see the grass there. */
+        if (P.behind) {
+          pimg.setCrop(0, P.behind * T, P.w * T, (P.h - P.behind) * T);
+          var top = scene.add.image(pr.at[0] * T, pr.at[1] * T, 'prop-' + pr.kind).setOrigin(0).setDepth(900).setCrop(0, 0, P.w * T, P.behind * T);
+          (scene.behind = scene.behind || []).push({ img: top, x0: pr.at[0], x1: pr.at[0] + P.w - 1, y0: pr.at[1], y1: pr.at[1] + P.behind - 1 });
+        }
         var cells = P.block === 'all' ? [] : P.block;
         if (P.block === 'all') for (var dy = 0; dy < P.h; dy++) for (var dx = 0; dx < P.w; dx++) cells.push([dx, dy]);
         cells.forEach(function (c) { var t = layer.getTileAt(pr.at[0] + c[0], pr.at[1] + c[1]); if (t) t.properties = { ge_collide: true }; });
@@ -632,7 +639,8 @@
           });
           tex.addCanvas('tallgrass', tg);
         }
-        layer.forEachTile(function (t) { if (t.index === 22) scene.add.image(t.x * T, t.y * T, 'tallgrass').setOrigin(0).setDepth(0.4); });
+        var under = {}; (MAP.props || []).concat(area.props).forEach(function (pr) { var P = ART.PROPS[pr.kind]; if (P) for (var dy = 0; dy < P.h; dy++) for (var dx = 0; dx < P.w; dx++) under[(pr.at[0] + dx) + ',' + (pr.at[1] + dy)] = 1; });
+        layer.forEachTile(function (t) { if (t.index === 22 && !under[t.x + ',' + t.y]) scene.add.image(t.x * T, t.y * T, 'tallgrass').setOrigin(0).setDepth(0.4); });
       }
 
       // loot lies on the ground, under everyone's feet
@@ -824,6 +832,10 @@
       // slow laptop: if the game runs under ~35 frames a second for a while, drop the drifting fog wisps and day/night
       if (!this.lite && this.game.loop.actualFps < 35 && this.time.now > 4000) { this.slow = (this.slow || 0) + 1; if (this.slow > 120) { this.lite = LITE = true; this.wisps.forEach(function (w) { w.destroy(); }); this.wisps = []; if (this.night) { this.night.destroy(); this.night = null; } } } else if (!this.lite) this.slow = 0;
       radar(this); hatsFollow(this);
+      if (this.behind && ge && ge.hasCharacter('hero')) {   // fade a building's top while you walk behind it
+        var hb = ge.getPosition('hero');
+        this.behind.forEach(function (b) { var inn = hb.x >= b.x0 && hb.x <= b.x1 && hb.y >= b.y0 && hb.y <= b.y1, a = b.img.alpha, to = inn ? 0.25 : 1; if (Math.abs(a - to) > 0.01) b.img.setAlpha(calm ? to : a + (to - a) * 0.2); });
+      }
       if (!this.surf && !this.indoor && ge && canSwim()) { var sw = swimmer(), tx2 = this.textures; if (!tx2.exists(kindOf(sw))) { var tt = tx2.addCanvas(kindOf(sw), ART.sheet(kindOf(sw))); for (var q9 = 0; q9 < 12; q9++) tt.add(q9, 0, (q9 % 3) * T, Math.floor(q9 / 3) * T, T, T); } this.surf = this.add.sprite(0, 0, kindOf(sw), 1).setVisible(false); }
       // the water crewmate is drawn in front of your legs while you're on water: you're riding it
       if (this.surf && ge && ge.hasCharacter('hero')) {
@@ -1934,6 +1946,7 @@
     var busy = {}, mark = function (at, r) { if (!at) return; for (var dx = -r; dx <= r; dx++) for (var dy = -r; dy <= r; dy++) busy[(at[0] + dx) + ',' + (at[1] + dy)] = 1; };
     [].concat(area.people, area.missions, area.stops, area.doors, area.things, area.fog, area.challenges).forEach(function (e) { mark(e.at, 1); });
     [].concat(area.glass, area.potions).forEach(function (g) { mark(g, 0); }); area.pieces.forEach(function (p) { mark(p.at, 0); });
+    (M0.props || []).concat(area.props).forEach(function (pr) { var P = ART.PROPS[pr.kind]; if (P) for (var dy = 0; dy < P.h; dy++) for (var dx = 0; dx < P.w; dx++) busy[(pr.at[0] + dx) + ',' + (pr.at[1] + dy)] = 1; });   // never under a building
     mark(area.start, 3); mark(area.pal, 1); if (island.boss && W === bossArea()) mark(island.boss.at, 2);
     var seed = parseInt(hash('grass|' + island.id + '|' + W).slice(0, 6), 36) || 7, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     var spots = [], PW = 4, PH = 3;
