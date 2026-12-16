@@ -220,7 +220,7 @@ window.VOYAGE = {
         { crew: 'pip', at: [4, 7], facing: 'right',
           lines: ['Tip: in a Punnett square, every box gets one letter from above and one from the side.', 'Write the capital letter first: Bb, not bB.'] }
       ],
-      pal: [13, 13],
+      pal: [14, 13],  // one tile east of the chalkboard: at [13, 13] Fizz sat on the board and couldn't be talked to (Dillon, 16 Dec 2026)
       props: [{ kind: 'peas', at: [4, 9] }, { kind: 'peas', at: [5, 9] }, { kind: 'peas', at: [6, 9] }, { kind: 'peas', at: [7, 9] }, { kind: 'peas', at: [8, 9] },
               { kind: 'peas', at: [6, 11] }, { kind: 'peas', at: [7, 11] }, { kind: 'peas', at: [8, 11] }, { kind: 'peas', at: [9, 11] },
               { kind: 'peas', at: [17, 10] }, { kind: 'peas', at: [18, 10] }, { kind: 'peas', at: [19, 10] }, { kind: 'peas', at: [20, 10] },
