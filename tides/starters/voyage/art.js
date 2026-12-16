@@ -701,6 +701,15 @@ window.VoyageArt = (function () {
       x.strokeStyle = INK; x.lineWidth = 1.5;
       if (done) { x.fillStyle = 'rgba(95,242,224,.35)'; x.beginPath(); x.arc(16, 20, 10, 0, 7); x.fill(); }
       x.fillStyle = done ? '#ff4f6d' : '#e0566f'; x.beginPath(); x.moveTo(16, 26); x.bezierCurveTo(8, 20, 10, 14, 16, 18); x.bezierCurveTo(22, 14, 24, 20, 16, 26); x.fill(); x.stroke();
+    } else if (name === 'research') {   // research board (16 Dec 2026): a cork notice board with pinned papers and a magnifying glass; frame 1 = a gold star pinned on
+      x.fillStyle = '#7a4e2d'; x.fillRect(8, 20, 3, 11); x.fillRect(21, 20, 3, 11);
+      rr(x, '#c99a5b', 3, 4, 26, 18, 2); x.stroke();
+      x.fillStyle = '#f6eedd'; x.fillRect(6, 7, 8, 10); x.fillRect(16, 9, 9, 7);
+      x.fillStyle = '#9a9aa8'; x.fillRect(7, 9, 6, 1); x.fillRect(7, 11, 5, 1); x.fillRect(7, 13, 6, 1); x.fillRect(17, 11, 7, 1); x.fillRect(17, 13, 5, 1);
+      x.fillStyle = '#ff6f61'; x.fillRect(9, 6, 2, 2); x.fillStyle = '#3aa5c4'; x.fillRect(20, 8, 2, 2);
+      x.lineWidth = 2; x.strokeStyle = '#3a3550'; x.beginPath(); x.arc(22, 22, 4, 0, 7); x.stroke(); x.beginPath(); x.moveTo(19, 25); x.lineTo(15, 29); x.stroke();
+      x.fillStyle = 'rgba(159,245,255,.6)'; x.beginPath(); x.arc(22, 22, 3, 0, 7); x.fill(); x.strokeStyle = INK; x.lineWidth = 1.5;
+      if (done) { x.fillStyle = '#ffc845'; x.beginPath(); for (var si = 0; si < 10; si++) { var ra = si % 2 ? 2 : 5, an = -Math.PI / 2 + si * Math.PI / 5; x.lineTo(26 + ra * Math.cos(an), 6 + ra * Math.sin(an)); } x.closePath(); x.fill(); x.stroke(); }
     } else if (name === 'shop') {   // crew shop: a market stall with a striped awning and a sea glass sign
       x.fillStyle = '#7a4e2d'; x.fillRect(5, 10, 3, 19); x.fillRect(24, 10, 3, 19);
       rr(x, '#9a6a3c', 3, 19, 26, 9, 1); x.stroke();

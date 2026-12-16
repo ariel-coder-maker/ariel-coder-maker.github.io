@@ -298,3 +298,24 @@ html.calm .wildflash { display: none; }
 .helditem { margin: 4px 0; }
 .helditem select { font: inherit; padding: 2px 6px; border-radius: 8px; }
 .item-chip .btn { margin-left: 4px; padding: 1px 8px; }
+
+/* ---------- Topic banks + research tasks (16 Dec 2026) ---------- */
+.qtag { display: inline-block; margin: 8px 0 0; padding: 2px 9px; border-radius: 999px; background: rgba(95, 242, 224, .14); border: 1px solid rgba(95, 242, 224, .4); font-size: .8rem; }
+.rlist { display: grid; gap: 8px; margin: 10px 0; }
+.rtask { display: grid; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; cursor: pointer; }
+.rtask:hover, .rtask:focus-visible { border-color: #5ff2e0; }
+.rtask.done { border-color: #7be08f; background: rgba(123, 224, 143, .1); }
+.rtask small { opacity: .8; }
+.rsteps { padding-left: 1.2em; line-height: 1.5; }
+.rsteps .rsearch { display: inline-block; margin: 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: inherit; font-size: 14px; }
+#rsum, #rref { width: 100%; box-sizing: border-box; margin: 4px 0 2px; font: inherit; }
+.apahelp { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .05); }
+.apahelp summary { cursor: pointer; font-weight: 600; }
+label.own { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.rresult { margin: 10px 0 4px; padding: 8px 12px; border-radius: 8px; }
+.rresult.good { background: rgba(123, 224, 143, .16); border: 1px solid #7be08f; }
+.rresult.bad { background: rgba(255, 200, 69, .12); border: 1px solid #ffc845; }
+ul.rfb { list-style: none; padding: 0; margin: 4px 0 8px; }
+ul.rfb li { padding: 3px 0; }
+ul.rfb li.ok span { color: #7be08f; }
+ul.rfb li.bad span { color: #ff6f61; font-weight: 700; }

@@ -360,6 +360,9 @@
     SAVE.acc = SAVE.acc || {}; Object.keys(S.acc || {}).forEach(function (i) { var A = SAVE.acc[i] = SAVE.acc[i] || {}; Object.keys(S.acc[i]).forEach(function (t) { var a = A[t] || [0, 0], b = S.acc[i][t]; A[t] = [Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }); });
     SAVE.qm = SAVE.qm || {}; Object.keys(S.qm || {}).forEach(function (k) { SAVE.qm[k] = Math.max(SAVE.qm[k] || 0, S.qm[k]); });
     ['notes', 'fb'].forEach(function (k) { SAVE[k] = SAVE[k] || {}; for (var j in (S[k] || {})) SAVE[k][j] = S[k][j]; });
+    // research tasks (16 Dec 2026): a finished one stays finished; section counters keep the bigger count
+    SAVE.res = SAVE.res || {}; Object.keys(S.res || {}).forEach(function (k) { var a = SAVE.res[k], b = S.res[k]; if (!a || (b.ok && !a.ok)) SAVE.res[k] = b; });
+    SAVE.secN = SAVE.secN || {}; Object.keys(S.secN || {}).forEach(function (k) { SAVE.secN[k] = Math.max(SAVE.secN[k] || 0, S.secN[k]); });
     // an island in progress: keep whichever copy got further (a cleared island has no run left to keep)
     var far = function (r) { return r ? Object.keys(r.beaten || {}).length + Object.keys(r.done || {}).length + Object.keys(r.got || {}).length + (r.bag || []).length : -1; };
     SAVE.run = SAVE.run || {};
@@ -591,7 +594,7 @@
         var t = tex.addCanvas(k, ART.sheet(k));
         for (var i = 0; i < 12; i++) t.add(i, 0, (i % 3) * T, Math.floor(i / 3) * T, T, T);
       });
-      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'whirlpool', 'mendel', 'hive', 'standa', 'standb', 'standg', 'raygun', 'telescope', 'starchart', 'sealdoor'].forEach(function (k) {
+      ['beacon', 'forge', 'spring', 'stone', 'mine', 'lock', 'ladder', 'none', 'doorway', 'closet', 'goldchest', 'note', 'grave', 'statue', 'sodium', 'board', 'heal', 'shop', 'research', 'whirlpool', 'mendel', 'hive', 'standa', 'standb', 'standg', 'raygun', 'telescope', 'starchart', 'sealdoor'].forEach(function (k) {
         if (tex.exists('st-' + k)) return;
         var t = tex.addCanvas('st-' + k, ART.station(k)); t.add(0, 0, 0, 0, T, T); t.add(1, 0, T, 0, T, T);
       });
@@ -696,8 +699,12 @@
       /* ⚕ Tide Station near where you land (Dillon, 9 Dec 2026): the clinic heals the whole crew for free, the stall
          sells crewmates you missed and spark potions for sea glass. Placed on its own next to the start, on two
          tiles that never cut off any part of the island; area.station: [x, y] puts it somewhere else, false hides it. */
-      scene.stationAt = null;
-      if (SAVE.pal && W === 'o' && area.station !== false) {
+      /* 16 Dec 2026 (Dillon: "the levels all need the basics like the heal centers, the marts"): the station now also
+         stands inside the main building and in every room with monsters in it, and outdoors it gets a third tile,
+         the 🔎 research board (research tasks done outside the game). area.station: true forces one into a room. */
+      scene.stationAt = null; scene.boardAt = null;
+      var fights = area.fog.length || area.challenges.length || (island.boss && W === bossArea());
+      if (SAVE.pal && area.station !== false && (W === 'o' || W === 'i' || area.station || fights)) {
         var blk = {}; [].concat(area.missions, area.stops, area.doors, area.things, area.challenges).forEach(function (e) { blk[e.at] = 1; });
         var free = {}; [].concat(area.people, area.fog).forEach(function (e) { free[e.at] = 1; });
         [].concat(area.glass, area.potions).forEach(function (g) { free[g] = 1; }); area.pieces.forEach(function (pc) { if (pc.at) free[pc.at] = 1; });
@@ -708,22 +715,36 @@
           while (q.length) { var c0 = q.shift(); n++; N4.forEach(function (d) { var t2 = [c0[0] + d[0], c0[1] + d[1]]; if (!seen[t2] && walkable(t2[0], t2[1]) && !blk[t2] && !extra[t2]) { seen[t2] = 1; q.push(t2); } }); }
           return { n: n, seen: seen };
         };
-        var base = reach({}), okSpot = function (a, b) {
-          if (!base.seen[a] || !base.seen[b] || blk[a] || blk[b] || free[a] || free[b]) return false;
-          var open6 = [[a[0], a[1] - 1], [a[0], a[1] + 1], [a[0] - 1, a[1]], [b[0], b[1] - 1], [b[0], b[1] + 1], [b[0] + 1, b[1]]].filter(function (q) { return walkable(q[0], q[1]) && !blk[q]; }).length;
-          if (open6 < 5) return false;   // open ground, not the end of a pier or a corridor
-          var ex = {}; ex[a] = 1; ex[b] = 1; return reach(ex).n === base.n - 2;
+        var base = reach({});
+        // a row of tiles on open ground (not the end of a pier or a corridor) that never cuts off any part of the area
+        var okRow = function (cells, lax) {
+          var mine = {}; cells.forEach(function (c) { mine[c] = 1; });
+          for (var i = 0; i < cells.length; i++) { var c = cells[i]; if (!base.seen[c] || blk[c] || free[c]) return false; }
+          var a = cells[0], b = cells[cells.length - 1], around = [[a[0] - 1, a[1]], [b[0] + 1, b[1]]];
+          cells.forEach(function (c) { around.push([c[0], c[1] - 1], [c[0], c[1] + 1]); });
+          var open = around.filter(function (q) { return walkable(q[0], q[1]) && !blk[q] && !mine[q]; }).length;
+          if (!lax && open < around.length - 1) return false;   // lax: a corridor is fine indoors, as long as nothing is cut off
+          return reach(mine).n === base.n - cells.length;
         };
-        if (area.station) { if (walkable(area.station[0], area.station[1])) scene.stationAt = [area.station, [area.station[0] + 1, area.station[1]]]; }
-        else {   // walk outwards from the start and take the first good pair, at least 2 steps away
+        var findRow = function (len, maxD, lax) {   // walk outwards from the start; take the first good row at least 2 steps away
           var dist = {}, q2 = [start0]; dist[start0] = 0;
-          while (q2.length && !scene.stationAt) {
+          while (q2.length) {
             var c1 = q2.shift();
-            if (dist[c1] >= 2 && dist[c1] <= 9) { var nb = [c1[0] + 1, c1[1]]; if (okSpot(c1, nb)) { scene.stationAt = [c1, nb]; break; } }
+            if (dist[c1] >= 2 && dist[c1] <= maxD) { var row = []; for (var k = 0; k < len; k++) row.push([c1[0] + k, c1[1]]); if (okRow(row, lax)) return row; }
             N4.forEach(function (d) { var t3 = [c1[0] + d[0], c1[1] + d[1]]; if (dist[t3] == null && base.seen[t3]) { dist[t3] = dist[c1] + 1; q2.push(t3); } });
           }
+          return null;
+        };
+        var wantBoard = W === 'o' && hasResearch();
+        if (area.station && area.station.length) { if (walkable(area.station[0], area.station[1])) scene.stationAt = [area.station, [area.station[0] + 1, area.station[1]]]; }
+        else {
+          var row3 = wantBoard ? findRow(3, 9) : null;
+          if (row3) { scene.stationAt = [row3[0], row3[1]]; scene.boardAt = row3[2]; }
+          else scene.stationAt = findRow(2, 9) || findRow(2, 16) || (W !== 'o' ? findRow(2, 16, true) : null);
         }
         if (scene.stationAt) { add('cure', 'st-heal', scene.stationAt[0], 'down', 1, true); add('kshop', 'st-shop', scene.stationAt[1], 'down', 1, true); }
+        if (wantBoard && !scene.boardAt && scene.stationAt) { scene.stationAt.forEach(function (c) { blk[c] = 1; }); base = reach({}); var r1 = findRow(1, 16); if (r1) scene.boardAt = r1[0]; }
+        if (scene.boardAt) add('rboard', 'st-research', scene.boardAt, 'down', 1, true);
       }
       if (palAt) {   // the companion walks through you, so it never traps you in a corridor
         var pk = SAVE.pal ? kindOf(fighter()) : 'fizz'; if (!tex.exists(pk)) { var pt = tex.addCanvas(pk, ART.sheet(pk)); for (var pi = 0; pi < 12; pi++) pt.add(pi, 0, (pi % 3) * T, Math.floor(pi / 3) * T, T, T); }
@@ -918,6 +939,7 @@
     else if (id === 'boss') battle('boss', island.boss, true);
     else if (id === 'cure') healCrew();
     else if (id === 'kshop') crewShop();
+    else if (id === 'rboard') researchBoard();
     else if (/^ch\d+$/.test(id)) { var C = area.challenges[+id.slice(2)]; if (!needsReading(C)) battle(id, Object.assign({}, C, { challenge: true, tier: C.tier || 3 }), false); }
     else if (id.indexOf('fog') === 0) { if (!needsReading(area.fog[+id.slice(3)])) battle(id, area.fog[+id.slice(3)], false); }
     else if (id[0] === 'm') mission(+id.slice(1));
@@ -1163,6 +1185,7 @@
     });
     q.push([st.left === 0, 'Clear the fog creatures (' + st.left + ' left)']);
     q.push([st.finished, 'Beat the boss. It appears when everything above is done' + (bossArea() === 'i' ? ', deep in ' + island.inside.name : '')]);
+    researchTasks().forEach(function (t) { q.push([resDone(t), 'Research (extra, outside the game): ' + t.title + '. Find the 🔎 board at the Tide Station.']); });
     return q;
   }
   function questLog() {
@@ -1173,8 +1196,9 @@
       '<div class="chips">' + island.words.map(function (w) { return '<span class="chip">' + esc(w) + '</span>'; }).join('') + '</div>' +
       '<p class="muted">Look in: ' + esc(island.pages) + '</p>' +
       '<div class="row"><button class="btn" id="ok" data-close>Got it</button>' + ((island.reading && st.read) || (areaReading() && areaRead()) ? '<button class="btn ghost" id="toRead">📄 Reading</button>' : '') +
-      '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button></div><div id="codeHere"></div>');
+      (hasResearch() ? '<button class="btn ghost" id="toRes">🔎 Research</button>' : '') + '<button class="btn ghost" id="toBag">🎒 Backpack</button><button class="btn ghost" id="toChart">🗺 Sea chart</button><button class="btn ghost" id="myCode">My result code</button><button class="btn ghost" id="mySave">💾 Save code</button></div><div id="codeHere"></div>');
     $('#ok').onclick = close; $('#toBag').onclick = bag; $('#toChart').onclick = chart;
+    if ($('#toRes')) $('#toRes').onclick = researchBoard;
     $('#mySave').onclick = function () { $('#codeHere').innerHTML = saveCodeBox(); wireSaveCopy(); };
     $('#myCode').onclick = function () { $('#codeHere').innerHTML = '<p class="muted small">This code holds your answers so far. Hand it in even if you haven’t finished.</p>' + codeBox(); wireCopy(); };
     if ($('#toRead')) $('#toRead').onclick = function () { reading(true); };
@@ -1538,7 +1562,7 @@
           var mE = x.a.store || x.a.heal ? 1 : eff(x.a.elem, FE);
           return '<button class="move k-' + x.a.kind + (B.move === x.id ? ' on' : '') + '" data-m="' + x.id + '" role="radio" aria-checked="' + (B.move === x.id) + '" title="' + esc(x.a.blurb) + '"><span aria-hidden="true">' + KIND_ICON[x.a.kind] + '</span> ' + esc(x.a.name) + ' <small class="melem" style="--ec:' + ELEM[x.a.elem].c + '">' + ELEM[x.a.elem].i + (mE > 1 ? ' ▲' : mE < 1 ? ' ▼' : '') + '</small></button>';
         }).join('') + '</div><p class="muted small" id="mvhint">' + esc(byId[B.move].blurb) + '</p>' +
-        '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
+        (q.qtag ? '<p class="qtag">' + esc(q.qtag) + '</p>' : '') + '<p class="q-text">' + esc(q.q) + '</p>' + choicesHtml(q.c) + '<div id="nudge"></div>' +
         '<div class="row battle-tools">' + (st.potions ? '<button class="btn ghost small" id="bdrink">♥ Spark potion (' + st.potions + ')</button>' : '') +
         (invN('tonic') + invN('smoke') ? '<button class="btn ghost small" id="bitems">🎒 Items</button>' : '') +
         (foe.challenge && !foe.wild || B.noRun ? '' : '<button class="btn ghost small" id="brun">🏃 Run' + (needEsc ? ' (challenge question)' : '') + '</button>') + '</div>');
@@ -1928,10 +1952,11 @@
     var inBand = shuffle(D.qs.filter(function (q) { return band.indexOf(q.lvl || 1) >= 0; })), rest = shuffle(D.qs.filter(function (q) { return band.indexOf(q.lvl || 1) < 0; }));
     var order = inBand.filter(function (q) { return !seen(q); }).concat(rest.filter(function (q) { return !seen(q) && (q.lvl || 1) > band[band.length - 1]; }), inBand.filter(seen), rest);
     order = order.filter(function (q, i) { return order.indexOf(q) === i; });
-    var n = Math.min(order.length, D.legend ? 4 : (Math.random() < 0.5 ? 2 : 3));
+    var mixing = !!(extBank().length || (island && island.quiz && island.quiz.length));
+    var n = Math.min(order.length + (mixing ? 2 : 0), D.legend ? 4 : mixing ? 3 : (Math.random() < 0.5 ? 2 : 3));
     var tag = function (q) { return Object.assign({}, q, { wild: true, topic: 'Wild · ' + D.name }); };
-    var picks = order.slice(0, n).map(tag), spare = order.slice(n).map(tag).sort(function (a, b) { return (b.lvl || 1) - (a.lvl || 1); });
-    var first = picks[0];
+    var picks = mixWild(order.slice(0, n).map(tag), D), spare = order.slice(n).map(tag).sort(function (a, b) { return (b.lvl || 1) - (a.lvl || 1); });
+    var first = picks[0]; n = picks.length;
     return { wild: true, id: id, name: D.name, kind: D.look || id, elem: D.elem, move: D.move, legend: !!D.legend, intro: D.intro,
       tier: D.legend ? 3 : 1, lvlF: D.legend ? 1.05 : 0.6 + Math.random() * 0.25, hp: n, glass: D.legend ? 6 : 1 + Math.floor(Math.random() * 2),
       q: first.q, c: first.c, a: first.a, hint: first.hint, fact: first.fact, topic: first.topic, wildQ: first, more: picks.slice(1), spare: spare, crew: 'pip' };
@@ -2004,6 +2029,179 @@
     $$('.swatch').forEach(function (b) { b.onclick = function () { var k = b.dataset.c; if (!k || ownsLook(k)) return put('c', k); buy(k, COLOR_PRICE, function () { put('c', k); }); }; });
     $$('.hatbtn').forEach(function (b) { b.onclick = function () { var k = b.dataset.h; if (!k || ownsLook(k)) return put('h', k); buy(k, HATS[k][2], function () { put('h', k); }); }; });
     $('#ok').onclick = function () { if (back) back(); else close(); };
+  }
+
+  /* ---------- Topic banks, mixed questions and research tasks (Dillon, 16 Dec 2026) ----------
+     topicdex.js holds, per topic: "beyond the lesson" questions by section, and research tasks done outside the game.
+     A wild battle now asks the monster's own question, one lesson question from the section asked least so far on
+     this island, and one beyond-the-lesson question. Research tasks are checked at once by rules (no AI): a summary
+     in your own words with the topic's science words, and an APA 7 reference for a web page. */
+  function topicGroup() { var T = window.VOYAGE_TOPICS; if (!T || !island) return null; return T.groups[T.map[(V.id || '') + ':' + island.id]] || null; }
+  function extBank() { return (island && island.ext) || (topicGroup() || {}).ext || []; }
+  function researchTasks() { if (!island || island.research === false) return []; return island.research || (topicGroup() || {}).research || []; }
+  function hasResearch() { return researchTasks().length > 0; }
+  function wqSeen(q) { return !!PROF.wq[hash('w|' + q.q).slice(0, 6)]; }
+  // the section asked least so far on this island, then a question from it nobody has asked this player yet
+  function rotatePick(list, secOf, tag) {
+    if (!list.length) return null;
+    SAVE.secN = SAVE.secN || {};
+    var by = {}; list.forEach(function (q) { var s = secOf(q); (by[s] = by[s] || []).push(q); });
+    var key = function (s) { return island.id + '|' + tag + '|' + s; };
+    var secs = shuffle(Object.keys(by)).sort(function (a, b) { return (SAVE.secN[key(a)] || 0) - (SAVE.secN[key(b)] || 0); });
+    var s = secs[0], qs = by[s], fresh = qs.filter(function (q) { return !wqSeen(q); }), from = fresh.length ? fresh : qs;
+    var q = from[Math.floor(Math.random() * from.length)];
+    SAVE.secN[key(s)] = (SAVE.secN[key(s)] || 0) + 1; PROF.wq[hash('w|' + q.q).slice(0, 6)] = 1;
+    return { sec: s, q: q };
+  }
+  function lessonPick() {
+    var pool = [];
+    areas().forEach(function (a) { a[1].fog.forEach(function (f) {
+      if (f.q && f.c) pool.push({ q: f.q, c: f.c, a: f.a, hint: f.hint, fact: f.fact, topic: topicOf(f) });
+      (f.more || []).forEach(function (m) { if (m.q && m.c) pool.push(Object.assign({}, m, { topic: topicOf(m) })); });
+    }); });
+    (island.quiz || []).forEach(function (m) { pool.push(Object.assign({}, m, { topic: topicOf(m) })); });
+    pool = pool.filter(function (q) { return q.c && q.c.length > 1 && q.a != null; });
+    var P = rotatePick(pool, function (q) { return q.topic; }, 'L'); if (!P) return null;
+    return Object.assign({}, P.q, { qtag: '📘 Lesson · ' + P.sec });
+  }
+  function extPick() {
+    var g = gradeOf(), band = g <= 1 ? [1] : g <= 3 ? [1, 2] : [2, 3], all = extBank();
+    var list = all.filter(function (q) { return band.indexOf(q.lvl || 1) >= 0; }); if (!list.length) list = all;
+    var P = rotatePick(list, function (q) { return q.sec || 'Beyond the lesson'; }, 'E'); if (!P) return null;
+    return Object.assign({}, P.q, { wild: true, topic: 'Beyond · ' + P.sec, qtag: '🔭 Beyond the lesson' + (P.sec === 'Beyond the lesson' ? '' : ' · ' + P.sec) });
+  }
+  // a wild battle: its own question first, then a lesson question and a beyond-the-lesson question in either order
+  function mixWild(picks, D) {
+    var mix = [lessonPick(), extPick()].filter(Boolean); if (!mix.length) return picks;
+    picks = picks.map(function (q) { return Object.assign({}, q, { qtag: '✦ ' + D.name + '’s own question' }); });
+    var own = picks.slice(0, Math.max(1, picks.length - mix.length));
+    return own.concat(shuffle(mix));
+  }
+
+  /* research tasks: pinned on the 🔎 board beside the Tide Station, and in the quest log */
+  function resKey(t) { return island.id + ':' + t.id; }
+  function resDone(t) { return !!((SAVE.res || {})[resKey(t)] || {}).ok; }
+  function researchBoard() {
+    var R = researchTasks(); if (!R.length) return say('Nothing is pinned on this board yet.');
+    open('<span class="tag">🔎 Research board</span><h2>Research tasks</h2>' +
+      '<p>These happen outside the game. Read one article, then come back and write what you understood and where it came from. The game checks it straight away and tells you what to fix.</p>' +
+      '<div class="rlist">' + R.map(function (t, i) {
+        return '<button class="rtask' + (resDone(t) ? ' done' : '') + '" data-i="' + i + '"><b>' + (resDone(t) ? '✓ ' : '') + esc(t.title) + '</b> <small>' + (t.ext ? '🔭 Beyond the lesson' : '📘 Lesson topic') + '</small><span class="muted small">' + esc(t.ask) + '</span></button>';
+      }).join('') + '</div><div class="row"><button class="btn ghost" id="ok">Back to the island</button></div>');
+    $('#ok').onclick = close;
+    $$('.rtask').forEach(function (b) { b.onclick = function () { researchTask(R[+b.dataset.i]); }; });
+    var sp = scene && scene.sprites && scene.sprites.rboard; if (sp) sp.setFrame(R.every(resDone) ? 1 : 0);
+  }
+  function words(t) { return (String(t || '').match(/[A-Za-zÀ-ɏ'’-]+|\d+(?:\.\d+)?/g) || []); }
+  function checkSummary(text, t, minW) {
+    var s = String(text || '').trim(), out = [], w = words(s), low = s.toLowerCase();
+    var row = function (ok, msg, tip) { out.push({ ok: ok, msg: msg, tip: !!tip }); };
+    if (!s) return [{ ok: false, msg: 'Write what you understood in the first box.' }];
+    row(w.length >= minW, w.length >= minW ? 'Length: ' + w.length + ' words. Good.' : 'Write at least ' + minW + ' words. You have ' + w.length + '.');
+    var sentences = (s.match(/[.!?](\s|$)/g) || []).length;
+    row(sentences >= 2, sentences >= 2 ? 'You wrote full sentences.' : 'Write at least two full sentences, each ending with a full stop.');
+    if (/https?:\/\//i.test(s)) row(false, 'Keep the link in the reference box, not in your summary.');
+    var uniq = {}; w.forEach(function (x) { uniq[x.toLowerCase()] = 1; });
+    if (w.length >= 12 && Object.keys(uniq).length / w.length < 0.4) row(false, 'Lots of words repeat. Write real sentences about what you read.');
+    var keys = t.keys || [], hit = keys.filter(function (k) { return low.indexOf(k.toLowerCase()) >= 0; });
+    var miss = keys.filter(function (k) { return hit.indexOf(k) < 0; }).slice(0, 4);
+    if (!hit.length) row(false, 'Use science words from the topic, for example: ' + miss.join(', ') + '.');
+    else if (hit.length === 1) row(true, 'You used the word "' + hit[0] + '". Try to add one more, like: ' + miss.slice(0, 3).join(', ') + '.', true);
+    else row(true, 'Science words used: ' + hit.join(', ') + '.');
+    if (!/\bbecause\b|\bso\b|\bthis means\b|\btherefore\b|\bwhich\b|\bwhen\b/i.test(s)) row(true, 'Explain how or why: try a sentence with "because" or "this means".', true);
+    return out;
+  }
+  /* APA 7, a web page:  Author, A. A. (Year, Month Day). Title of the page. Site Name. URL
+     (organization as author: NASA. (2023). …   no date: (n.d.)) */
+  function checkAPA(raw) {
+    var r = String(raw || '').replace(/\s+/g, ' ').trim(), out = [];
+    var row = function (ok, msg, tip) { out.push({ ok: ok, msg: msg, tip: !!tip }); };
+    if (!r) return [{ ok: false, msg: 'Write your source in the second box.' }];
+    var urlM = /https?:\/\/[^\s]+/i.exec(r), dateM = /\((\d{4}[a-z]?(?:, [A-Za-z]+\.?(?: \d{1,2})?)?|n\.\s?d\.)\)/.exec(r);
+    if (/^https?:/i.test(r)) row(false, 'Don’t start with the link. Start with the author: Surname, A. (or the organization, like NASA.).');
+    // author
+    var before = dateM ? r.slice(0, dateM.index).trim() : '';
+    if (dateM && !before) row(false, 'Put the author first, before the date: Surname, A. (2024).');
+    else if (before && !/^https?:/i.test(before)) {
+      if (/^[A-Z][A-Za-z'’-]+,\s+[A-Z][a-z]{2,}/.test(before)) row(false, 'Use initials for first names: "Smith, J." not "Smith, John".');
+      else if (!/\.$/.test(before)) row(false, 'Put a full stop after the author: "' + before + '." then the date.');
+      else if (/^[A-Z][A-Za-z'’-]+,\s?([A-Z]\.\s?)+/.test(before)) row(true, 'Author: surname first, then initials. Good.');
+      else { row(true, 'Author: ' + before); if (/^[A-Z][a-z]+ [A-Z][a-z]+\.$/.test(before)) row(true, 'If "' + before.slice(0, -1) + '" is a person, flip it: surname first, then the initial (Smith, J.). If it’s an organization, it’s fine.', true); }
+    }
+    // date
+    if (dateM) {
+      row(true, 'Date in brackets: ' + dateM[0]);
+      var afterDate = r.slice(dateM.index + dateM[0].length);
+      if (!/^\./.test(afterDate)) row(false, 'Put a full stop straight after the date bracket: ' + dateM[0] + '.');
+    } else if (/\b(19|20)\d{2}\b/.test(r)) row(false, 'Put the date in brackets right after the author: (2024) or (2024, May 3).');
+    else row(false, 'Add the date in brackets after the author. No date on the page? Write (n.d.).');
+    // title and site
+    if (dateM) {
+      var end = urlM && urlM.index > dateM.index ? urlM.index : r.length, mid = r.slice(dateM.index + dateM[0].length, end).replace(/^\.\s*/, '').trim();
+      if (/retrieved from/i.test(mid)) { row(true, 'APA 7 drops "Retrieved from". Just put the link at the end.', true); mid = mid.replace(/retrieved from/i, '').trim(); }
+      var parts = mid.split(/(?<=[.?!])\s+/).map(function (x) { return x.replace(/\.$/, '').trim(); }).filter(function (x) { return x.length > 0; });
+      if (!parts.length || !words(parts[0]).length) row(false, 'Add the title of the page after the date, then a full stop.');
+      else {
+        row(true, 'Title: ' + parts[0]);
+        if (parts.length >= 2) row(true, 'Website name: ' + parts[1]);
+        else row(true, 'Add the website’s name after the title (skip it only if it’s the same as the author).', true);
+      }
+    }
+    // link
+    if (!urlM) row(false, 'Add the full link at the end, copied from the address bar (it starts with https://).');
+    else {
+      var u = urlM[0];
+      if (/google\.[a-z.]+\/search|bing\.com\/search|duckduckgo\.com\/\?/i.test(u)) row(false, 'That’s a search results link. Open the article itself and copy its link.');
+      else if (dateM && urlM.index < dateM.index) row(false, 'The link goes last. Order: Author. (Date). Title. Site. Link');
+      else if (r.slice(urlM.index + u.length).trim()) row(false, 'The link goes last, with nothing after it.');
+      else if (/[.,]$/.test(u)) row(false, 'No full stop after the link. APA ends with the bare URL.');
+      else row(true, 'Link at the end. Good.');
+      if (/wikipedia\.org/i.test(u)) row(true, 'Wikipedia is a fine place to start. For school research, try the source it cites at the bottom of the page.', true);
+    }
+    return out;
+  }
+  function fbList(title, rows) {
+    return '<h3>' + title + '</h3><ul class="rfb">' + rows.map(function (x) { return '<li class="' + (x.tip ? 'tip' : x.ok ? 'ok' : 'bad') + '"><span aria-hidden="true">' + (x.tip ? '💡' : x.ok ? '✓' : '✗') + '</span> ' + esc(x.msg) + '</li>'; }).join('') + '</ul>';
+  }
+  function researchTask(t) {
+    SAVE.res = SAVE.res || {};
+    var d = SAVE.res[resKey(t)] || {}, minW = gradeOf() <= 2 ? 30 : 50;
+    open('<span class="tag">Research · ' + (t.ext ? '🔭 beyond the lesson' : '📘 lesson topic') + '</span><h2>' + (d.ok ? '✓ ' : '') + esc(t.title) + '</h2>' +
+      '<p><b>Find out:</b> ' + esc(t.ask) + '</p>' +
+      '<ol class="rsteps"><li>Open a search in a new tab: ' + (t.search || []).map(function (s) { return '<a class="rsearch" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + encodeURIComponent(s) + '">' + esc(s) + ' ↗</a>'; }).join(' ') + '</li>' +
+      '<li>Pick a page you can trust: an encyclopedia like Britannica, a museum, a university, BBC Bitesize, Khan Academy, NASA, or a science news site. Not a forum, a shop or a video comment.</li>' +
+      '<li>Read it. Then come back to this tab: your game is still here.</li></ol>' +
+      '<label for="rsum"><b>What I understood</b> <span class="muted small">(your own words, at least ' + minW + ' words)</span></label><textarea id="rsum" rows="5" maxlength="1500">' + esc(d.sum || '') + '</textarea><p class="muted small" id="rwc"></p>' +
+      '<label for="rref"><b>My source, in APA 7 style</b></label><textarea id="rref" rows="2" maxlength="400" spellcheck="false" placeholder="Surname, A. (2024, May 3). Title of the page. Site Name. https://…">' + esc(d.ref || '') + '</textarea>' +
+      '<details class="apahelp"><summary>How to write an APA reference for a web page</summary><p class="mono small">Author, A. (Year, Month Day). Title of the page. Site Name. URL</p>' +
+      '<ul class="small"><li>A person: surname first, then initials: <b>Rivera, M.</b></li><li>No person named? Use the organization: <b>NASA.</b></li><li>No date on the page? Write <b>(n.d.)</b></li><li>Copy the full link from the address bar. No full stop after it.</li></ul>' +
+      '<p class="small">Made-up example: <span class="mono">Lee, K. (2023, March 14). Why iron rusts. Science Corner. https://www.example.com/why-iron-rusts</span></p></details>' +
+      '<label class="own"><input type="checkbox" id="rown"' + (d.ok ? ' checked' : '') + '> I wrote the summary in my own words. I didn’t copy and paste.</label>' +
+      '<div class="row"><button class="btn" id="rcheck">Check my work</button><button class="btn ghost" id="rback">Back to the board</button></div><div id="rfb" aria-live="polite"></div>');
+    var wc = function () { var n = words($('#rsum').value).length; $('#rwc').textContent = n + ' / ' + minW + ' words'; };
+    $('#rsum').oninput = wc; wc();
+    $('#rback').onclick = researchBoard;
+    $('#rcheck').onclick = function () {
+      var sum = $('#rsum').value.trim(), ref = $('#rref').value.trim(), own = $('#rown').checked;
+      var A = checkSummary(sum, t, minW), B = checkAPA(ref);
+      if (!own) A.push({ ok: false, msg: 'Tick the box to say you wrote it in your own words.' });
+      var pass = A.concat(B).every(function (x) { return x.ok; }), first = pass && !d.ok;
+      d = SAVE.res[resKey(t)] = { sum: sum.slice(0, 1500), ref: ref.slice(0, 400), ok: d.ok || pass, tries: (d.tries || 0) + 1 };
+      var reward = '';
+      if (first) {
+        SAVE.g = (SAVE.g || 0) + 5; reward = '+5 sea glass';
+        if (t.ext && ITEMS.study_lens) { invAdd('study_lens'); reward += ' and a Study Lens 🔍'; } else if (ITEMS.tonic) { invAdd('tonic', 2); reward += ' and 2 Tonics'; }
+        sfx('heal');
+      }
+      var answer = 'Understood: ' + sum + ' || Source: ' + ref;
+      if (CLOUD) logAnswer({ topic: 'Research · ' + t.title, q: t.ask, pick: answer, ok: pass });
+      else if (pass) toForm('Research · ' + t.title, answer);
+      saveRun(); persist(); hud();
+      $('#rfb').innerHTML = '<div class="rresult ' + (pass ? 'good' : 'bad') + '"><b>' + (pass ? (first ? 'Research done! ' + reward + '.' : 'Still all correct. Nice.') : 'Almost. Fix the ✗ lines, then press Check again.') + '</b></div>' +
+        fbList('Your summary', A) + fbList('Your APA reference', B) +
+        (pass ? '<p class="muted small">Your teacher can read this summary and source.</p>' : '');
+      say(pass ? 'Research checked. All correct.' : 'Research checked. Some lines need fixing.');
+    };
   }
 
   /* ---------- Tide Station (Dillon, 9 Dec 2026) ---------- */
@@ -3155,7 +3353,7 @@
     var dun = new Image(); dun.onload = function () { ART.useDungeon(dun); one(); }; dun.onerror = one; dun.src = 'kenney/tiny-dungeon.png';
   }
   window.__voyage = { state: function () { return st; }, ge: function () { return ge; }, save: function () { return SAVE; }, island: function () { return island; }, code: makeCode, hash: hash, saveCode: makeSaveCode, loadCode: loadSaveCode, loseHeart: loseHeart,
-    scene: function () { return scene; }, push: function () { cloudPush(true); }, station: function () { return scene && scene.stationAt; }, heal: function () { healCrew(); }, shop: function () { crewShop(); }, nameIt: function (id) { nameIt(id); }, glass: function () { return glassLeft(); }, xpFor: xpFor, battleXp: battleXp, who: function () { return WHO; }, prof: function () { return PROF; },
+    scene: function () { return scene; }, push: function () { cloudPush(true); }, station: function () { return scene && scene.stationAt; }, board: function () { return scene && scene.boardAt; }, research: function () { researchBoard(); }, apa: function (r) { return checkAPA(r); }, mkWild: function (id) { return makeWild(id); }, heal: function () { healCrew(); }, shop: function () { crewShop(); }, nameIt: function (id) { nameIt(id); }, glass: function () { return glassLeft(); }, xpFor: xpFor, battleXp: battleXp, who: function () { return WHO; }, prof: function () { return PROF; },
     challenge: function (n) { st.modal = false; fight('ch' + (n || 0), Object.assign({}, here().challenges[n || 0], { challenge: true, tier: 3 }), false); }, swim: function () { return canSwim(); }, travel: function (k) { travel(k); }, door: function (n) { door(n); },
     mission: function (n) { st.modal = false; mission(n); },
     mus: function () { return { on: !!mus.timer, bpm: mus.tune && mus.tune.bpm, step: mus.step }; },
