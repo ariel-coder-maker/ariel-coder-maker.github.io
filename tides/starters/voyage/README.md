@@ -133,3 +133,20 @@ Dillon asked for these on 16 Dec 2026. They work on every island with no course 
 - **The Tide Mart** (the shop at every Tide Station): Supplies, Gear, Style and Crew corners, all paid in sea glass.
 - **Design studio** (Mart → Style, or backpack): colours and hats for you and every crewmate. Buy a look once, then anyone can wear it. Looks show on the map and in battles (`PROF.ward`, `PROF.look`).
 - **Ordered puzzles** (`assemble` with `ordered: true`) now show the pieces you carry in a shuffled order. `area.shuffleFog: true` makes an area's monsters swap places each visit; the Shrink Lab cell uses it so the mitosis cards never turn up in order.
+
+## Round 2: stations everywhere, mixed questions, research tasks (16 Dec 2026)
+
+- **Tide Station everywhere.** The heal hut and Tide Mart now also stand inside the main building and in every room
+  that has monsters. In a narrow corridor they sit in one lane, never blocking the way. `area.station: false` hides
+  one, `area.station: true` forces one into a quiet room.
+- **🔎 Research board** next to the station outdoors (and a 🔎 Research button in the quest log). Each topic has two
+  tasks, one on the lesson and one beyond it, in `topicdex.js`. Students leave the game, read one article, then write
+  what they understood and an APA 7 reference. `checkSummary` and `checkAPA` in world.js check both at once, by rules
+  (no AI), and say what to fix; they can retry as often as they like. First pass: +5 sea glass and 2 Tonics (a Study
+  Lens for the beyond-the-lesson task). With sign-in on, every check goes to the class sheet as topic
+  "Research · title", with the summary and the source. An island can bring its own `research: [...]` or turn it off
+  with `research: false`.
+- **Mixed questions in wild battles.** Three questions: the monster's own, one lesson question from the section asked
+  least so far on that island (`SAVE.secN`), and one "beyond the lesson" question from `topicdex.js`, picked near the
+  course's grade. Each shows a small tag (✦ own, 📘 Lesson · section, 🔭 Beyond the lesson · section). Lesson monsters
+  with their own question lists still ask only about their own topic.
