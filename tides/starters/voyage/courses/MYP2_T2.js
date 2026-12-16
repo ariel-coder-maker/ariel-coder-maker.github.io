@@ -3,7 +3,8 @@
 
    The Shrink Lab is shared with MYP 5 (courses/MYP5_T2.js): same maps and places, different words.
    Everything here uses only grade 7 lesson 1–4 vocabulary (school_data/exports/materials/MYP2_T2/vocab):
-   no dominant or recessive yet (lesson 5), no spindle fibres or cytokinesis (MYP 2 learned "centrioles pull"). */
+   no dominant or recessive yet (lesson 5), no spindle fibres or cytokinesis (MYP 2 learned "centrioles pull").
+   Forensic Point (L06, lesson 6) comes after lesson 5, so it can use dominant, recessive and probability too. */
 window.VOYAGE = {
   id: 'myp2-t2', grade: 2,
   course: 'MYP 2 Sciences',
@@ -305,6 +306,340 @@ window.VOYAGE = {
                { q: 'A plant is bb. Which word fits?', c: ['homozygous', 'heterozygous', 'gamete', 'mitosis'], a: 0, hint: 'Two of the SAME.' },
                { q: 'Each gamete carries how many alleles of the flower-colour gene?', c: ['One', 'Two', 'Four', 'None'], a: 0, hint: 'Meiosis splits the pair.' },
                { q: 'Why does a Punnett square put gametes on the outside?', c: ['Offspring form when one gamete from each parent joins', 'To make it look neat', 'Because gametes have two alleles', 'Mitosis needs them there'], a: 0, hint: 'One from the top, one from the side.' }] }
+    },
+    {
+      /* Forensic Point (Dillon, 16 Dec 2026): grade 7, Term 2 lesson 6, "DNA as evidence: reading band patterns and
+         Catch the Robber". Lesson 7 is the Criterion D cornerstone (the case-file poster), so no island there.
+         Content from the lesson 6 materials (school_data/exports/materials/MYP2_T2/L06 on Dillon's PC): the word bank,
+         Clone or Unique?, the Band Match gel (crime scene + suspects 1–4: suspect 3 matches all 5 bands), trait
+         evidence, Which Result Do You Trust? and the case-file notes. The island tells its own robbery so it doesn't
+         give away the textbook's Peter Walker case (worksheet Q5–Q8); the logbook stops mirror Q2, Q4, Q8, Q9, Q10.
+         Story: the Echo Pearl, the lens that lights Forensic Point's lighthouse, was stolen from Pearl & Co. and the
+         fog has closed in on the Echo Isles. Lesson 5 review on the dock first (Punnett, probability, same DNA in
+         different cells), then: the crime scene (bag the glove) → the DNA lab (run the gel, band match, trust) →
+         the police station (traits, the identical-twin problem) → the Mimic. Buildings and new creatures are drawn in
+         art_forensic.js, maps in maps/forensic.js. Easter eggs: Dolly the sheep, Alec Jeffreys' plaque, a WANTED
+         poster for the Rust Mite, a hidden detective's chest, Rosalind Franklin's note, Old Saw's donuts, Ariel the
+         Mermaid in the south-west sea. */
+      id: 'L06', lessons: '6', uses: { 5: 'review', 6: 'learning' }, open: true, name: 'Forensic Point', map: 'forensic', start: [15, 16],
+      quiz: [
+        { topic: 'DNA evidence', q: 'A DNA fingerprint is…', c: ['the pattern of DNA bands that belongs to one person', 'a fingerprint made with ink', 'a photo of a cell', 'a list of a person’s traits'], a: 0, hint: 'It comes out of a gel.' },
+        { topic: 'Gel electrophoresis', q: 'In gel electrophoresis, which DNA pieces travel furthest?', c: ['the smallest pieces', 'the biggest pieces', 'the oldest pieces', 'all pieces travel the same distance'], a: 0, hint: 'Small things slip through the gel more easily.' },
+        { topic: 'DNA evidence', q: 'Two samples share 4 of 5 bands. Do they match?', c: ['No: every band must match', 'Yes: 4 is most of them', 'Yes, if the biggest band matches', 'Only on Tuesdays'], a: 0, hint: 'A match needs EVERY band.' },
+        { topic: 'Reproduction', q: 'Why do identical twins have the same DNA?', c: ['They grew from one fertilized egg that split in two', 'They have the same birthday', 'They eat the same food', 'They came from two eggs'], a: 0, hint: 'One egg, then two babies.' },
+        { topic: 'Genotype and phenotype', q: 'A witness sees the robber’s red hair. Red hair is the robber’s…', c: ['phenotype', 'genotype', 'gamete', 'DNA fingerprint'], a: 0, hint: 'The trait you can SEE.' },
+        { topic: 'Fair testing', q: 'Why use a new pipette tip for every DNA sample?', c: ['So DNA from one sample can’t get into the next', 'To make the gel run faster', 'Because tips are cheap', 'So the bands are brighter'], a: 0, hint: 'Think contamination.' }
+      ],
+      brief: 'Almost every person’s DNA is unique, because sexual reproduction mixes DNA from two parents. Asexual reproduction makes a clone with exactly the same DNA as its one parent. Identical twins grew from one fertilized egg that split, so they share their DNA. At a crime scene people leave cells behind: skin, saliva, blood, hair roots. Gel electrophoresis turns that DNA into a pattern of bands, a DNA fingerprint: electricity pulls the DNA pieces through a gel to the positive end, and small pieces travel furthest. A match needs every band to match. A child gets every band from the mother or the father. DNA evidence has limits: twins, contamination, and it can’t say when or why the DNA got there.',
+      words: ['asexual reproduction', 'sexual reproduction', 'clone', 'DNA fingerprint', 'gel electrophoresis', 'forensic identification', 'genotype', 'phenotype', 'evidence', 'dominant', 'recessive', 'probability'],
+      pages: 'Grade 7 Sciences textbook, chapter 3, pages 82–84 (DNA fingerprinting and the bank robbery)',
+      reading: { title: 'Can DNA tell us who did it?', minSeconds: 60, paras: [
+        'Almost everyone’s DNA is unique. In sexual reproduction, two parents’ gametes join, so every child gets a new mix of DNA. A brother and a sister from the same parents still have different DNA. In asexual reproduction there is only one parent, so the offspring is a clone: it has exactly the same DNA. A strawberry plant that grows from a runner is a clone.',
+        'Identical twins are the exception. They grew from ONE fertilized egg that split in two, so they have the same DNA as each other. (Their DNA is still a new mix compared with their parents.) Non-identical twins grew from two eggs and two sperm, so their DNA is different.',
+        'Forensic identification means using science to find out who was at a crime scene. People leave cells everywhere: skin cells inside a glove, saliva on a cup, blood, a hair with its root. Every one of those cells has DNA in its nucleus.',
+        'To make a DNA fingerprint, scientists take the DNA out of the cells and cut it into pieces. The pieces go into small holes (wells) at one end of a gel. Then they switch on the electricity. DNA pieces have a negative charge, so they are pulled toward the positive end. Small pieces slip through the gel faster and travel furthest. Big pieces stay near the wells. The pattern of bands is the DNA fingerprint.',
+        'To compare two samples, line them up band by band. A match needs EVERY band to match. If a suspect has 4 of the 5 crime scene bands, that is not a match. A child gets each band from the mother or the father, so parents’ DNA can help when the suspect is missing.',
+        'A witness can only see phenotypes: the traits you can see, like red curly hair. DNA shows the genotype: the alleles a person has. Many people share a phenotype, so traits alone can’t prove who did it.',
+        'DNA evidence has limits. Identical twins have the same DNA fingerprint. A sample can be contaminated with someone else’s DNA, for example by reusing a pipette tip. And DNA only shows that someone’s cells got there, not when, how or why. Good forensic scientists use a new tip for every sample, run all the samples on one gel and repeat the test.'
+      ], source: 'Lesson 6 · Grade 7 Sciences, chapter 3, pages 82–84' },
+      palQ: { q: 'Fizz wants to know: where do the SMALLEST DNA pieces end up in a gel?', c: ['Furthest from the wells, near the positive end', 'Right next to the wells', 'Outside the gel', 'In the middle, always'], a: 0, hint: 'Small pieces slip through fastest.' },
+      people: [
+        { crew: 'mira', at: [16, 15], facing: 'left', briefing: true,
+          lines: ['Welcome to Forensic Point. Normally the lighthouse guides every ship through the Echo Isles.', 'Last night someone smashed a case at Pearl & Co. and stole the Echo Pearl: the lens that makes the lighthouse shine. Since then the fog has closed in, and we can’t sail on.', 'The police found a glove at the scene. Read the logbook first: it explains how DNA can point to a person.', 'Then help the dock: the fog monsters out here are asking about last lesson. After that, the crime scene, the DNA lab and the police station, in that order.', 'Keep your worksheet open. The logbook stops match its questions.'] },
+        { crew: 'pip', at: [13, 14], facing: 'right',
+          lines: ['I’ve been reading detective stories all morning. I suspect everyone. Even Fizz.', 'Tip: a DNA match needs every band. Close isn’t good enough in court.', 'Why did the DNA strand go to the police? It wanted to turn itself in. Then it unzipped.'] }
+      ],
+      pal: [12, 15],
+      props: [{ kind: 'crimescene', at: [2, 4] }, { kind: 'dnalab', at: [12, 1] }, { kind: 'police', at: [21, 4] }],
+      pieces: [{ id: 'casecoffee', label: '☕', name: 'Ariel’s evidence coffee', tool: true, use: 'Sealed in an evidence bag. The cup has Ariel’s cheek cells on it. And extra foam.' }],
+      things: [
+        { id: 'dolly', at: [25, 13], look: 'sheep', name: 'A very calm sheep', lines: ['A sheep with a name tag: DOLLY.', 'Dolly (1996–2003) from the Roslin Institute in Scotland was the first mammal cloned from an adult cell. She had exactly the same DNA as the sheep the cell came from.', 'She says “Baa.” Then she says “Baa” again. Same DNA, same joke.'] },
+        { id: 'jeffreys', at: [11, 9], look: 'note', name: 'A brass plaque', lines: ['FORENSIC POINT HISTORY PLAQUE.', '1984: Alec Jeffreys, a scientist at the University of Leicester in England, saw that DNA band patterns are different for almost every person. He called it DNA fingerprinting.', '1988: it was used to catch a criminal for the first time, and it also cleared an innocent man who had been accused. Evidence works both ways.'] },
+        { id: 'wanted', at: [18, 10], look: 'wanted', name: 'A WANTED poster', lines: ['WANTED: THE RUST MITE.', 'Last seen at Rust Harbour, eating the iron off the boats. Crime: corrosion in the first degree.', 'Reward: 3 sea glass. Do NOT leave it out in the rain.'] },
+        { id: 'jokes', at: [20, 12], look: 'board', name: 'The harbor joke board', lines: ['FORENSIC POINT JOKE BOARD. Add yours!', '“Why did the gel go to therapy? Too much separation.”', '“I told my twin a secret. Now our DNA knows.”', '“The robber left a glove at the scene. Police say he’s handed himself in. Well, half a hand.”'] },
+        { id: 'tape', at: [3, 9], look: 'tape', name: 'Police tape', lines: ['POLICE LINE. DO NOT CROSS.', 'Somebody has stuck a sticky note on it: “Investigators wear gloves and masks. Your own DNA is the easiest thing to leave behind.”'] },
+        { id: 'sleuth', at: [10, 2], look: 'goldchest', name: 'A dusty chest behind the lab', chest: true, glass: 4, lines: ['A dusty chest, hidden behind the DNA lab…'], opened: ['A checked cap, a magnifying glass and four pieces of sea glass. Someone has scratched on the lid: “It’s elementary. It’s DNA.”'] }
+      ],
+      glass: [[9, 6], [20, 2], [27, 11], [9, 16], [24, 15], [16, 18], [2, 12]],
+      potions: [[11, 12], [19, 6]],
+      missions: [
+        { id: 'clones', kind: 'evidence', at: [9, 12], station: 'board', crew: 'mira', topic: 'Clone or unique',
+          title: 'Clone or unique?', prompt: 'The harbor school left its sorting board out. Count the parents first: one parent makes a clone, two parents make a new mix.',
+          table: { caption: 'Eight living things', head: ['', 'What happens'], rows: [['A', 'A bacterium splits into two'], ['B', 'A strawberry plant sends out a runner; a new plant grows'], ['C', 'A piece of potato grows a new potato plant'], ['D', 'A rose cutting grows roots'], ['E', 'Identical twins: one fertilized egg splits in two'], ['F', 'A brother and a sister with the same parents'], ['G', 'Non-identical twins: two eggs, two sperm'], ['H', 'A baby and its mother']] },
+          qs: [
+            { q: 'B: the strawberry plant from a runner is…', c: ['a clone: asexual reproduction, one parent', 'unique: sexual reproduction', 'half clone, half unique', 'not alive'], a: 0, hint: 'How many parents does a runner have?' },
+            { q: 'F: a brother and a sister with the same parents have…', c: ['different DNA: each is a new mix from sexual reproduction', 'exactly the same DNA', 'no DNA from their father', 'the same DNA as their mother'], a: 0, hint: 'Two parents, a new mix each time.' },
+            { q: 'E: identical twins have the same DNA as…', c: ['each other, but a new mix compared with their parents', 'their mother', 'their father', 'nobody: they are both unique'], a: 0, hint: 'The same DNA as WHO? One egg split in two.' },
+            { q: 'G: non-identical twins are…', c: ['unique: two eggs and two sperm', 'clones of each other', 'clones of their mother', 'identical twins with different hair'], a: 0, hint: 'Born the same day, but from two eggs.' },
+            { q: 'So why can DNA point to one person?', c: ['Sexual reproduction makes almost everyone’s DNA unique', 'Everyone’s DNA is the same', 'DNA changes every day', 'Only criminals have DNA'], a: 0, hint: 'Unique, except identical twins.' }
+          ],
+          makes: 'Clone report' }
+      ],
+      stops: [
+        { id: 'q2', at: [7, 12], requires: 'Clone report', title: 'Logbook stop (worksheet Q2): clone or unique', minSeconds: 30, minChars: 60,
+          task: 'Use the sorting board and the logbook.',
+          ask: 'Explain why sexual reproduction makes almost every person’s DNA unique, but asexual reproduction makes a clone. Then explain why identical twins are the exception.',
+          frame: 'Sexual reproduction ___, so ___. Asexual reproduction ___. Identical twins ___.' }
+      ],
+      challenge: { sp: 'helixel', kind: 'helixel', name: 'Helixel', at: [23, 10], crew: 'pip', topic: 'DNA fingerprints',
+        intro: ['✊ Hm-hm. Helixel, consulting detective. I’m a double helix with a cap. The cap is for thinking.', 'Beat me in a battle and I’ll join your crew. Every crew needs a detective.'],
+        joinLine: 'The game is afoot. And so am I. Mostly coil, but still.',
+        q: 'Helixel’s band pattern matches the crime scene in 5 of 5 bands. Helixel has an identical twin, Helixa. What can the DNA tell us?', c: ['It was Helixel OR Helixa: twins share a DNA fingerprint', 'It was definitely Helixel', 'It was definitely Helixa', 'Nothing: twins have no DNA'], a: 0, hint: 'Same egg, same DNA.',
+        more: [{ q: 'Which of these does NOT carry DNA you could test?', c: ['A plastic button', 'A hair with its root', 'Saliva on a cup', 'Skin cells inside a glove'], a: 0, hint: 'DNA is inside cells.' },
+               { q: 'Why does a forensic scientist wear gloves and a mask?', c: ['So their own DNA doesn’t contaminate the evidence', 'To look serious', 'To stay warm', 'Because DNA is poisonous'], a: 0, hint: 'Your own cells fall off all the time.' },
+               { q: 'A DNA match shows that a person’s cells were at the scene. What can it NOT tell us?', c: ['When or why the cells got there', 'Whose cells they were', 'That the cells had DNA', 'That the bands matched'], a: 0, hint: 'DNA can be left days before.' }] },
+      fog: [
+        { name: 'Coin Toss Crab', kind: 'crab', elem: 'tide', at: [4, 11], crew: 'mira', tier: 1,
+          intro: ['Heads I win, tails you lose! I’m the Coin Toss Crab. I flip my shell for every decision.', 'Last lesson you played the coin-toss game. Let’s see what stuck.'],
+          q: 'You toss a coin. What is the probability of heads?', c: ['50%', '25%', '100%', '75%'], a: 0, hint: 'Two sides, one is heads.',
+          more: [{ q: 'Two parents are both Bb for eye color. What is the probability their child is bb?', c: ['25%', '50%', '0%', '100%'], a: 0, hint: 'Draw the Punnett square: one box in four.' },
+                 { q: 'A Punnett square shows…', c: ['the possible genotypes of the offspring', 'exactly what the next baby will look like', 'the parents’ DNA fingerprints', 'how many children a family will have'], a: 0, hint: 'POSSIBLE, with probabilities.' }] },
+        { name: 'Dominant Duke', kind: 'mite', elem: 'metal', at: [22, 13], crew: 'mira', tier: 1,
+          intro: ['Bow down! I am the Dominant Duke. One copy of me and everyone notices.', 'My cousin Recessive Rex only shows up when there are two of him. Shy guy.'],
+          q: 'An allele that shows in the phenotype even if there is only one copy is…', c: ['dominant', 'recessive', 'a clone', 'a gamete'], a: 0, hint: 'That’s me. The Duke.',
+          more: [{ q: 'B = brown eyes (dominant), b = blue eyes (recessive). A person who is Bb has…', c: ['brown eyes', 'blue eyes', 'one brown and one blue eye', 'no eye color'], a: 0, hint: 'One B is enough.' },
+                 { q: 'Which genotype gives blue eyes?', c: ['bb', 'Bb', 'BB', 'bB'], a: 0, hint: 'A recessive allele needs two copies.' }] },
+        { name: 'Same-Same', kind: 'cellblob', elem: 'critter', at: [19, 15], crew: 'pip', tier: 1,
+          intro: ['I’m Same-Same. I’m a skin cell. My brother is a nerve cell. We have the same DNA! We just use different genes.', 'Confusing? Let’s check.'],
+          q: 'Your skin cell and your nerve cell have…', c: ['the same DNA, but they use different genes', 'completely different DNA', 'no DNA at all', 'half your DNA each'], a: 0, hint: 'Same DNA, different cells.',
+          more: [{ q: 'So could police use a skin cell OR a blood cell to make your DNA fingerprint?', c: ['Yes: every cell with a nucleus has the same DNA', 'Only skin cells work', 'Only blood works', 'No: each cell has different DNA'], a: 0, hint: 'All your cells came from one fertilized egg.' }] },
+        { name: 'Glove Goblin', kind: 'smudge', elem: 'toxic', at: [18, 7], crew: 'tavi', tier: 2, requires: 'Glove sample',
+          intro: ['Give me back my glove! …I mean, which glove? I’ve never seen a glove.', 'Fine. Ask me about it. I dare you.'],
+          q: 'Why can a glove left at a crime scene give a DNA fingerprint?', c: ['Skin cells rub off inside it, and every cell has DNA', 'Gloves are made of DNA', 'The glove remembers fingerprints', 'Gloves only keep dirt'], a: 0, hint: 'What falls off your hands?',
+          more: [{ q: 'The glove goes into an evidence bag with a label. Why the label?', c: ['So everyone knows where, when and who collected it', 'To make it look nice', 'To keep the DNA warm', 'Labels make DNA last forever'], a: 0, hint: 'In court, people will ask where the evidence came from.' },
+                 { q: 'Why does the glove go in a PAPER bag, not a plastic one?', c: ['Paper lets it dry out; damp plastic lets mold and bacteria break the DNA down', 'Paper is cheaper', 'Plastic bags are see-through', 'DNA sticks to paper'], a: 0, hint: 'Wet evidence goes moldy in plastic.' }] },
+        { name: 'Band Bandit', kind: 'gelbug', elem: 'spark', at: [8, 13], crew: 'kenji', tier: 2, requires: 'Gel result',
+          intro: ['Ha! I swapped two bands on your gel when nobody was looking. Or did I?', 'Prove you can read a gel, detective.'],
+          q: 'Band 1 is at the top of the gel, near the wells. Band 1 is…', c: ['the biggest DNA piece', 'the smallest DNA piece', 'the newest DNA', 'a mistake'], a: 0, hint: 'Big pieces move slowly.',
+          more: [{ q: 'The crime scene has bands 1, 3, 4, 6 and 8. A suspect has bands 1, 3, 4, 6 and 7. Match?', c: ['No: band 7 is not band 8', 'Yes: 4 bands match', 'Yes: it’s close', 'Only if the suspect is guilty'], a: 0, hint: 'Every band must match.' },
+                 { q: 'Two lanes have bands at exactly the same heights. That means the DNA pieces are…', c: ['the same sizes', 'different sizes', 'from different people for sure', 'not DNA'], a: 0, hint: 'How far a piece travels depends on its size.' }] },
+        { name: 'Ariel the Mermaid', kind: 'mermaid', at: [3, 16], still: true, water: true, bonus: true, drops: 'casecoffee', glass: 3, crew: 'pip', tier: 2,
+          intro: ['Oh! Hi! It’s me again, Ariel. I left my coffee cup on the dock last night, and now the police want it.', 'Am I a suspect? I was at the Pea Garden all night! Ask me anything. I have nothing to hide.'],
+          q: 'Why do the police want Ariel’s coffee cup?', c: ['Her saliva on the cup has cheek cells with her DNA', 'Coffee is evidence of a crime', 'The cup has fingerprints made of DNA', 'They want the coffee'], a: 0, hint: 'What’s on a cup after you drink from it?',
+          more: [{ q: 'Ariel says: “My sister Marina is my identical twin.” What does that mean for the DNA on the cup?', c: ['It could be Ariel’s or Marina’s: identical twins share DNA', 'It must be Ariel’s', 'Twins have no DNA', 'It must be Marina’s'], a: 0, hint: 'One egg, two mermaids.' },
+                 { q: 'Ariel’s DNA was on the dock. Does that prove she stole the Pearl?', c: ['No: it shows she was there, not when or what she did', 'Yes: DNA never lies', 'Yes, mermaids are always guilty', 'No: mermaid DNA doesn’t count'], a: 0, hint: 'She already told you she left her cup there.' }] }
+      ],
+      /* RPG v3 hook (the battles and shops thread, 16 Dec 2026): wild monsters in this island's grass, sand and
+         water. They ask questions that go a little past the lesson, so students keep learning. Ignored until that
+         update is merged. */
+      wildMons: [
+        { id: 'hairball', name: 'Hairball Harry', elem: 'critter', hab: 'grass', look: 'mite',
+          intro: ['Pfft! I’m Hairball Harry. I shed everywhere. Detectives love me.'],
+          qs: [{ q: 'A hair falls out with its root. Why do forensic scientists want the root?', c: ['The root has cells with a nucleus, so it has DNA', 'The root is the shiny part', 'Hair without a root grows back', 'Roots show your age'], a: 0, hint: 'DNA lives in the nucleus of cells.', fact: 'A cut hair with no root has very little nuclear DNA. A pulled hair with its root can give a full DNA fingerprint.', lvl: 1 },
+               { q: 'A tiny sample has very little DNA. Scientists use PCR first. What does PCR do?', c: ['Makes millions of copies of the DNA pieces', 'Cuts DNA into pieces', 'Turns DNA into protein', 'Colors the bands'], a: 0, hint: 'Not enough DNA? Copy it.', fact: 'PCR (polymerase chain reaction) copies a piece of DNA again and again, so even a few cells can be tested.', lvl: 2 }] },
+        { id: 'sandsleuth', name: 'Sand Sleuth', elem: 'stone', hab: 'sand', look: 'crab',
+          intro: ['I’m the Sand Sleuth. I collect footprints. And crumbs. Mostly crumbs.'],
+          qs: [{ q: 'A child has a band that is NOT in the mother’s DNA fingerprint. Where did it come from?', c: ['The father', 'The mother', 'Nowhere: it’s a mistake', 'The child made it'], a: 0, hint: 'Every band comes from one parent or the other.', fact: 'This is how DNA tests can show who a child’s parents are: every band must come from one of them.', lvl: 1 },
+               { q: 'Some countries keep a database of people’s DNA fingerprints. What is one worry about that?', c: ['Privacy: who can see your DNA and what they use it for', 'DNA databases make people sick', 'It changes people’s DNA', 'There is no worry at all'], a: 0, hint: 'Your DNA says a lot about you and your family.', fact: 'Next lesson you’ll argue this one for real: should governments hold your DNA?', lvl: 2 }] },
+        { id: 'tidetracer', name: 'Tide Tracer', elem: 'tide', hab: 'water', look: 'jelly',
+          intro: ['Blub. I’m the Tide Tracer. The sea washes evidence away, but not always all of it.'],
+          qs: [{ q: 'Why can DNA from a wet, old sample be hard to read?', c: ['Water, heat and time break DNA into tiny pieces', 'Water turns DNA into salt', 'Old DNA turns into a different person’s DNA', 'Wet DNA moves to the wrong end of the gel'], a: 0, hint: 'DNA is a long molecule. What happens to long things over time?', fact: 'Damaged DNA can give missing bands, so scientists are careful about what a partial pattern can prove.', lvl: 2 },
+               { q: 'Mitochondria have their own small DNA, and you get them only from your mother. So your mitochondrial DNA matches…', c: ['your mother’s, your siblings’ and your grandmother’s on your mother’s side', 'only your father’s', 'nobody’s', 'every person on Earth'], a: 0, hint: 'Passed down the mother’s line.', fact: 'Mitochondrial DNA helped identify very old remains, because it lasts longer and is shared down the mother’s line.', lvl: 3 }] }
+      ],
+      doors: [
+        { id: 'scene-door', at: [5, 8], out: [5, 9], enter: 'scene', look: 'doorway', name: 'Pearl & Co., the crime scene', crew: 'mira', after: true,
+          locked: 'The police won’t let us in yet. Do the reading, meet Fizz, sort the clones, write in the logbook and help the dock with its monsters first.' },
+        { id: 'lab-door', at: [15, 6], out: [15, 7], enter: 'lab', look: 'doorway', name: 'the DNA lab', crew: 'kenji', after: true,
+          needs: 'Glove sample', needsLines: ['The lab won’t open without a sample to test.', 'We need the glove from the crime scene, bagged and labeled.'] },
+        { id: 'police-door', at: [24, 8], out: [24, 9], enter: true, look: 'doorway', name: 'the police station', crew: 'pip', after: true,
+          needs: 'Gel result', needsLines: ['The police want proof before they talk to us.', 'Run the gel in the DNA lab first and bring them the result.'] }
+      ],
+      rooms: {
+        scene: {
+          name: 'Pearl & Co., the crime scene', map: 'room', start: [6, 8], wash: [0xffd400, 0.06],
+          props: [{ kind: 'showcase', at: [5, 2] }, { kind: 'rug', at: [9, 5] }],
+          people: [
+            { crew: 'kenji', at: [9, 7], facing: 'left',
+              lines: ['Careful where you step. This is a crime scene now.', 'The display case is smashed and the Echo Pearl is gone. The thief dropped a glove by the window.', 'Before we touch anything: gloves and a mask. Our own skin cells fall off all the time, and we don’t want OUR DNA on the evidence.', 'Use the evidence kit to bag the glove. Do it in the right order.'] }
+          ],
+          things: [
+            { id: 'witness', at: [10, 2], look: 'note', name: 'A witness statement', lines: ['WITNESS STATEMENT, Old Saw, ship’s cook, 11:45 pm:', '“I saw someone run out of the shop. Red, curly hair. Freckles. When they stepped under the streetlight, they sneezed three times. Bright light makes my nephew sneeze too.”', 'Underneath, in pencil: “The witness was also eating a donut.”'] },
+            { id: 'ticket', at: [2, 6], look: 'note', name: 'A soggy ferry ticket', lines: ['A soggy ticket: FORENSIC POINT FERRY · 11:40 pm.', 'No name on it. It could belong to anyone who took the late ferry.', 'A clue, but not proof. Keep it in mind.'] },
+            { id: 'prints', at: [11, 5], look: 'note', name: 'Fingerprint powder on the glass', lines: ['Someone dusted the broken glass with black powder. There are fingerprints from a right hand.', 'A sticky note: “Sent to the police station. Real fingerprints, not DNA fingerprints!”'] }
+          ],
+          glass: [[1, 1], [12, 1], [1, 8]],
+          missions: [
+            { id: 'bag', kind: 'assemble', at: [8, 4], station: 'swabkit', crew: 'kenji', topic: 'Collecting evidence',
+              title: 'Bag the evidence', prompt: 'Put the steps for collecting the glove in the right order.',
+              cards: [{ id: 'photo', label: 'Photograph', name: 'the glove where it lies' }, { id: 'gear', label: 'Put on', name: 'gloves and a mask' }, { id: 'pick', label: 'Pick up', name: 'the glove with tweezers' }, { id: 'seal', label: 'Seal', name: 'it in a paper evidence bag' }, { id: 'label', label: 'Label', name: 'place, time, your name' }],
+              need: ['photo', 'gear', 'pick', 'seal', 'label'], ordered: true, orderHint: 'First record where it is. Last, write on the bag.',
+              hint: 'Photograph before you touch. Protect the evidence from YOUR DNA before you pick it up.',
+              then: { q: 'Why does Kenji pick the glove up with tweezers, not his hands?', c: ['So his own skin cells don’t get onto the glove', 'Because the glove is hot', 'Tweezers make DNA stronger', 'To keep the glove clean for the owner'], a: 0, hint: 'Contamination.' },
+              makes: 'Glove sample' },
+            { id: 'clues', kind: 'evidence', at: [4, 4], station: 'board', crew: 'kenji', topic: 'Weighing clues', requires: 'Glove sample', locked: ['Bag the glove first. Clues can wait; evidence can’t.'],
+              title: 'What do the clues tell us?', prompt: 'Read the clues in the shop: the witness statement, the ferry ticket and the fingerprint powder. Then sort out what each one can and can’t tell us.',
+              table: { caption: 'The clues so far', head: ['Clue', 'What we know'], rows: [['The glove', 'Skin cells inside: DNA for the lab'], ['The witness', 'Red curly hair, freckles, sneezed three times in the streetlight'], ['The ferry ticket', '11:40 pm, no name'], ['Fingerprints', 'A right hand on the broken glass, sent to the police station']] },
+              qs: [
+                { q: 'Which clue can point to ONE person most strongly?', c: ['The DNA from the glove', 'The ferry ticket', 'The red hair', 'The time'], a: 0, hint: 'Almost everyone’s DNA is unique.' },
+                { q: 'Red curly hair and freckles are the thief’s…', c: ['phenotype: traits you can see', 'genotype', 'DNA fingerprint', 'alleles'], a: 0, hint: 'A witness can only SEE them.' },
+                { q: 'Why isn’t the ferry ticket proof?', c: ['It has no name, so anyone on the late ferry could have dropped it', 'Tickets are always fake', 'It was wet', 'Ferries don’t run at night'], a: 0, hint: 'Who does it belong to?' }
+              ],
+              makes: 'Case file' }
+          ],
+          fog: [
+            { name: 'Smudge', kind: 'smudge', elem: 'toxic', at: [2, 3], crew: 'kenji', tier: 1,
+              intro: ['Hello-o-o. I’m Smudge. I get my grubby cells on EVERYTHING.', 'Bare hands? Sneezing on the evidence? Yes please.'],
+              q: 'What is contamination of a DNA sample?', c: ['Someone else’s DNA getting into the sample', 'The DNA getting too cold', 'The sample being labeled', 'The sample being photographed'], a: 0, hint: 'Like me, getting in where I shouldn’t.',
+              more: [{ q: 'An investigator sneezes on the glove. What could happen?', c: ['Their DNA could show up in the test', 'Nothing: sneezes have no cells', 'The glove’s DNA disappears', 'The bands get brighter'], a: 0, hint: 'Saliva has cells.' }] },
+            { name: 'Fiber Fiend', kind: 'mite', elem: 'shade', at: [11, 7], crew: 'kenji', tier: 2,
+              intro: ['I’m the Fiber Fiend. I hide in carpets and crack the case. Or the case cracks me.', 'Let’s talk science words.'],
+              q: 'Forensic identification means…', c: ['using science to find out who was at a crime scene', 'taking photos of criminals', 'reading fingerprints only', 'guessing who did it'], a: 0, hint: 'Science + crime scene.',
+              more: [{ q: 'Facts or results that support an idea are called…', c: ['evidence', 'a phenotype', 'a clone', 'a gamete'], a: 0, hint: 'What detectives collect.' },
+                     { q: 'Which of these would NOT give a DNA fingerprint?', c: ['A cotton thread from a shirt', 'A drop of blood', 'Saliva on a cup', 'A hair with its root'], a: 0, hint: 'Cotton thread is made of plant fiber, with no cells left in it.' }] }
+          ],
+          doors: [{ id: 'scene-out', at: [6, 9], exit: true, look: 'doorway', name: 'back outside', after: true, locked: 'Not yet. Bag the glove and check the clues first.' }]
+        },
+        lab: {
+          name: 'the DNA lab', map: 'forensiclab', start: [7, 9], wash: [0x7fe0f0, 0.06],
+          props: [{ kind: 'labbench', at: [2, 1] }, { kind: 'labbench', at: [11, 1] }, { kind: 'dnamodel', at: [14, 3] }],
+          people: [
+            { crew: 'kenji', at: [7, 7], facing: 'up',
+              lines: ['Welcome to the lab. I’m a ship’s doctor, but cells are cells.', 'First we turn the glove’s skin cells into a DNA fingerprint: take the DNA out, cut it up and run it on a gel.', 'Then we line up the crime scene bands with our four suspects, band by band.', 'And one more thing: two other labs tested this glove too, and they disagree. We’ll work out which result to trust.'] }
+          ],
+          things: [
+            { id: 'franklin', at: [1, 4], look: 'note', name: 'A framed photo of an X-ray pattern', lines: ['PHOTO 51, 1952. Rosalind Franklin took this X-ray picture of DNA in London.', 'The X shape in the middle was one of the best clues that DNA is a helix.', 'Without her picture, nobody would have built the double-helix model on that shelf.'] },
+            { id: 'tips', at: [14, 8], look: 'note', name: 'A jar of pipette tips', lines: ['A big jar of fresh pipette tips. The label says: ONE TIP, ONE SAMPLE. NO EXCEPTIONS.', 'Under it, smaller: “This means you, Smudge.”'] }
+          ],
+          glass: [[1, 1], [14, 1], [1, 9], [14, 9]],
+          potions: [[10, 9]],
+          missions: [
+            { id: 'run', kind: 'assemble', at: [5, 3], station: 'gelbox', crew: 'kenji', topic: 'Gel electrophoresis',
+              title: 'Make a DNA fingerprint', prompt: 'Put the lab steps in order, from the glove to the bands.',
+              cards: [{ id: 'cells', label: 'Collect', name: 'skin cells from the glove' }, { id: 'extract', label: 'Take out', name: 'the DNA from the cells' }, { id: 'cut', label: 'Cut', name: 'the DNA into pieces' }, { id: 'load', label: 'Load', name: 'the pieces into the wells' }, { id: 'power', label: 'Switch on', name: 'the electricity' }, { id: 'bands', label: 'Read', name: 'the pattern of bands' }],
+              need: ['cells', 'extract', 'cut', 'load', 'power', 'bands'], ordered: true, orderHint: 'Glove on the left, bands on the right.',
+              hint: 'You can’t cut DNA until it’s out of the cells. You can’t read bands until the electricity has pulled the pieces through.',
+              then: { q: 'DNA pieces have a negative charge. Which way do they move in the gel?', c: ['Toward the positive end', 'Toward the negative end', 'They don’t move', 'Up, out of the gel'], a: 0, hint: 'Opposite charges attract.' },
+              makes: 'Gel run' },
+            { id: 'match', kind: 'evidence', at: [9, 3], station: 'board', crew: 'kenji', topic: 'Band match', requires: 'Gel run', locked: ['The gel hasn’t run yet. Make the DNA fingerprint at the gel box first.'],
+              title: 'Band match', prompt: 'Here is the gel. Line up each crime scene band with each suspect, row by row. Row 1 is the biggest piece, row 8 the smallest.',
+              gel: { rows: 8, lanes: [{ label: 'Crime scene', bands: [1, 3, 4, 6, 8] }, { label: 'Suspect 1', bands: [1, 3, 5, 6, 8] }, { label: 'Suspect 2', bands: [2, 3, 4, 6, 7] }, { label: 'Suspect 3', bands: [1, 3, 4, 6, 8] }, { label: 'Suspect 4', bands: [1, 2, 4, 6, 8] }] },
+              qs: [
+                { q: 'How many of the 5 crime scene bands does suspect 1 have?', c: ['4', '5', '3', '2'], a: 0, hint: 'Check rows 1, 3, 4, 6 and 8 in suspect 1’s lane.', fact: 'Suspect 1 has band 5 where the crime scene has band 4.' },
+                { q: 'How many of the 5 crime scene bands does suspect 2 have?', c: ['3', '5', '4', '1'], a: 0, hint: 'Suspect 2 has no band in row 1 or row 8.' },
+                { q: 'Suspect 4 has 4 of the 5 bands. Is that a match?', c: ['No: a match needs every band', 'Yes: 4 is nearly all of them', 'Yes, if band 1 matches', 'We can’t tell from a gel'], a: 0, hint: 'Close isn’t a match.' },
+                { q: 'Which suspect matches all 5 crime scene bands?', c: ['Suspect 3', 'Suspect 1', 'Suspect 2', 'Suspect 4'], a: 0, hint: 'Look for the lane that is exactly the same.' },
+                { q: 'Band 8 is the furthest from the wells. Why?', c: ['It is the smallest piece, so it moved fastest through the gel', 'It is the biggest piece', 'It went in last', 'It has no charge'], a: 0, hint: 'Small pieces slip through.' }
+              ],
+              makes: 'Gel result' },
+            { id: 'words', kind: 'vocab', at: [12, 5], station: 'note', crew: 'kenji', topic: 'Lesson 6 words',
+              title: 'The lab word wall', prompt: 'The labels fell off the lab’s word wall. Tap a word, then the meaning that matches it.',
+              pairs: [['clone', 'A living thing with exactly the same DNA as another'], ['DNA fingerprint', 'The pattern of DNA bands that belongs to one person'], ['gel electrophoresis', 'Electricity pulls DNA pieces through a gel; small pieces travel furthest'],
+                      ['forensic identification', 'Using science to find out who was at a crime scene'], ['genotype', 'The alleles a person has'], ['phenotype', 'The trait you can see']],
+              hint: 'Clue words: exactly the same, pattern, electricity, crime scene, alleles, see.',
+              makes: 'Lab badge' },
+            { id: 'trust', kind: 'evidence', at: [12, 7], station: 'swabkit', crew: 'kenji', topic: 'Trustworthy results', requires: 'Gel result', locked: ['Do the band match first.'],
+              title: 'Which result do you trust?', prompt: 'Two other labs tested the same glove and got different answers. Compare their methods.',
+              table: { caption: 'Two labs, two answers', head: ['', 'Lab A', 'Lab B'], rows: [['Pipette tips', 'A new tip for every sample', 'One tip for all the samples'], ['Gel', 'All samples on ONE gel', 'Two gels, run on different days'], ['Repeats', 'Tested twice, same result', 'Tested once'], ['Result', 'Glove matches suspect 3', 'Glove matches suspect 1']] },
+              qs: [
+                { q: 'Which lab’s result is more trustworthy?', c: ['Lab A', 'Lab B', 'Both the same', 'Neither: gels never work'], a: 0, hint: 'Which method gives the samples the fewest chances to go wrong?' },
+                { q: 'How could Lab B’s single pipette tip give a wrong match?', c: ['DNA from one sample stays on the tip and gets into the next one', 'The tip makes the gel run faster', 'Tips change the DNA’s charge', 'It couldn’t: tips are clean'], a: 0, hint: 'Contamination.' },
+                { q: 'Why is it better to run every sample on ONE gel?', c: ['All bands travel in exactly the same conditions, so they can be lined up fairly', 'One gel is cheaper', 'Two gels make twice the DNA', 'It doesn’t matter'], a: 0, hint: 'A fair comparison: change only one thing.' }
+              ],
+              makes: 'Lab report' }
+          ],
+          stops: [
+            { id: 'q4', at: [2, 7], requires: 'Gel run', title: 'Logbook stop (worksheet Q4): how the gel works', minSeconds: 30, minChars: 60,
+              task: 'Use what you know about charge and size.',
+              ask: 'Explain how gel electrophoresis turns DNA into bands: why the DNA moves toward the positive end, and why small pieces travel further than big ones.',
+              frame: 'DNA moves to the positive end because ___. Small pieces travel further because ___.' },
+            { id: 'q9', at: [13, 8], requires: 'Lab report', title: 'Logbook stop (worksheet Q9): which result do you trust?', minSeconds: 30, minChars: 60,
+              task: 'Look at the two labs’ methods again.',
+              ask: 'Evaluate the two methods: which result is more trustworthy? Give two reasons from the table, and explain how Lab B’s method could give a wrong match.',
+              frame: 'Lab ___ is more trustworthy because ___ and ___. Lab B could get a wrong match because ___.' }
+          ],
+          fog: [
+            { name: 'Gel Bug', kind: 'gelbug', elem: 'spark', at: [10, 6], crew: 'kenji', tier: 1,
+              intro: ['Bzzt. I’m the Gel Bug. Plug me in and my stripes start moving.', 'Which way? That depends on what you know.'],
+              q: 'The wells are at the negative end of the gel. Where does the DNA go when the power is on?', c: ['Toward the positive end, away from the wells', 'It stays in the wells', 'Toward the negative end', 'Out of the top of the gel'], a: 0, hint: 'DNA is negative. Opposites attract.',
+              more: [{ q: 'What do we call the pattern of bands from one person?', c: ['a DNA fingerprint', 'a Punnett square', 'a phenotype', 'a gamete'], a: 0, hint: 'It isn’t made with ink.' }] },
+            { name: 'Snip', kind: 'enzymite', elem: 'metal', at: [4, 8], crew: 'kenji', tier: 2,
+              intro: ['Snip snip! I cut DNA into pieces. Long strands, short strands, I don’t judge.', 'Do you know why scientists want me?'],
+              q: 'Why is the DNA cut into pieces before it goes on the gel?', c: ['Pieces of different sizes travel different distances and make bands', 'Whole DNA is too dangerous', 'Cutting makes more DNA', 'So it fits in the evidence bag'], a: 0, hint: 'No pieces, no bands.',
+              more: [{ q: 'Two people’s DNA is cut in the same way. Why do they get different band patterns?', c: ['Their DNA is different, so the pieces are different sizes', 'The gel is different every time', 'They ate different food', 'They don’t: everyone has the same bands'], a: 0, hint: 'Unique DNA, unique pieces.' },
+                     { q: 'Where is the DNA inside a skin cell?', c: ['In the nucleus', 'In the cell membrane only', 'Outside the cell', 'In the cell wall'], a: 0, hint: 'The control center of the cell.' }] },
+            { name: 'Pipette Pixie', kind: 'electron', elem: 'gust', at: [13, 3], crew: 'kenji', tier: 2,
+              intro: ['Squeeze! Release! I’m the Pipette Pixie. I move tiny drops from tube to tube.', 'Use me well and your result is trustworthy. Use me badly and… oops.'],
+              q: 'A trustworthy DNA test should…', c: ['use a new tip for each sample, run samples on one gel, and repeat', 'use one tip for all samples to save time', 'test once and stop', 'run each sample on a different day'], a: 0, hint: 'Think about Lab A.',
+              more: [{ q: 'A test is repeated and gives the same result. That makes the result more…', c: ['reliable', 'expensive', 'colorful', 'random'], a: 0, hint: 'You can trust it more.' },
+                     { q: 'One sample is contaminated. What might you see on the gel?', c: ['Extra bands that don’t belong to the suspect', 'No change at all', 'The gel melts', 'All the bands turn red'], a: 0, hint: 'Someone else’s DNA adds someone else’s bands.' }] }
+          ],
+          doors: [{ id: 'lab-out', at: [7, 10], exit: true, look: 'doorway', name: 'back outside', after: true, locked: 'The case isn’t solved in here yet. Finish the lab work first.' }]
+        }
+      },
+      inside: {
+        name: 'the police station', map: 'policestation', start: [8, 10], wash: [0x5aa9ff, 0.05],
+        enterLine: 'The police station. The gel result points to suspect 3. Talk to me before you do anything.', enterCrew: 'pip',
+        props: [{ kind: 'lineup', at: [6, 1] }, { kind: 'corkboard', at: [13, 1] }],
+        people: [
+          { crew: 'pip', at: [4, 9], facing: 'right',
+            lines: ['Suspect 3 is Finn Marlow, a fisherman. His DNA matches the glove in every band. Case closed?', 'Not so fast. Finn says he was out at sea all night, and the harbor log agrees.', 'And look who’s sitting in the holding cell: his identical twin brother, Flynn.', 'Check the line-up against the witness, then work out what DNA can and can’t tell us about twins.'] },
+          { crew: 'oldsaw', at: [12, 9], facing: 'left',
+            lines: ['I’m the witness! Old Saw, ship’s cook. Red curly hair, freckles, three big sneezes under the streetlight. I’d swear to it.', 'I brought donuts. Police stations run on donuts. And evidence.', 'Funny thing about those Marlow boys. Their dad sneezes in bright light too. Runs in the family.'] }
+        ],
+        things: [
+          { id: 's1', at: [6, 3], look: 'sus1', name: 'Suspect 1: Captain Barnacle', lines: ['SUSPECT 1: Captain Barnacle, harbor master.', 'Straight grey hair. No freckles. Doesn’t sneeze in bright light.', '“I was asleep. I always am at 11:40. Ask my parrot.”'] },
+          { id: 's2', at: [7, 3], look: 'sus2', name: 'Suspect 2: Coral Reyes', lines: ['SUSPECT 2: Coral Reyes, owner of Pearl & Co.', 'Curly black hair. No freckles.', '“Why would I rob my own shop? The insurance? …Forget I said that.”'] },
+          { id: 's3', at: [8, 3], look: 'sus3', name: 'Suspect 3: Finn Marlow', lines: ['SUSPECT 3: Finn Marlow, fisherman.', 'Red curly hair, freckles. Sneezes in bright light.', '“I was out on my boat all night! Check the harbor log!”'] },
+          { id: 's4', at: [9, 3], look: 'sus4', name: 'Suspect 4: Professor Gull', lines: ['SUSPECT 4: Professor Gull, bird scientist.', 'Straight brown hair. Wears sunglasses at night.', '“The Echo Pearl? I was watching owls. Owls have alibis too, you know.”'] },
+          { id: 's3b', at: [15, 7], look: 'sus3b', name: 'Flynn Marlow, in the holding cell', lines: ['FLYNN MARLOW, Finn’s identical twin brother.', 'Red curly hair, freckles. Sneezes in bright light. Looks exactly like Finn.', '“A voice in the fog told me the Pearl would make me rich. It sounded like… me.”'] },
+          { id: 'log', at: [2, 6], look: 'note', name: 'The harbor log', lines: ['HARBOR LOG, last night: 9:00 pm, the boat SALTY FINN goes out. Skipper: F. Marlow. Back at 6:00 am.', 'Which F. Marlow? The log just says F.'] },
+          { id: 'printcard', at: [15, 4], look: 'note', name: 'A fingerprint card', lines: ['FINGERPRINT CARD. Prints from the broken glass at Pearl & Co.', 'Compared with Finn: NO MATCH. Compared with Flynn: MATCH.', 'A note in red: “Identical twins share their DNA, but NOT their fingerprints. Fingerprints form in the womb, and each baby’s are different.”'] },
+          { id: 'donuts', at: [2, 3], look: 'donuts', name: 'A box of donuts', lines: ['A box of donuts from Old Saw. One is missing.', 'There are crumbs on the desk. And a tiny trail of sprinkles leading to Pip.', 'You decide not to run a DNA test on the sprinkles.'] }
+        ],
+        glass: [[1, 1], [16, 1], [16, 10], [1, 10]],
+        potions: [[11, 4]],
+        missions: [
+          { id: 'traits', kind: 'evidence', at: [4, 5], station: 'board', crew: 'pip', topic: 'Trait evidence',
+            title: 'Trait evidence', prompt: 'Compare the witness with the line-up. The witness can only see phenotypes.',
+            table: { caption: 'The line-up', head: ['', 'Hair', 'Freckles', 'Sneezes in bright light'], rows: [['The thief (witness)', 'red, curly', 'yes', 'yes, three times'], ['Suspect 1', 'grey, straight', 'no', 'no'], ['Suspect 2', 'black, curly', 'no', 'no'], ['Suspect 3: Finn', 'red, curly', 'yes', 'yes'], ['Suspect 4', 'brown, straight', 'no', 'no'], ['Flynn (Finn’s twin)', 'red, curly', 'yes', 'yes']] },
+            qs: [
+              { q: 'Which people fit everything the witness saw?', c: ['Finn and Flynn', 'Only Finn', 'Suspects 1 and 2', 'Nobody'], a: 0, hint: 'Check every column for each row.' },
+              { q: 'Why can’t traits alone prove who the thief was?', c: ['Many people share the same phenotype', 'Traits change every day', 'Witnesses can see genotypes', 'Hair color isn’t a trait'], a: 0, hint: 'How many people on Earth have red curly hair?' },
+              { q: 'Finn, Flynn and their father all sneeze in bright light. What does that suggest?', c: ['The trait is inherited, passed down in their genes', 'Sneezing is contagious', 'It proves they are all thieves', 'Bright light changes DNA'], a: 0, hint: 'It runs in the family.' }
+            ],
+            makes: 'Trait report' },
+          { id: 'twins', kind: 'evidence', at: [12, 5], station: 'gelbox', crew: 'pip', topic: 'Identical twins', requires: 'Trait report', locked: ['Check the trait evidence on the board first.'],
+            title: 'The twin problem', prompt: 'Kenji ran Flynn’s DNA as well. Here are the glove, Finn and Flynn on one gel.',
+            gel: { rows: 8, lanes: [{ label: 'Glove', bands: [1, 3, 4, 6, 8] }, { label: 'Finn', bands: [1, 3, 4, 6, 8] }, { label: 'Flynn', bands: [1, 3, 4, 6, 8], col: '#b98cf0' }] },
+            qs: [
+              { q: 'Finn’s and Flynn’s bands are exactly the same. Why?', c: ['They are identical twins from one fertilized egg', 'The lab made a mistake', 'They live in the same house', 'All brothers have the same DNA'], a: 0, hint: 'One egg split in two.' },
+              { q: 'So what can the DNA from the glove tell us?', c: ['It came from Finn OR Flynn, but not which one', 'It was definitely Finn', 'It was definitely Flynn', 'Nothing at all'], a: 0, hint: 'Same DNA fingerprint, two people.' },
+              { q: 'Which other evidence can tell the twins apart?', c: ['The real fingerprints on the glass and the harbor log', 'Their hair color', 'Their phenotypes', 'Another DNA test'], a: 0, hint: 'Check the fingerprint card. Identical twins have different fingerprints.' },
+              { q: 'The fingerprints match Flynn, not Finn. What is the best conclusion?', c: ['Flynn is most likely the thief: DNA narrowed it to the twins, the fingerprints picked one', 'Finn is the thief because his DNA matched first', 'Both twins did it', 'DNA evidence is useless'], a: 0, hint: 'Put all the evidence together.' }
+            ],
+            makes: 'Case closed' }
+        ],
+        stops: [
+          { id: 'q8', at: [2, 9], requires: 'Case closed', title: 'Logbook stop (like worksheet Q8): who took the Pearl?', minSeconds: 30, minChars: 70,
+            task: 'Use the gel, the trait evidence, the fingerprint card and the harbor log.',
+            ask: 'Who took the Echo Pearl? Justify your judgment with the DNA evidence and one other piece of evidence, and say what limits how sure you can be.',
+            frame: 'I think ___ took the Pearl because the DNA ___. The ___ also shows ___. I can’t be completely sure because ___.' },
+          { id: 'q10', at: [15, 10], requires: 'Case closed', title: 'Logbook stop (worksheet Q10): case-file notes', minSeconds: 30, minChars: 70,
+            task: 'These notes become panel 1 of your case-file poster next lesson.',
+            ask: 'Summarize how DNA fingerprinting helped solve this case, and give two limits of DNA evidence. Which limit matters most in a real court? Why?',
+            frame: 'Scientists use DNA fingerprinting to solve crimes by ___. One limit is ___. Another is ___. The one that matters most is ___ because ___.' }
+        ],
+        fog: [
+          { name: 'Alibi Ghost', kind: 'cloudling', elem: 'shade', at: [14, 9], crew: 'pip', tier: 2,
+            intro: ['Wooo. I’m the Alibi Ghost. I was somewhere else at the time. Probably.', 'DNA says I was here. But WHEN?'],
+            q: 'Finn’s DNA is on a glove at the shop. Finn says he visited the shop last week. What does the DNA prove?', c: ['Only that his cells got onto the glove, not when', 'That he robbed the shop last night', 'That he is lying', 'Nothing: gloves don’t hold DNA'], a: 0, hint: 'DNA has no clock.',
+            more: [{ q: 'An alibi is…', c: ['evidence that a person was somewhere else when the crime happened', 'a kind of DNA', 'a fingerprint', 'a type of gel'], a: 0, hint: 'Like the harbor log for one of the twins.' },
+                   { q: 'Coral owns Pearl & Co. Her DNA is all over the shop. Is that suspicious?', c: ['No: it’s her shop, so her cells are expected there', 'Yes: it proves she did it', 'Yes: DNA only appears at crimes', 'No: shop owners have no DNA'], a: 0, hint: 'Where would you expect to find her DNA anyway?' }] },
+          { name: 'Copycat', kind: 'chromo', elem: 'mind', at: [3, 7], crew: 'pip', tier: 2,
+            intro: ['Meow-meow. I’m Copycat. Copy-cat. Copy… you get it.', 'Same as you, same as you. Let’s see if you can tell us apart.'],
+            q: 'Which two people have the same DNA fingerprint?', c: ['Identical twins', 'A mother and her baby', 'A brother and a sister', 'Non-identical twins'], a: 0, hint: 'From one fertilized egg.',
+            more: [{ q: 'A mother and her baby share…', c: ['about half their DNA bands', 'all their DNA bands', 'none of their DNA bands', 'only the biggest band'], a: 0, hint: 'The other half comes from the father.' },
+                   { q: 'Do identical twins have the same real fingerprints (from their fingers)?', c: ['No: fingerprints form in the womb and each baby’s are different', 'Yes, exactly the same', 'Only on the left hand', 'Twins have no fingerprints'], a: 0, hint: 'Check the fingerprint card.' }] }
+        ],
+        doors: [{ id: 'station-out', at: [8, 11], exit: true, look: 'doorway', name: 'back outside' }]
+      },
+      boss: { name: 'The Mimic', at: [8, 6], inside: true, crew: 'pip',
+        intro: ['Hssss. I am the Mimic, the fog that copies voices. I whispered to Flynn in his own voice and he did the rest.', 'You cannot copy DNA by talking. But you can twist what it means. Answer me, detective.'],
+        q: 'The DNA from the glove matches Finn in every band. Why isn’t that enough to convict Finn?', c: ['His identical twin Flynn has the same DNA fingerprint', 'DNA matches are never correct', 'He has red hair', 'The gel was too small'], a: 0, hint: 'Who else has exactly the same bands?',
+        more: [{ q: 'Which is NOT a limit of DNA evidence?', c: ['Almost everyone’s DNA is unique', 'Identical twins share DNA', 'Samples can be contaminated', 'DNA can’t show when it got there'], a: 0, hint: 'One of these is why DNA evidence WORKS.' },
+               { q: 'A witness describes red curly hair. That tells the police the thief’s…', c: ['phenotype', 'genotype', 'DNA fingerprint', 'blood type'], a: 0, hint: 'What you can see.' },
+               { q: 'Best detective work uses…', c: ['DNA plus other evidence: traits, fingerprints, times, alibis', 'DNA alone', 'only what witnesses say', 'whoever looks guilty'], a: 0, hint: 'Each kind of evidence has limits. Together they’re stronger.' },
+               { q: 'Should DNA evidence alone be enough to convict someone?', c: ['No: it can point to a person, but twins, contamination and timing mean it needs other evidence', 'Yes, always', 'Yes, unless it’s raining', 'No: DNA is never used in court'], a: 0, hint: 'Think about everything that went wrong in this case.' }] }
     }
   ]
 };
